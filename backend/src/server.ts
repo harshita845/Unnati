@@ -18,8 +18,9 @@ import { ensureDefaultAdmin } from "./utils/ensureDefaultAdmin";
 import { seedHeaderCategories } from "./utils/seedHeaderCategories";
 import { initializeSocket } from "./socket/socketService";
 import ThemeSettings from "./models/ThemeSettings";
+import { expireUnpaidOnlineOrders } from "./services/orderLifecycleService";
 
-// Load environment variables
+// Load environment variables (.env file reload)
 dotenv.config();
 
 const app: Application = express();
@@ -29,11 +30,11 @@ const httpServer = createServer(app);
 const allowedOrigins = [
   "http://localhost:5173",
   "http://localhost:3000",
-  "https://unnati.today",
-  "https://www.unnati.today",
-  "http://unnati.today",
-  "http://www.unnati.today",
-  "https://api.unnati.today",
+  "https://Unnati.today",
+  "https://www.Unnati.today",
+  "http://Unnati.today",
+  "http://www.Unnati.today",
+  "https://api.Unnati.today",
 
   // Add more origins from environment variable if needed, cleaning up quotes and trailing slashes
   ...(process.env.FRONTEND_URL
@@ -51,9 +52,9 @@ const corsOptions: cors.CorsOptions = {
     // Normalize origin (remove trailing slash and lowercase)
     const normalizedOrigin = origin.replace(/\/$/, '').toLowerCase();
 
-    // Special case: allow any unnati.today domain or localhost
-    const isUnnatiToday = normalizedOrigin.endsWith("unnati.today") ||
-                        normalizedOrigin.includes("unnati.today");
+    // Special case: allow any Unnati.today domain or localhost
+    const isUnnatiToday = normalizedOrigin.endsWith("Unnati.today") ||
+                        normalizedOrigin.includes("Unnati.today");
 
     const isLocalhost = normalizedOrigin.startsWith("http://localhost:") ||
                        normalizedOrigin.startsWith("http://127.0.0.1:") ||
@@ -122,8 +123,8 @@ app.use((req: Request, _res: Response, next) => {
   next();
 });
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
 // Initialize Socket.io
 const io = initializeSocket(httpServer);
@@ -158,6 +159,14 @@ async function startServer() {
   // Ensure default theme settings exist
   await ThemeSettings.getSettings();
   console.log("   \x1b[36mTheme:\x1b[0m ✓ Default theme initialized");
+
+  // Release stock held by online orders whose payment was never completed
+  const releaseUnpaidOrders = () =>
+    expireUnpaidOnlineOrders()
+      .then((count) => count && console.log(`   Released ${count} unpaid online order(s)`))
+      .catch((err) => console.error("Failed to release unpaid online orders:", err));
+  releaseUnpaidOrders();
+  setInterval(releaseUnpaidOrders, 5 * 60 * 1000);
 
   httpServer.timeout = 300000; // 5 minutes
   httpServer.listen(PORT, () => {

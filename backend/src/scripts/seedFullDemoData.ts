@@ -503,7 +503,7 @@ async function runSeed() {
     deliveryBoy = await Delivery.create({
       name: "Ramesh Delivery Rider",
       mobile: "9111966733",
-      email: "delivery@unnatistores.com",
+      email: "delivery@Unnatistores.com",
       password: hashedPassword,
       address: "12, Station Road",
       city: "Nagda",

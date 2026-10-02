@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import Product from "./models/Product";
 
-const MONGODB_URI = "mongodb+srv://allokfarms_db_user:***REMOVED***@cluster1.moyfuna.mongodb.net/unnati-ecom?retryWrites=true&w=majority&appName=Cluster1";
+const MONGODB_URI = "mongodb+srv://allokfarms_db_user:***REMOVED***@cluster1.moyfuna.mongodb.net/Unnati-ecom?retryWrites=true&w=majority&appName=Cluster1";
 
 async function run() {
   try {

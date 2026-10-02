@@ -20,7 +20,7 @@ async function resolveAdminSeller(sellerId?: string): Promise<string> {
 
   let adminSeller = await Seller.findOne({
     $or: [
-      { email: "admin-store@unnatistores.com" },
+      { email: "admin-store@Unnatistores.com" },
       { mobile: "9999999999" },
     ],
   });
@@ -29,7 +29,7 @@ async function resolveAdminSeller(sellerId?: string): Promise<string> {
     adminSeller = await Seller.create({
       sellerName: "Unnati Stores Admin",
       storeName: "Unnati Stores Admin Store",
-      email: "admin-store@unnatistores.com",
+      email: "admin-store@Unnatistores.com",
       mobile: "9999999999",
       password: "AdminStore@123",
       address: "Unnati Stores HQ",

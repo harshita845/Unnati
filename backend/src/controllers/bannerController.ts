@@ -115,8 +115,8 @@ export const getFlashDeals = asyncHandler(async (req: Request, res: Response) =>
   }
 
   const data = {
-    flashDealTargetDate: settings.flashDeal?.targetDate 
-      ? new Date(settings.flashDeal.targetDate).toISOString() 
+    flashDealTargetDate: settings.flashDeal?.targetDate
+      ? new Date(settings.flashDeal.targetDate).toISOString()
       : new Date(Date.now() + 86400000).toISOString(),
     flashDealImage: settings.flashDeal?.image || '',
     isActive: settings.flashDeal?.active ?? true,
@@ -146,7 +146,7 @@ export const updateFlashDeals = asyncHandler(async (req: Request, res: Response)
   if (!settings) {
       settings = await AppSettings.create({
           appName: "Unnati Stores",
-          contactEmail: "contact@unnatistores.com",
+          contactEmail: "contact@Unnatistores.com",
           contactPhone: "1234567890",
       });
   }

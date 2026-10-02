@@ -5,10 +5,10 @@ import SellerOwnedSubCategory from "../models/SellerOwnedSubCategory";
 dotenv.config();
 
 async function main() {
-  const uri = process.env.MONGODB_URI || "mongodb+srv://harshgemini:***REMOVED***@cluster0.qyctmev.mongodb.net/unnati-ecom?retryWrites=true&w=majority";
+  const uri = process.env.MONGODB_URI || "mongodb+srv://harshgemini:***REMOVED***@cluster0.qyctmev.mongodb.net/Unnati-ecom?retryWrites=true&w=majority";
   await mongoose.connect(uri);
   console.log("Connected to MongoDB");
-  
+
   const subcategories = await SellerOwnedSubCategory.find();
   console.log("SellerOwnedSubCategory count:", subcategories.length);
   console.log("Subcategories detail:", subcategories.map(s => ({
@@ -19,7 +19,7 @@ async function main() {
     categoryName: s.categoryName,
     subcategoryName: s.subcategoryName
   })));
-  
+
   await mongoose.disconnect();
 }
 

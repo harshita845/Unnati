@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-const MURI = 'mongodb+srv://aryankarma29_db_user:***REMOVED***@cluster0.fi6wvqa.mongodb.net/unnati-ecom';
+const MURI = 'mongodb+srv://aryankarma29_db_user:***REMOVED***@cluster0.fi6wvqa.mongodb.net/Unnati-ecom';
 
 async function check() {
   try {

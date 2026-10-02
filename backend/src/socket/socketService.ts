@@ -46,9 +46,9 @@ export const initializeSocket = (httpServer: HttpServer) => {
                 // Normalize origin (remove trailing slash and lowercase)
                 const normalizedOrigin = origin.replace(/\/$/, '').toLowerCase();
 
-                // Special case: allow any unnati.today domain or localhost
-                const isUnnatiToday = normalizedOrigin.endsWith("unnati.today") ||
-                                    normalizedOrigin.includes("unnati.today");
+                // Special case: allow any Unnati.today domain or localhost
+                const isUnnatiToday = normalizedOrigin.endsWith("Unnati.today") ||
+                                    normalizedOrigin.includes("Unnati.today");
 
                 const isLocalhost = normalizedOrigin.startsWith("http://localhost:") ||
                                    normalizedOrigin.startsWith("http://127.0.0.1:") ||

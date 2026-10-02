@@ -6,10 +6,10 @@ dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 const URIS = [
   process.env.MONGODB_URI,
-  "mongodb+srv://playeronline4076_db_user:***REMOVED***@cluster0.j5ccbjf.mongodb.net/unnati-ecom?retryWrites=true&w=majority&appName=Cluster0",
-  "mongodb+srv://harshgemini:***REMOVED***@cluster0.qyctmev.mongodb.net/unnati-ecom?retryWrites=true&w=majority",
-  "mongodb+srv://aryankarma29_db_user:***REMOVED***@cluster0.fi6wvqa.mongodb.net/unnati-ecom",
-  "mongodb+srv://allokfarms_db_user:***REMOVED***@cluster1.moyfuna.mongodb.net/unnati-ecom?retryWrites=true&w=majority&appName=Cluster1"
+  "mongodb+srv://playeronline4076_db_user:***REMOVED***@cluster0.j5ccbjf.mongodb.net/Unnati-ecom?retryWrites=true&w=majority&appName=Cluster0",
+  "mongodb+srv://harshgemini:***REMOVED***@cluster0.qyctmev.mongodb.net/Unnati-ecom?retryWrites=true&w=majority",
+  "mongodb+srv://aryankarma29_db_user:***REMOVED***@cluster0.fi6wvqa.mongodb.net/Unnati-ecom",
+  "mongodb+srv://allokfarms_db_user:***REMOVED***@cluster1.moyfuna.mongodb.net/Unnati-ecom?retryWrites=true&w=majority&appName=Cluster1"
 ].filter(Boolean) as string[];
 
 async function checkLogoHistory() {

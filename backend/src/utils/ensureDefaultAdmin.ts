@@ -4,7 +4,7 @@ import Delivery from '../models/Delivery';
 import Customer from '../models/Customer';
 
 const DEFAULT_ADMIN_MOBILE = process.env.DEFAULT_ADMIN_MOBILE || '9876543210';
-const DEFAULT_ADMIN_EMAIL = process.env.DEFAULT_ADMIN_EMAIL || 'admin@unnatistores.com';
+const DEFAULT_ADMIN_EMAIL = process.env.DEFAULT_ADMIN_EMAIL || 'admin@Unnatistores.com';
 const DEFAULT_ADMIN_PASSWORD = process.env.DEFAULT_ADMIN_PASSWORD || 'Admin@123';
 const DEFAULT_ADMIN_FIRST = process.env.DEFAULT_ADMIN_FIRST || 'Default';
 const DEFAULT_ADMIN_LAST = process.env.DEFAULT_ADMIN_LAST || 'Admin';
@@ -117,7 +117,7 @@ export async function ensureDefaultAdmin() {
 
   // Ensure Admin Store (Seller) account is approved and enabled
   const adminStore = await Seller.findOne({
-    $or: [{ email: "admin-store@unnatistores.com" }, { mobile: "9999999999" }],
+    $or: [{ email: "admin-store@Unnatistores.com" }, { mobile: "9999999999" }],
   });
   if (adminStore) {
     if (adminStore.status !== "Approved" || !adminStore.isEnabled) {
@@ -130,7 +130,7 @@ export async function ensureDefaultAdmin() {
     await Seller.create({
       sellerName: "Unnati Stores Admin",
       storeName: "Unnati Stores Admin Store",
-      email: "admin-store@unnatistores.com",
+      email: "admin-store@Unnatistores.com",
       mobile: "9999999999",
       password: "AdminStore@123",
       address: "Unnati Stores HQ",

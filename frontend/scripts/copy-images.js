@@ -212,11 +212,11 @@ function copyShopByStoreImages() {
 
 // Copy Unnati Stores logo
 function copyUnnatiStoresLogo() {
-  const unnatiStoresPath = path.join(assetsDir, 'Unnati Stores1.png');
-  if (fs.existsSync(unnatiStoresPath)) {
+  const UnnatiStoresPath = path.join(assetsDir, 'Unnati Stores1.png');
+  if (fs.existsSync(UnnatiStoresPath)) {
     const destPath = path.join(publicAssetsDir, 'Unnati Stores1.png');
     if (!fs.existsSync(destPath)) {
-      fs.copyFileSync(unnatiStoresPath, destPath);
+      fs.copyFileSync(UnnatiStoresPath, destPath);
       console.log('Copied Unnati Stores logo: Unnati Stores1.png');
     }
   }
