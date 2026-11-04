@@ -202,21 +202,21 @@ const SellerLowStockSummary = () => {
 
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 pb-16">
       {/* Header Section */}
       <div className="bg-white border-b border-gray-200 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-3.5 sm:py-4">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Low Stock Summary</h1>
-              <p className="text-sm text-gray-500 mt-1">Items running low on stock - requires attention</p>
+              <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Low Stock Summary</h1>
+              <p className="text-xs sm:text-sm text-gray-500 mt-0.5 sm:mt-1">Items running low on stock - requires attention</p>
             </div>
 
-            <div className="flex flex-wrap gap-2 text-white">
+            <div className="flex flex-wrap gap-2 text-white w-full sm:w-auto">
               <button
                 onClick={() => setEditMode(!editMode)}
-                className={`inline-flex items-center px-4 py-2 text-white text-sm font-semibold rounded-lg active:scale-95 transition-all shadow-sm ${editMode ? 'bg-[var(--primary-dark)]' : 'bg-[var(--primary-color)] hover:bg-[var(--primary-dark)]'}`}>
-                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                className={`inline-flex items-center px-3 sm:px-4 py-2 text-white text-xs sm:text-sm font-semibold rounded-lg active:scale-95 transition-all shadow-sm ${editMode ? 'bg-[var(--primary-dark)]' : 'bg-[var(--primary-color)] hover:bg-[var(--primary-dark)]'}`}>
+                <svg className="w-4 h-4 mr-1.5 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                 </svg>
                 {editMode ? 'Done Editing' : 'Bulk Edit'}
@@ -225,15 +225,15 @@ const SellerLowStockSummary = () => {
               <button
                 onClick={handleDeleteSelected}
                 disabled={selectedRows.size === 0}
-                className="inline-flex items-center px-4 py-2 bg-rose-600 text-white text-sm font-semibold rounded-lg hover:bg-rose-700 active:scale-95 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center px-3 sm:px-4 py-2 bg-rose-600 text-white text-xs sm:text-sm font-semibold rounded-lg hover:bg-rose-700 active:scale-95 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Delete{selectedRows.size > 0 ? ` (${selectedRows.size})` : ""}
               </button>
 
               <button
                 onClick={downloadExcel}
-                className="inline-flex items-center px-4 py-2 bg-[var(--primary-dark)] text-white text-sm font-semibold rounded-lg hover:bg-[var(--primary-darker)] active:scale-95 transition-all shadow-sm">
-                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                className="inline-flex items-center px-3 sm:px-4 py-2 bg-[var(--primary-dark)] text-white text-xs sm:text-sm font-semibold rounded-lg hover:bg-[var(--primary-darker)] active:scale-95 transition-all shadow-sm">
+                <svg className="w-4 h-4 mr-1.5 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
                 Excel
@@ -241,8 +241,8 @@ const SellerLowStockSummary = () => {
 
               <button
                 onClick={downloadPDF}
-                className="inline-flex items-center px-4 py-2 bg-red-600 text-white text-sm font-semibold rounded-lg hover:bg-red-700 active:scale-95 transition-all shadow-sm">
-                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                className="inline-flex items-center px-3 sm:px-4 py-2 bg-red-600 text-white text-xs sm:text-sm font-semibold rounded-lg hover:bg-red-700 active:scale-95 transition-all shadow-sm">
+                <svg className="w-4 h-4 mr-1.5 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                 </svg>
                 PDF
@@ -251,7 +251,7 @@ const SellerLowStockSummary = () => {
           </div>
 
           {/* Date Filter Tabs */}
-          <div className="mt-4 flex flex-wrap items-center gap-2 bg-gray-50 p-2 rounded-lg">
+          <div className="mt-4 flex items-center gap-2 bg-gray-50 p-2 rounded-lg overflow-x-auto no-scrollbar">
             <button
               onClick={() => handleDateFilterChange('today')}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
@@ -395,8 +395,72 @@ const SellerLowStockSummary = () => {
         </div>
 
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+          {/* Mobile Cards View */}
+          <div className="md:hidden divide-y divide-gray-100">
+            {loading ? (
+              <div className="p-12 text-center">
+                <div className="w-8 h-8 border-3 border-[var(--primary-color)] border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
+                <p className="text-gray-400 font-bold text-xs uppercase tracking-wider">Syncing Inventory...</p>
+              </div>
+            ) : data.length === 0 ? (
+              <div className="p-8 text-center text-gray-400 text-sm">
+                No low stock items found
+              </div>
+            ) : (
+              data.map((item) => (
+                <div key={item._id} className="p-4 space-y-2.5 hover:bg-orange-50/20 transition-colors">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-2.5">
+                      <input
+                        type="checkbox"
+                        checked={selectedRows.has(item._id)}
+                        onChange={() => handleSelectRow(item._id)}
+                        className="mt-1 w-4 h-4 text-[var(--primary-dark)] rounded border-gray-300 focus:ring-[var(--primary-color)]"
+                      />
+                      <div>
+                        {editMode ? (
+                          <input
+                            type="text"
+                            value={item.name}
+                            onChange={(e) => handleCellEdit(item._id, 'name', e.target.value)}
+                            className="font-bold text-sm text-gray-900 border border-gray-300 rounded px-1.5 py-0.5 w-full"
+                          />
+                        ) : (
+                          <h4 className="font-bold text-sm text-gray-900">{item.name}</h4>
+                        )}
+                        <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+                          <span className="text-[11px] text-gray-500">{item.variantName || 'Standard'}</span>
+                          <span className="text-gray-300">•</span>
+                          <span className="text-[11px] text-gray-500">{item.category}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <span className="inline-block bg-red-100 text-red-700 text-xs font-black px-2 py-0.5 rounded-full border border-red-200">
+                        {item.quantity} / {item.lowStockQty} {item.uom || 'Units'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 text-xs pt-1 border-t border-gray-50">
+                    <div>
+                      <span className="text-gray-400 text-[10px] uppercase block">Selling Price</span>
+                      <span className="font-bold text-gray-800">₹{item.sellingPrice.toLocaleString()}</span>
+                      <span className="text-gray-400 text-[10px] ml-1.5 line-through">₹{item.mrp}</span>
+                    </div>
+                    <div className="text-right">
+                      <span className="text-gray-400 text-[10px] uppercase block">Supplier</span>
+                      <span className="font-medium text-gray-700 truncate block">{item.supplier || '-'}</span>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Desktop Table View */}
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full text-sm min-w-[800px]">
               <thead>
                 <tr className="bg-gradient-to-r from-orange-50 to-red-50 border-b-2 border-orange-200">
                   <th className="px-3 py-3 text-left sticky left-0 bg-orange-50 z-20 w-10">

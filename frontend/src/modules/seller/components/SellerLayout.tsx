@@ -1,6 +1,6 @@
 import { ReactNode, useState, useCallback, useEffect } from 'react';
 import { useLocation, Link } from 'react-router-dom';
-import { ShieldAlert, ArrowLeft } from 'lucide-react';
+import { ShieldAlert, ArrowLeft, LayoutDashboard, Package, ShoppingBag, Receipt, Menu } from 'lucide-react';
 import SellerHeader from './SellerHeader';
 import SubscriptionBanner from './SubscriptionBanner';
 import StockTransferBanner, { SELLER_STOCK_TRANSFER_EVENT } from './StockTransferBanner';
@@ -171,7 +171,7 @@ export default function SellerLayout({ children }: SellerLayoutProps) {
         <SellerHeader onMenuClick={toggleSidebar} isSidebarOpen={isSidebarOpen} />
 
         {/* Page Content */}
-        <main className="flex-1 overflow-y-auto p-4 md:p-6 bg-[#F5F7F4]">
+        <main className="flex-1 overflow-y-auto p-3 sm:p-4 md:p-6 pb-20 lg:pb-6 bg-[#F5F7F4]">
           <SubscriptionBanner />
           <StockTransferBanner />
           {!isCurrentRouteAllowed ? (
@@ -197,6 +197,62 @@ export default function SellerLayout({ children }: SellerLayoutProps) {
             children
           )}
         </main>
+
+        {/* Mobile Bottom Navigation */}
+        <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-neutral-200 px-2 py-1.5 flex items-center justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+          <Link
+            to="/seller"
+            className={`flex flex-col items-center py-1 px-2.5 rounded-xl text-[11px] font-bold transition-all active:scale-95 ${
+              location.pathname === '/seller'
+                ? 'text-[var(--primary-dark)] bg-[var(--primary-alpha-10)]'
+                : 'text-neutral-500 hover:text-neutral-800'
+            }`}
+          >
+            <LayoutDashboard className="w-5 h-5 mb-0.5" />
+            <span>Home</span>
+          </Link>
+          <Link
+            to="/seller/orders"
+            className={`flex flex-col items-center py-1 px-2.5 rounded-xl text-[11px] font-bold transition-all active:scale-95 ${
+              location.pathname.startsWith('/seller/orders')
+                ? 'text-[var(--primary-dark)] bg-[var(--primary-alpha-10)]'
+                : 'text-neutral-500 hover:text-neutral-800'
+            }`}
+          >
+            <Package className="w-5 h-5 mb-0.5" />
+            <span>Orders</span>
+          </Link>
+          <Link
+            to="/seller/product/list"
+            className={`flex flex-col items-center py-1 px-2.5 rounded-xl text-[11px] font-bold transition-all active:scale-95 ${
+              location.pathname.startsWith('/seller/product')
+                ? 'text-[var(--primary-dark)] bg-[var(--primary-alpha-10)]'
+                : 'text-neutral-500 hover:text-neutral-800'
+            }`}
+          >
+            <ShoppingBag className="w-5 h-5 mb-0.5" />
+            <span>Products</span>
+          </Link>
+          <Link
+            to="/seller/pos/orders"
+            className={`flex flex-col items-center py-1 px-2.5 rounded-xl text-[11px] font-bold transition-all active:scale-95 ${
+              location.pathname.startsWith('/seller/pos')
+                ? 'text-[var(--primary-dark)] bg-[var(--primary-alpha-10)]'
+                : 'text-neutral-500 hover:text-neutral-800'
+            }`}
+          >
+            <Receipt className="w-5 h-5 mb-0.5" />
+            <span>POS</span>
+          </Link>
+          <button
+            onClick={toggleSidebar}
+            type="button"
+            className="flex flex-col items-center py-1 px-2.5 rounded-xl text-[11px] font-bold text-neutral-500 hover:text-neutral-800 transition-all active:scale-95"
+          >
+            <Menu className="w-5 h-5 mb-0.5" />
+            <span>Menu</span>
+          </button>
+        </nav>
       </div>
     </div>
   );

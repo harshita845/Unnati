@@ -386,8 +386,39 @@ export default function SellerDashboard() {
           </div>
         </div>
 
-        {/* Table */}
-        <div className="overflow-x-auto w-full">
+        {/* Mobile New Orders Cards (md:hidden) */}
+        <div className="md:hidden divide-y divide-neutral-100 bg-white">
+          {displayedOrders.length === 0 ? (
+            <div className="p-8 text-center text-neutral-400">No new orders</div>
+          ) : (
+            displayedOrders.map((order) => (
+              <div
+                key={order.id}
+                onClick={() => navigate(`/seller/orders/${order.id}`)}
+                className="p-3.5 hover:bg-neutral-50 active:bg-neutral-100 transition-colors cursor-pointer space-y-2"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs font-bold text-neutral-700 bg-neutral-100 px-2 py-0.5 rounded">
+                    #{order.id}
+                  </span>
+                  <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${getStatusBadgeClass(order.status)}`}>
+                    {order.status}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-xs text-neutral-600">
+                  <span>{order.orderDate}</span>
+                  <span className="font-black text-sm text-neutral-900 font-mono">₹{order.amount.toLocaleString('en-IN')}</span>
+                </div>
+                <div className="flex items-center justify-end text-[11px] text-[var(--primary-dark)] font-bold pt-1 border-t border-neutral-100">
+                  View details ›
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden md:block overflow-x-auto w-full">
           <table className="w-full min-w-[700px]">
             <thead className="bg-neutral-50 border-b border-neutral-200/60">
               <tr>

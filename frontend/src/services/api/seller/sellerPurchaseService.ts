@@ -97,6 +97,16 @@ export const createSellerOwnCategory = async (
   return response.data;
 };
 
+export const bulkImportSellerOwnCategories = async (
+  categories: any[]
+): Promise<ApiResponse<{ createdCount: number; skippedCount: number; created: any[]; skipped: string[]; errors: string[] }>> => {
+  const response = await api.post<ApiResponse<any>>(
+    "/seller/pos/own-categories/bulk",
+    { categories }
+  );
+  return response.data;
+};
+
 export const updateSellerOwnCategory = async (
   id: string,
   payload: any

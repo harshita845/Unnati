@@ -426,12 +426,13 @@ export default function SellerProductDisplaySettings() {
   }
 
   return (
-    <div className="flex flex-col h-full bg-neutral-50 relative">
-      {/* Header - Static at top of flex column (outside scroll area) */}
-      <div className="bg-white px-4 sm:px-6 py-4 border-b border-neutral-200 z-20 flex-shrink-0">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="flex flex-col min-h-[calc(100vh-140px)] bg-neutral-50 relative rounded-lg border border-neutral-200 shadow-sm overflow-hidden">
+      {/* Header */}
+      <div className="bg-white px-4 sm:px-6 py-3.5 sm:py-4 border-b border-neutral-200 z-20 flex-shrink-0">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-neutral-900">Product Settings</h1>
+            <h1 className="text-lg sm:text-2xl font-bold text-neutral-900">Product Settings</h1>
+            <p className="text-xs sm:text-sm text-neutral-500 mt-0.5">Control which product fields are visible to your customers.</p>
           </div>
           <div className="flex items-center gap-3">
              <div className="text-sm text-neutral-600 hidden sm:block mr-2">
@@ -440,7 +441,7 @@ export default function SellerProductDisplaySettings() {
              <button
                onClick={saveSettings}
                disabled={saving}
-               className="bg-[var(--primary-color)] hover:bg-[var(--primary-dark)] text-white font-semibold py-2 px-4 rounded-lg shadow-sm transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+               className="w-full sm:w-auto justify-center bg-[var(--primary-color)] hover:bg-[var(--primary-dark)] text-white font-semibold py-2 px-4 rounded-lg shadow-sm transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
              >
                {saving ? 'Saving...' : 'Save Changes'}
              </button>
@@ -448,20 +449,20 @@ export default function SellerProductDisplaySettings() {
         </div>
       </div>
 
-      {/* Content Area - Takes remaining space and scrolls */}
-      <div className="flex-1 overflow-y-auto p-4 sm:p-6">
-        <div className="grid grid-cols-1 gap-6 max-w-3xl mx-auto">
+      {/* Content Area */}
+      <div className="flex-1 p-3 sm:p-6">
+        <div className="grid grid-cols-1 gap-4 sm:gap-6 max-w-3xl mx-auto">
           <div className="bg-white rounded-lg shadow-sm border border-neutral-200 overflow-hidden">
-            <div className="px-6 py-4 border-b border-neutral-100 flex justify-between items-center">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-neutral-100 flex justify-between items-center">
               <div>
-                <h2 className="text-lg font-bold text-neutral-800">Barcode Settings</h2>
-                <p className="text-sm text-neutral-500 mt-1">
+                <h2 className="text-base sm:text-lg font-bold text-neutral-800">Barcode Settings</h2>
+                <p className="text-xs sm:text-sm text-neutral-500 mt-0.5">
                   Set the size for printed barcodes.
                 </p>
               </div>
             </div>
-            <div className="px-6 py-4">
-              <label className="block text-sm font-semibold text-neutral-700 mb-2">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4">
+              <label className="block text-xs sm:text-sm font-semibold text-neutral-700 mb-2">
                 Barcode Size
               </label>
               <select
@@ -471,7 +472,7 @@ export default function SellerProductDisplaySettings() {
                   setBarcodeSize(value);
                   localStorage.setItem('barcode_print_size', value);
                 }}
-                className="w-full max-w-xs border border-neutral-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)]/20 focus:border-[var(--primary-color)] transition-all bg-white"
+                className="w-full max-w-xs border border-neutral-300 rounded-lg px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)]/20 focus:border-[var(--primary-color)] transition-all bg-white"
               >
                 <option value="small">Small</option>
                 <option value="medium">Medium (Default)</option>
@@ -481,17 +482,17 @@ export default function SellerProductDisplaySettings() {
           </div>
           {sections.map((section) => (
             <div key={section.id} className="bg-white rounded-lg shadow-sm border border-neutral-200 overflow-hidden">
-              <div className="px-6 py-4 border-b border-neutral-100 flex justify-between items-center">
+              <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-neutral-100 flex justify-between items-center">
                 <div>
-                  <h2 className="text-lg font-bold text-neutral-800">{section.title}</h2>
+                  <h2 className="text-base sm:text-lg font-bold text-neutral-800">{section.title}</h2>
                   {section.description && (
-                    <p className="text-sm text-neutral-500 mt-1">{section.description}</p>
+                    <p className="text-xs sm:text-sm text-neutral-500 mt-0.5">{section.description}</p>
                   )}
                 </div>
                 {section.id === 'variants' && (
                   <button
                     onClick={() => addField(section.id)}
-                    className="text-sm text-[var(--primary-color)] hover:text-[var(--primary-dark)] font-medium px-3 py-1.5 rounded-md hover:bg-[var(--primary-color)]/10 transition-colors"
+                    className="text-xs sm:text-sm text-[var(--primary-color)] hover:text-[var(--primary-dark)] font-medium px-2.5 sm:px-3 py-1.5 rounded-md hover:bg-[var(--primary-color)]/10 transition-colors"
                   >
                     + Add Field
                   </button>
@@ -502,27 +503,27 @@ export default function SellerProductDisplaySettings() {
                 {section.fields.map((field) => (
                   <div
                     key={field.id}
-                    className="flex items-center justify-between px-6 py-4 border-b border-neutral-100 last:border-0 hover:bg-neutral-50 transition-colors"
+                    className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-neutral-100 last:border-0 hover:bg-neutral-50 transition-colors"
                   >
-                    <div className="flex-1 pr-4">
+                    <div className="flex-1 pr-3 sm:pr-4 min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="font-semibold text-neutral-800 text-sm sm:text-base">
+                        <span className="font-semibold text-neutral-800 text-sm sm:text-base truncate">
                           {field.label}
                         </span>
                         {field.id === 'video' && (
-                          <svg className="w-4 h-4 text-[var(--primary-color)] fill-current" viewBox="0 0 24 24">
+                          <svg className="w-4 h-4 text-[var(--primary-color)] fill-current shrink-0" viewBox="0 0 24 24">
                             <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
                           </svg>
                         )}
                       </div>
                       {field.description && (
-                        <p className="text-xs sm:text-sm text-neutral-500 mt-0.5">
+                        <p className="text-xs sm:text-sm text-neutral-500 mt-0.5 line-clamp-1">
                           {field.description}
                         </p>
                       )}
                     </div>
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
                       {/* Toggle Switch */}
                       <button
                         onClick={() => toggleField(section.id, field.id)}
@@ -565,20 +566,18 @@ export default function SellerProductDisplaySettings() {
                     </div>
                   </div>
                 ))}
-
-
               </div>
             </div>
           ))}
         </div>
       </div>
 
-      {/* Footer - Static at bottom of flex column */}
-      <div className="bg-white border-t border-neutral-200 p-4 flex justify-end z-20 flex-shrink-0">
+      {/* Footer */}
+      <div className="bg-white border-t border-neutral-200 p-3.5 sm:p-4 flex flex-col sm:flex-row justify-end z-20 flex-shrink-0">
         <button
            onClick={saveSettings}
            disabled={saving}
-           className="bg-[var(--primary-color)] hover:bg-[var(--primary-dark)] text-white font-semibold py-2.5 px-6 rounded-lg shadow-sm transition-colors text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+           className="w-full sm:w-auto justify-center bg-[var(--primary-color)] hover:bg-[var(--primary-dark)] text-white font-semibold py-2.5 px-6 rounded-lg shadow-sm transition-colors text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
         >
           {saving ? 'Saving...' : 'Save Changes'}
         </button>
@@ -586,17 +585,17 @@ export default function SellerProductDisplaySettings() {
 
       {/* Custom Modal */}
       {isModalOpen && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-6 transform transition-all">
-            <h3 className="text-lg font-bold text-neutral-900 mb-4">Add New Variant Field</h3>
-            <p className="text-sm text-neutral-500 mb-4">Enter the name for the new variant (e.g., "Material", "Fabric").</p>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-5 sm:p-6 transform transition-all max-h-[85vh] overflow-y-auto">
+            <h3 className="text-base sm:text-lg font-bold text-neutral-900 mb-2">Add New Variant Field</h3>
+            <p className="text-xs sm:text-sm text-neutral-500 mb-4">Enter the name for the new variant (e.g., "Material", "Fabric").</p>
 
             <input
               type="text"
               value={newVariantName}
               onChange={(e) => setNewVariantName(e.target.value)}
               placeholder="Variant Name"
-              className="w-full px-4 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)] mb-6"
+              className="w-full px-3.5 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)] mb-5 text-sm"
               autoFocus
               onKeyDown={(e) => {
                 if (e.key === 'Enter') handleConfirmAdd();
@@ -604,16 +603,16 @@ export default function SellerProductDisplaySettings() {
               }}
             />
 
-            <div className="flex justify-end gap-3">
+            <div className="flex flex-col sm:flex-row justify-end gap-2 sm:gap-3">
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="px-4 py-2 text-neutral-600 hover:bg-neutral-100 rounded-lg transition-colors font-medium"
+                className="w-full sm:w-auto px-4 py-2 text-neutral-600 hover:bg-neutral-100 rounded-lg transition-colors font-medium text-sm"
               >
                 Cancel
               </button>
               <button
                 onClick={handleConfirmAdd}
-                 className="px-4 py-2 bg-[var(--primary-color)] hover:bg-[var(--primary-dark)] text-white rounded-lg transition-colors font-medium"
+                 className="w-full sm:w-auto px-4 py-2 bg-[var(--primary-color)] hover:bg-[var(--primary-dark)] text-white rounded-lg transition-colors font-medium text-sm"
               >
                 Add Field
               </button>
@@ -624,21 +623,21 @@ export default function SellerProductDisplaySettings() {
 
       {/* Delete Confirmation Modal */}
       {isDeleteModalOpen && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-sm p-6 transform transition-all">
-            <h3 className="text-lg font-bold text-neutral-900 mb-4">Remove Variant Field?</h3>
-            <p className="text-sm text-neutral-500 mb-6">Are you sure you want to remove this variant field? This action cannot be undone.</p>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-sm p-5 sm:p-6 transform transition-all max-h-[85vh] overflow-y-auto">
+            <h3 className="text-base sm:text-lg font-bold text-neutral-900 mb-2">Remove Variant Field?</h3>
+            <p className="text-xs sm:text-sm text-neutral-500 mb-5">Are you sure you want to remove this variant field? This action cannot be undone.</p>
 
-            <div className="flex justify-end gap-3">
+            <div className="flex flex-col sm:flex-row justify-end gap-2 sm:gap-3">
               <button
                 onClick={() => setIsDeleteModalOpen(false)}
-                className="px-4 py-2 text-neutral-600 hover:bg-neutral-100 rounded-lg transition-colors font-medium"
+                className="w-full sm:w-auto px-4 py-2 text-neutral-600 hover:bg-neutral-100 rounded-lg transition-colors font-medium text-sm"
               >
                 Cancel
               </button>
               <button
                 onClick={handleConfirmDelete}
-                 className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors font-medium"
+                 className="w-full sm:w-auto px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors font-medium text-sm"
               >
                 Delete
               </button>

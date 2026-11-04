@@ -249,7 +249,7 @@ export default function ProductFormPage({
             isFieldEnabled={isFieldEnabled}
           />
 
-          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/80 bg-white/90 px-4 py-4 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] backdrop-blur-md md:px-8">
+          <div className={`fixed inset-x-0 ${config.role === 'seller' ? 'bottom-16 lg:bottom-0' : 'bottom-0'} z-30 border-t border-slate-200/80 bg-white/95 px-4 py-3 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] backdrop-blur-md md:px-8`}>
             <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
               <p className="hidden text-sm text-slate-500 sm:block">
                 {formState.variants.length} variant
@@ -258,7 +258,7 @@ export default function ProductFormPage({
               <button
                 type="submit"
                 disabled={loading || config.submitDisabled}
-                className="ml-auto rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-8 py-3 text-sm font-bold text-white shadow-lg shadow-violet-200 transition hover:scale-[1.02] hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full sm:w-auto sm:ml-auto rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-8 py-3 text-sm font-bold text-white shadow-lg shadow-violet-200 transition hover:scale-[1.02] hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-50 text-center"
               >
                 {loading
                   ? "Saving..."

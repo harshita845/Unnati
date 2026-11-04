@@ -403,25 +403,25 @@ const SellerOnlineOrderReport = () => {
             <div className="flex flex-wrap gap-2">
               <button
                 onClick={() => setEditMode(!editMode)}
-                className={`inline-flex items-center px-5 py-2 text-white text-xs font-black rounded-lg active:scale-95 transition-all shadow-sm ${editMode ? 'bg-[var(--primary-dark)]' : 'bg-[var(--primary-color)] hover:bg-[var(--primary-dark)]'}`}>
-                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                className={`flex-1 sm:flex-none justify-center inline-flex items-center px-3.5 sm:px-5 py-2 text-white text-xs font-black rounded-lg active:scale-95 transition-all shadow-sm ${editMode ? 'bg-[var(--primary-dark)]' : 'bg-[var(--primary-color)] hover:bg-[var(--primary-dark)]'}`}>
+                <svg className="w-4 h-4 mr-1.5 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                 </svg>
-                {editMode ? 'Done Editing' : 'Bulk Edit'}
+                {editMode ? 'Done' : 'Bulk Edit'}
               </button>
 
               <button
                 onClick={handleDeleteSelected}
                 disabled={selectedRows.size === 0}
-                className="inline-flex items-center px-5 py-2 bg-rose-600 text-white text-xs font-black rounded-lg hover:bg-rose-700 active:scale-95 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 sm:flex-none justify-center inline-flex items-center px-3.5 sm:px-5 py-2 bg-rose-600 text-white text-xs font-black rounded-lg hover:bg-rose-700 active:scale-95 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Delete{selectedRows.size > 0 ? ` (${selectedRows.size})` : ""}
               </button>
 
               <button
                 onClick={downloadExcel}
-                className="inline-flex items-center px-5 py-2 bg-emerald-600 text-white text-xs font-black rounded-lg hover:bg-emerald-700 active:scale-95 transition-all shadow-sm">
-                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                className="flex-1 sm:flex-none justify-center inline-flex items-center px-3.5 sm:px-5 py-2 bg-emerald-600 text-white text-xs font-black rounded-lg hover:bg-emerald-700 active:scale-95 transition-all shadow-sm">
+                <svg className="w-4 h-4 mr-1.5 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2z" />
                 </svg>
                 Excel
@@ -429,8 +429,8 @@ const SellerOnlineOrderReport = () => {
 
               <button
                 onClick={downloadPDF}
-                className="inline-flex items-center px-5 py-2 bg-rose-600 text-white text-xs font-black rounded-lg hover:bg-rose-700 active:scale-95 transition-all shadow-sm">
-                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                className="flex-1 sm:flex-none justify-center inline-flex items-center px-3.5 sm:px-5 py-2 bg-rose-600 text-white text-xs font-black rounded-lg hover:bg-rose-700 active:scale-95 transition-all shadow-sm">
+                <svg className="w-4 h-4 mr-1.5 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M7 21h10a2 2 0 0 0 2-2V9.414a1 1 0 0 0-.293-.707l-5.414-5.414A1 1 0 0 0 12.586 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2z" />
                 </svg>
                 PDF
@@ -438,12 +438,12 @@ const SellerOnlineOrderReport = () => {
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-2 bg-gray-50 p-1.5 rounded-xl border border-gray-100">
+          <div className="mt-4 flex overflow-x-auto no-scrollbar items-center gap-2 bg-gray-50 p-1.5 rounded-xl border border-gray-100">
             {['today', 'last7days', 'last30days', 'alltime', 'custom'].map((type) => (
               <button
                 key={type}
                 onClick={() => handleDateFilterChange(type as DateFilterType)}
-                className={`px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${
+                className={`px-3 sm:px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest whitespace-nowrap transition-all ${
                   dateFilterType === type
                     ? 'bg-white text-[var(--primary-dark)] shadow-sm border border-gray-100'
                     : 'text-gray-500 hover:text-gray-700 hover:bg-white/50'
@@ -465,29 +465,29 @@ const SellerOnlineOrderReport = () => {
           </div>
 
           {showCustomDatePicker && (
-            <div className="mt-4 p-4 bg-[var(--primary-alpha-10)]/50 rounded-2xl border border-[var(--primary-alpha-20)] flex flex-wrap gap-4 animate-slide-left">
-              <div className="flex flex-col gap-1.5">
+            <div className="mt-4 p-4 bg-[var(--primary-alpha-10)]/50 rounded-2xl border border-[var(--primary-alpha-20)] flex flex-col sm:flex-row gap-4 animate-slide-left">
+              <div className="flex flex-col gap-1.5 flex-1">
                 <label className="text-[10px] font-black text-[var(--primary-alpha-50)] px-1 uppercase tracking-widest">START DATE</label>
                 <input
                   type="date"
                   value={customDateRange.start}
                   onChange={(e) => setCustomDateRange({ ...customDateRange, start: e.target.value })}
-                  className="px-3 py-1.5 bg-white border border-[var(--primary-alpha-30)] rounded-lg text-sm font-bold text-gray-700 outline-none focus:ring-2 focus:ring-[var(--primary-color)]"
+                  className="w-full px-3 py-1.5 bg-white border border-[var(--primary-alpha-30)] rounded-lg text-sm font-bold text-gray-700 outline-none focus:ring-2 focus:ring-[var(--primary-color)]"
                 />
               </div>
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col gap-1.5 flex-1">
                 <label className="text-[10px] font-black text-[var(--primary-alpha-50)] px-1 uppercase tracking-widest">END DATE</label>
                 <input
                   type="date"
                   value={customDateRange.end}
                   onChange={(e) => setCustomDateRange({ ...customDateRange, end: e.target.value })}
-                  className="px-3 py-1.5 bg-white border border-[var(--primary-alpha-30)] rounded-lg text-sm font-bold text-gray-700 outline-none focus:ring-2 focus:ring-[var(--primary-color)]"
+                  className="w-full px-3 py-1.5 bg-white border border-[var(--primary-alpha-30)] rounded-lg text-sm font-bold text-gray-700 outline-none focus:ring-2 focus:ring-[var(--primary-color)]"
                 />
               </div>
             </div>
           )}
 
-          <div className="mt-4 flex flex-col md:flex-row gap-4">
+          <div className="mt-4 flex flex-col md:flex-row gap-3">
             <div className="relative flex-1">
               <span className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-gray-400">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -496,7 +496,7 @@ const SellerOnlineOrderReport = () => {
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search by Order ID, Customer, Phone or Payment..."
+                placeholder="Search by Order ID, Customer, Phone..."
                 className="w-full pl-4 pr-11 py-2.5 bg-white border border-gray-100 rounded-xl text-sm font-semibold focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-alpha-10)] transition-all outline-none"
               />
             </div>
@@ -506,79 +506,161 @@ const SellerOnlineOrderReport = () => {
               <select
                 value={pagination.limit}
                 onChange={(e) => setPagination(prev => ({ ...prev, limit: parseInt(e.target.value), page: 1 }))}
-                className="px-3 py-2.5 bg-white border border-gray-100 rounded-xl text-sm font-black text-gray-700 outline-none focus:border-[var(--primary-color)] transition-all min-w-[80px]">
+                className="flex-1 sm:flex-none px-3 py-2.5 bg-white border border-gray-100 rounded-xl text-sm font-black text-gray-700 outline-none focus:border-[var(--primary-color)] transition-all sm:min-w-[80px]">
                 {[10, 20, 50, 100, 500].map(l => (
                   <option key={l} value={l}>{l}</option>
                 ))}
               </select>
-            </div>
 
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-4 py-2.5 bg-white border border-gray-100 rounded-xl text-sm font-black text-gray-700 outline-none focus:border-[var(--primary-color)] transition-all min-w-[160px]">
-              <option>All Status</option>
-              {["Received", "Pending", "Processed", "Shipped", "Out for Delivery", "Delivered", "Cancelled"].map(s => (
-                <option key={s} value={s}>{s}</option>
-              ))}
-            </select>
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="flex-1 sm:flex-none px-3 sm:px-4 py-2.5 bg-white border border-gray-100 rounded-xl text-sm font-black text-gray-700 outline-none focus:border-[var(--primary-color)] transition-all sm:min-w-[160px]">
+                <option>All Status</option>
+                {["Received", "Pending", "Processed", "Shipped", "Out for Delivery", "Delivered", "Cancelled"].map(s => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+            </div>
           </div>
         </div>
       </div>
 
       <div className="max-w-[1600px] mx-auto px-4 sm:px-6 py-6 space-y-6">
         {/* KPI Overview Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-          <div className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm hover:shadow transition-shadow">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-3.5">
+          <div className="bg-white rounded-2xl border border-gray-100 p-3 sm:p-4 shadow-sm hover:shadow transition-shadow">
             <div className="flex items-center justify-between">
-              <p className="text-[11px] text-gray-500 uppercase font-black tracking-wider">Total Orders</p>
-              <span className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-sm">📦</span>
+              <p className="text-[10px] sm:text-[11px] text-gray-500 uppercase font-black tracking-wider truncate">Total Orders</p>
+              <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xs sm:text-sm">📦</span>
             </div>
-            <p className="text-2xl font-black text-gray-900 mt-2">{orders.length}</p>
-            <p className="text-xs text-gray-400 mt-0.5">Online Placed Orders</p>
+            <p className="text-lg sm:text-2xl font-black text-gray-900 mt-1.5 sm:mt-2 truncate">{orders.length}</p>
+            <p className="text-[10px] sm:text-xs text-gray-400 mt-0.5 truncate">Online Placed Orders</p>
           </div>
 
-          <div className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm hover:shadow transition-shadow">
+          <div className="bg-white rounded-2xl border border-gray-100 p-3 sm:p-4 shadow-sm hover:shadow transition-shadow">
             <div className="flex items-center justify-between">
-              <p className="text-[11px] text-gray-500 uppercase font-black tracking-wider">Total Revenue</p>
-              <span className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-sm">💰</span>
+              <p className="text-[10px] sm:text-[11px] text-gray-500 uppercase font-black tracking-wider truncate">Revenue</p>
+              <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-xs sm:text-sm">💰</span>
             </div>
-            <p className="text-2xl font-black text-emerald-600 mt-2">₹{orders.reduce((sum, o) => sum + (o.total || 0), 0).toLocaleString("en-IN")}</p>
-            <p className="text-xs text-gray-400 mt-0.5">Gross Order Value</p>
+            <p className="text-lg sm:text-2xl font-black text-emerald-600 mt-1.5 sm:mt-2 truncate">₹{orders.reduce((sum, o) => sum + (o.total || 0), 0).toLocaleString("en-IN")}</p>
+            <p className="text-[10px] sm:text-xs text-gray-400 mt-0.5 truncate">Gross Value</p>
           </div>
 
-          <div className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm hover:shadow transition-shadow">
+          <div className="bg-white rounded-2xl border border-gray-100 p-3 sm:p-4 shadow-sm hover:shadow transition-shadow">
             <div className="flex items-center justify-between">
-              <p className="text-[11px] text-gray-500 uppercase font-black tracking-wider">Delivered</p>
-              <span className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-sm">✅</span>
+              <p className="text-[10px] sm:text-[11px] text-gray-500 uppercase font-black tracking-wider truncate">Delivered</p>
+              <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-xs sm:text-sm">✅</span>
             </div>
-            <p className="text-2xl font-black text-gray-900 mt-2">{orders.filter(o => o.status === 'Delivered').length}</p>
-            <p className="text-xs text-gray-400 mt-0.5">Fulfilled Orders</p>
+            <p className="text-lg sm:text-2xl font-black text-gray-900 mt-1.5 sm:mt-2 truncate">{orders.filter(o => o.status === 'Delivered').length}</p>
+            <p className="text-[10px] sm:text-xs text-gray-400 mt-0.5 truncate">Fulfilled</p>
           </div>
 
-          <div className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm hover:shadow transition-shadow">
+          <div className="bg-white rounded-2xl border border-gray-100 p-3 sm:p-4 shadow-sm hover:shadow transition-shadow">
             <div className="flex items-center justify-between">
-              <p className="text-[11px] text-gray-500 uppercase font-black tracking-wider">In-Transit / Pending</p>
-              <span className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-sm">🚚</span>
+              <p className="text-[10px] sm:text-[11px] text-gray-500 uppercase font-black tracking-wider truncate">In-Transit</p>
+              <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-sm">🚚</span>
             </div>
-            <p className="text-2xl font-black text-amber-600 mt-2">{orders.filter(o => ['Out for Delivery', 'Shipped', 'Processed', 'Received', 'Pending'].includes(o.status)).length}</p>
-            <p className="text-xs text-gray-400 mt-0.5">Active Pipelines</p>
+            <p className="text-lg sm:text-2xl font-black text-amber-600 mt-1.5 sm:mt-2 truncate">{orders.filter(o => ['Out for Delivery', 'Shipped', 'Processed', 'Received', 'Pending'].includes(o.status)).length}</p>
+            <p className="text-[10px] sm:text-xs text-gray-400 mt-0.5 truncate">Active Pipeline</p>
           </div>
 
-          <div className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm hover:shadow transition-shadow">
+          <div className="col-span-2 lg:col-span-1 bg-white rounded-2xl border border-gray-100 p-3 sm:p-4 shadow-sm hover:shadow transition-shadow">
             <div className="flex items-center justify-between">
-              <p className="text-[11px] text-gray-500 uppercase font-black tracking-wider">Avg Order Value</p>
-              <span className="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center font-bold text-sm">📊</span>
+              <p className="text-[10px] sm:text-[11px] text-gray-500 uppercase font-black tracking-wider truncate">Avg Value</p>
+              <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center font-bold text-xs sm:text-sm">📊</span>
             </div>
-            <p className="text-2xl font-black text-purple-700 mt-2">
+            <p className="text-lg sm:text-2xl font-black text-purple-700 mt-1.5 sm:mt-2 truncate">
               ₹{orders.length ? Math.round(orders.reduce((sum, o) => sum + (o.total || 0), 0) / orders.length).toLocaleString("en-IN") : 0}
             </p>
-            <p className="text-xs text-gray-400 mt-0.5">Per Transaction</p>
+            <p className="text-[10px] sm:text-xs text-gray-400 mt-0.5 truncate">Per Transaction</p>
           </div>
         </div>
 
-        {/* Table Section */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        {/* Mobile View: Cards */}
+        <div className="md:hidden space-y-3">
+          {loading ? (
+            <div className="bg-white rounded-2xl border border-gray-100 p-8 text-center shadow-xs">
+              <div className="w-8 h-8 border-3 border-[var(--primary-dark)] border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
+              <p className="text-gray-400 font-bold text-xs uppercase tracking-wider">Syncing Cloud Data...</p>
+            </div>
+          ) : orders.length === 0 ? (
+            <div className="bg-white rounded-2xl border border-gray-100 p-8 text-center text-gray-400 font-bold text-xs uppercase tracking-wider">
+              No matching reports found
+            </div>
+          ) : (
+            orders.map((item: any) => (
+              <div key={item._id} className="bg-white rounded-2xl border border-gray-100 shadow-xs p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2 border-b border-gray-50 pb-2.5">
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={selectedRows.has(item._id)}
+                      onChange={() => handleSelectRow(item._id)}
+                      className="w-4 h-4 text-[var(--primary-dark)] rounded border-gray-300 focus:ring-[var(--primary-color)] cursor-pointer"
+                    />
+                    <Link to={`/seller/orders/${item._id}`} className="text-xs font-black text-[var(--primary-dark)] hover:underline">
+                      #{item.orderNumber}
+                    </Link>
+                  </div>
+                  <span className="text-[11px] font-bold text-gray-400">
+                    {new Date(item.orderDate).toLocaleDateString(undefined, { day: '2-digit', month: 'short' })}
+                  </span>
+                </div>
+
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-gray-900 text-xs">
+                      {editMode ? (
+                        <input
+                          type="text"
+                          value={item.customerName}
+                          onChange={(e) => handleCellEdit(item._id, 'customerName', e.target.value)}
+                          className="px-2 py-1 text-xs border border-gray-200 rounded-md outline-none font-bold w-full"
+                          placeholder="Customer name"
+                        />
+                      ) : (
+                        item.customerName
+                      )}
+                    </span>
+                    <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${getStatusColor(item.status)}`}>
+                      {item.status}
+                    </span>
+                  </div>
+                  {item.customerPhone && (
+                    <p className="text-[11px] font-mono text-gray-500">{item.customerPhone}</p>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-between pt-2 border-t border-gray-50">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-bold text-gray-600 uppercase">
+                      {item.paymentMethod}
+                    </span>
+                    <span className={`text-[9px] font-black uppercase ${item.paymentStatus === 'Paid' ? 'text-emerald-600' : 'text-rose-500'}`}>
+                      • {item.paymentStatus}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2.5">
+                    <span className="font-black text-gray-900 text-sm">
+                      ₹{(item.total || 0).toLocaleString()}
+                    </span>
+                    <Link
+                      to={`/seller/orders/${item._id}`}
+                      className="p-1.5 bg-neutral-50 hover:bg-neutral-100 rounded-lg text-neutral-600 transition-colors"
+                      title="View Details"
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M9 18l6-6-6-6"/></svg>
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Table Section - Desktop View */}
+        <div className="hidden md:block bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="overflow-x-auto custom-scrollbar scrollbar-hide">
             <table className="w-full text-sm min-w-[1200px]">
               <thead>

@@ -602,18 +602,18 @@ const CustomGSTReport: React.FC<CustomGSTReportProps> = ({
                                 onClick={downloadExcel}
                                 disabled={rows.length === 0}
                                 title={rows.length === 0 ? 'No records to download' : 'Download as Excel'}
-                                className="inline-flex items-center px-4 py-2 bg-emerald-600 text-white text-sm font-semibold rounded-lg hover:bg-emerald-700 active:scale-95 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="flex-1 sm:flex-none justify-center inline-flex items-center px-3.5 sm:px-4 py-2 bg-emerald-600 text-white text-xs sm:text-sm font-semibold rounded-lg hover:bg-emerald-700 active:scale-95 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
                             >
-                                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg className="w-4 h-4 mr-1.5 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                 </svg>
-                                Download Excel
+                                Excel
                             </button>
                             <button
                                 onClick={openAddModal}
-                                className="inline-flex items-center px-4 py-2 bg-[var(--primary-dark)] text-white text-sm font-semibold rounded-lg hover:bg-[var(--primary-darker)] active:scale-95 transition-all shadow-sm"
+                                className="flex-1 sm:flex-none justify-center inline-flex items-center px-3.5 sm:px-4 py-2 bg-[var(--primary-dark)] text-white text-xs sm:text-sm font-semibold rounded-lg hover:bg-[var(--primary-darker)] active:scale-95 transition-all shadow-sm"
                             >
-                                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg className="w-4 h-4 mr-1.5 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
                                 </svg>
                                 Add Record
@@ -622,7 +622,7 @@ const CustomGSTReport: React.FC<CustomGSTReportProps> = ({
                     </div>
 
                     {/* Filters row: From / To / Search */}
-                    <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
                         <div>
                             <label className="block text-xs font-bold text-gray-700 mb-1.5 px-1">From Date</label>
                             <input
@@ -674,23 +674,100 @@ const CustomGSTReport: React.FC<CustomGSTReportProps> = ({
 
             {/* ---------- Stats ---------- */}
             <div className="max-w-[120rem] mx-auto px-4 sm:px-6 lg:px-8 py-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-                    <div className="bg-white p-5 rounded-xl shadow-sm border border-gray-200">
-                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Records</p>
-                        <p className="text-2xl font-black text-[var(--primary-dark)] mt-2">{rows.length}</p>
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 mb-6">
+                    <div className="bg-white p-3.5 sm:p-5 rounded-xl shadow-sm border border-gray-200">
+                        <p className="text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider truncate">Records</p>
+                        <p className="text-lg sm:text-2xl font-black text-[var(--primary-dark)] mt-1 sm:mt-2 truncate">{rows.length}</p>
                     </div>
-                    <div className="bg-white p-5 rounded-xl shadow-sm border border-gray-200">
-                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Amount</p>
-                        <p className="text-2xl font-black text-[var(--primary-dark)] mt-2">₹{formatCurrency(totals.totalAmount)}</p>
+                    <div className="bg-white p-3.5 sm:p-5 rounded-xl shadow-sm border border-gray-200">
+                        <p className="text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider truncate">Total Amount</p>
+                        <p className="text-lg sm:text-2xl font-black text-[var(--primary-dark)] mt-1 sm:mt-2 truncate">₹{formatCurrency(totals.totalAmount)}</p>
                     </div>
-                    <div className="bg-white p-5 rounded-xl shadow-sm border border-gray-200">
-                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total GST Paid</p>
-                        <p className="text-2xl font-black text-emerald-700 mt-2">₹{formatCurrency(totalGstPaid)}</p>
+                    <div className="col-span-2 lg:col-span-1 bg-white p-3.5 sm:p-5 rounded-xl shadow-sm border border-gray-200">
+                        <p className="text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider truncate">Total GST Paid</p>
+                        <p className="text-lg sm:text-2xl font-black text-emerald-700 mt-1 sm:mt-2 truncate">₹{formatCurrency(totalGstPaid)}</p>
                     </div>
                 </div>
 
-                {/* ---------- Table ---------- */}
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                {/* ---------- Mobile View: Cards ---------- */}
+                <div className="md:hidden space-y-3 mb-6">
+                    {loading ? (
+                        <div className="bg-white rounded-xl border border-gray-200 p-8 text-center text-gray-500 italic text-sm">
+                            Loading GST records…
+                        </div>
+                    ) : rows.length === 0 ? (
+                        <div className="bg-white rounded-xl border border-gray-200 p-8 text-center text-gray-400 text-sm">
+                            No GST records found
+                        </div>
+                    ) : (
+                        rows.map((row) => (
+                            <div key={row._id} className="bg-white rounded-xl border border-gray-200 shadow-xs p-4 space-y-3">
+                                <div className="flex items-center justify-between gap-2 border-b border-gray-100 pb-2.5">
+                                    <div className="flex items-center gap-2">
+                                        <span className="font-mono text-xs font-bold text-gray-900 bg-gray-100 px-2 py-0.5 rounded">
+                                            {row.billNo}
+                                        </span>
+                                        {row.itemCategory && (
+                                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-medium">
+                                                {row.itemCategory}
+                                            </span>
+                                        )}
+                                    </div>
+                                    <span className="text-xs text-gray-500 font-medium">{toIsoDate(row.date)}</span>
+                                </div>
+
+                                <div className="space-y-1">
+                                    <p className="text-sm font-semibold text-gray-900 leading-tight">{row.supplierName}</p>
+                                    {row.supplierGstNumber && (
+                                        <p className="text-[11px] font-mono text-gray-500">GST: {row.supplierGstNumber}</p>
+                                    )}
+                                </div>
+
+                                {/* Active Slabs Chips */}
+                                <div className="flex flex-wrap gap-1.5 pt-1">
+                                    {FIXED_SLABS.map((slab) => {
+                                        const amt = row[slab.amountKey] as number;
+                                        const gst = row[slab.gstKey] as number;
+                                        if (!amt && !gst) return null;
+                                        return (
+                                            <span key={slab.rate} className={`px-2 py-0.5 rounded text-[10px] font-medium ${slab.subHeaderClass}`}>
+                                                {slab.label}: ₹{formatCurrency(amt)} (GST: ₹{formatCurrency(gst)})
+                                            </span>
+                                        );
+                                    })}
+                                    {Boolean(row.customAmount || row.customGst) && (
+                                        <span className={`px-2 py-0.5 rounded text-[10px] font-medium ${CUSTOM_SLAB.subHeaderClass}`}>
+                                            Custom {row.customRate ? `(${row.customRate}%)` : ''}: ₹{formatCurrency(row.customAmount)} (GST: ₹{formatCurrency(row.customGst)})
+                                        </span>
+                                    )}
+                                </div>
+
+                                <div className="flex items-center justify-between pt-2 border-t border-gray-100">
+                                    <div className="flex items-center gap-2">
+                                        <button
+                                            onClick={() => openEditModal(row)}
+                                            className="px-2.5 py-1 text-xs font-medium text-[var(--primary-dark)] bg-[var(--primary-alpha-10)] rounded-lg hover:bg-[var(--primary-alpha-20)]"
+                                        >
+                                            Edit
+                                        </button>
+                                        <button
+                                            onClick={() => handleDeleteRow(row._id)}
+                                            className="px-2.5 py-1 text-xs font-medium text-rose-600 bg-rose-50 rounded-lg hover:bg-rose-100"
+                                        >
+                                            Delete
+                                        </button>
+                                    </div>
+                                    <div className="text-sm font-bold text-gray-900">
+                                        Total: ₹{formatCurrency(row.totalAmount)}
+                                    </div>
+                                </div>
+                            </div>
+                        ))
+                    )}
+                </div>
+
+                {/* ---------- Table (Desktop) ---------- */}
+                <div className="hidden md:block bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="text-sm border-collapse" style={{ minWidth: 1900, width: 'max-content' }}>
                             <thead>

@@ -217,32 +217,32 @@ const SellerStockBalanceSummary = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Stock Balance Summary</h1>
-              <p className="text-sm text-gray-500 mt-1">Current stock balance and inventory overview</p>
+              <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Stock Balance Summary</h1>
+              <p className="text-xs sm:text-sm text-gray-500 mt-0.5 sm:mt-1">Current stock balance and inventory overview</p>
             </div>
 
-            <div className="flex flex-wrap gap-2 text-white">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 text-white">
               <button
                 onClick={() => setEditMode(!editMode)}
-                className={`inline-flex items-center px-4 py-2 text-white text-sm font-semibold rounded-lg active:scale-95 transition-all shadow-sm ${editMode ? 'bg-[var(--primary-dark)]' : 'bg-[var(--primary-color)] hover:bg-[var(--primary-dark)]'}`}>
-                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                className={`inline-flex items-center justify-center px-3 sm:px-4 py-2 text-white text-xs sm:text-sm font-semibold rounded-lg active:scale-95 transition-all shadow-sm ${editMode ? 'bg-[var(--primary-dark)]' : 'bg-[var(--primary-color)] hover:bg-[var(--primary-dark)]'}`}>
+                <svg className="w-4 h-4 mr-1.5 sm:mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                 </svg>
-                {editMode ? 'Done Editing' : 'Bulk Edit'}
+                {editMode ? 'Done' : 'Bulk Edit'}
               </button>
 
               <button
                 onClick={handleDeleteSelected}
                 disabled={selectedRows.size === 0}
-                className="inline-flex items-center px-4 py-2 bg-rose-600 text-white text-sm font-semibold rounded-lg hover:bg-rose-700 active:scale-95 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center justify-center px-3 sm:px-4 py-2 bg-rose-600 text-white text-xs sm:text-sm font-semibold rounded-lg hover:bg-rose-700 active:scale-95 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Delete{selectedRows.size > 0 ? ` (${selectedRows.size})` : ""}
               </button>
 
               <button
                 onClick={downloadExcel}
-                className="inline-flex items-center px-4 py-2 bg-[var(--primary-dark)] text-white text-sm font-semibold rounded-lg hover:bg-[var(--primary-darker)] active:scale-95 transition-all shadow-sm">
-                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                className="inline-flex items-center justify-center px-3 sm:px-4 py-2 bg-[var(--primary-dark)] text-white text-xs sm:text-sm font-semibold rounded-lg hover:bg-[var(--primary-darker)] active:scale-95 transition-all shadow-sm">
+                <svg className="w-4 h-4 mr-1.5 sm:mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
                 Excel
@@ -250,8 +250,8 @@ const SellerStockBalanceSummary = () => {
 
               <button
                 onClick={downloadPDF}
-                className="inline-flex items-center px-4 py-2 bg-red-600 text-white text-sm font-semibold rounded-lg hover:bg-red-700 active:scale-95 transition-all shadow-sm">
-                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                className="inline-flex items-center justify-center px-3 sm:px-4 py-2 bg-red-600 text-white text-xs sm:text-sm font-semibold rounded-lg hover:bg-red-700 active:scale-95 transition-all shadow-sm">
+                <svg className="w-4 h-4 mr-1.5 sm:mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                 </svg>
                 PDF
@@ -260,10 +260,10 @@ const SellerStockBalanceSummary = () => {
           </div>
 
           {/* Date Filter Tabs */}
-          <div className="mt-4 flex flex-wrap items-center gap-2 bg-gray-50 p-2 rounded-lg">
+          <div className="mt-4 flex items-center gap-2 bg-gray-50 p-2 rounded-lg overflow-x-auto no-scrollbar whitespace-nowrap">
             <button
               onClick={() => handleDateFilterChange('today')}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+              className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all shrink-0 ${
                 dateFilterType === 'today'
                   ? 'bg-white text-[var(--primary-dark)] shadow-sm'
                   : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
@@ -272,7 +272,7 @@ const SellerStockBalanceSummary = () => {
             </button>
             <button
               onClick={() => handleDateFilterChange('tomorrow')}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+              className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all shrink-0 ${
                 dateFilterType === 'tomorrow'
                   ? 'bg-white text-[var(--primary-dark)] shadow-sm'
                   : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
@@ -281,7 +281,7 @@ const SellerStockBalanceSummary = () => {
             </button>
             <button
               onClick={() => handleDateFilterChange('last7days')}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+              className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all shrink-0 ${
                 dateFilterType === 'last7days'
                   ? 'bg-white text-[var(--primary-dark)] shadow-sm'
                   : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
@@ -290,7 +290,7 @@ const SellerStockBalanceSummary = () => {
             </button>
             <button
               onClick={() => handleDateFilterChange('last30days')}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+              className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all shrink-0 ${
                 dateFilterType === 'last30days'
                   ? 'bg-white text-[var(--primary-dark)] shadow-sm'
                   : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
@@ -299,7 +299,7 @@ const SellerStockBalanceSummary = () => {
             </button>
             <button
               onClick={() => handleDateFilterChange('alltime')}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+              className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all shrink-0 ${
                 dateFilterType === 'alltime'
                   ? 'bg-white text-[var(--primary-dark)] shadow-sm'
                   : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
@@ -308,14 +308,14 @@ const SellerStockBalanceSummary = () => {
             </button>
             <button
               onClick={() => handleDateFilterChange('custom')}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+              className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all shrink-0 ${
                 dateFilterType === 'custom'
                   ? 'bg-[var(--primary-dark)] text-white shadow-sm'
                   : 'text-[var(--primary-dark)] hover:bg-[var(--primary-alpha-10)]'
               }`}>
               Custom
             </button>
-            <button className="p-2 text-[var(--primary-dark)] hover:bg-[var(--primary-alpha-10)] rounded-lg transition-all">
+            <button className="p-2 text-[var(--primary-dark)] hover:bg-[var(--primary-alpha-10)] rounded-lg transition-all shrink-0">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
               </svg>
@@ -389,37 +389,156 @@ const SellerStockBalanceSummary = () => {
       </div>
 
       {/* Summary Cards */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
-          <div className="bg-gradient-to-br from-blue-500 to-blue-600 p-6 rounded-xl shadow-lg text-white">
-            <p className="text-xs font-semibold uppercase tracking-wider opacity-90">Total Products (SKU)</p>
-            <p className="text-3xl font-black mt-2">{totalProducts}</p>
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-4 mb-4 sm:mb-6">
+          <div className="bg-gradient-to-br from-blue-500 to-blue-600 p-3.5 sm:p-5 rounded-xl shadow-md text-white">
+            <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider opacity-90 truncate">Total SKU</p>
+            <p className="text-lg sm:text-2xl font-black mt-1">{totalProducts}</p>
           </div>
 
-          <div className="bg-gradient-to-br from-teal-500 to-teal-600 p-6 rounded-xl shadow-lg text-white">
-            <p className="text-xs font-semibold uppercase tracking-wider opacity-90">Total Products (All)</p>
-            <p className="text-3xl font-black mt-2">{totalProducts}</p>
+          <div className="bg-gradient-to-br from-teal-500 to-teal-600 p-3.5 sm:p-5 rounded-xl shadow-md text-white">
+            <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider opacity-90 truncate">All Products</p>
+            <p className="text-lg sm:text-2xl font-black mt-1">{totalProducts}</p>
           </div>
 
-          <div className="bg-gradient-to-br from-green-500 to-green-600 p-6 rounded-xl shadow-lg text-white">
-            <p className="text-xs font-semibold uppercase tracking-wider opacity-90">Total Retail (SKU)</p>
-            <p className="text-2xl font-black mt-2">₹{totalRetail.toLocaleString()}</p>
+          <div className="bg-gradient-to-br from-green-500 to-green-600 p-3.5 sm:p-5 rounded-xl shadow-md text-white">
+            <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider opacity-90 truncate">Retail Value</p>
+            <p className="text-base sm:text-2xl font-black mt-1 truncate">₹{totalRetail.toLocaleString()}</p>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-500 to-purple-600 p-6 rounded-xl shadow-lg text-white">
-            <p className="text-xs font-semibold uppercase tracking-wider opacity-90">Total Purchase (SKU)</p>
-            <p className="text-2xl font-black mt-2">₹{totalPurchase.toLocaleString()}</p>
+          <div className="bg-gradient-to-br from-purple-500 to-purple-600 p-3.5 sm:p-5 rounded-xl shadow-md text-white">
+            <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider opacity-90 truncate">Purchase Value</p>
+            <p className="text-base sm:text-2xl font-black mt-1 truncate">₹{totalPurchase.toLocaleString()}</p>
           </div>
 
-          <div className="bg-gradient-to-br from-orange-500 to-orange-600 p-6 rounded-xl shadow-lg text-white">
-            <p className="text-xs font-semibold uppercase tracking-wider opacity-90">Total Quantity (SKU)</p>
-            <p className="text-3xl font-black mt-2">{totalQuantity}</p>
+          <div className="bg-gradient-to-br from-orange-500 to-orange-600 p-3.5 sm:p-5 rounded-xl shadow-md text-white col-span-2 lg:col-span-1">
+            <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider opacity-90 truncate">Total Qty</p>
+            <p className="text-lg sm:text-2xl font-black mt-1">{totalQuantity}</p>
           </div>
         </div>
 
-        {/* Table Section */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          <div className="overflow-x-auto">
+        {/* Mobile Select All Bar */}
+        <div className="md:hidden flex items-center justify-between bg-white px-3.5 py-2.5 rounded-xl border border-gray-200 shadow-sm mb-3">
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={selectedRows.size === data.length && data.length > 0}
+              onChange={(e) => handleSelectAll(e.target.checked)}
+              className="w-4 h-4 text-[var(--primary-dark)] rounded border-gray-300 focus:ring-[var(--primary-color)]"
+            />
+            <span className="text-xs font-bold text-gray-700">Select All ({selectedRows.size}/{data.length})</span>
+          </label>
+          {editMode && (
+            <span className="text-[10px] font-bold text-[var(--primary-dark)] uppercase tracking-wider bg-[var(--primary-alpha-10)] px-2 py-0.5 rounded">
+              Edit Mode Active
+            </span>
+          )}
+        </div>
+
+        {/* Mobile Cards (md:hidden) */}
+        <div className="md:hidden space-y-3 mb-4">
+          {loading ? (
+            <div className="bg-white rounded-xl border border-gray-200 p-8 text-center shadow-sm">
+              <div className="w-8 h-8 border-3 border-[var(--primary-color)] border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
+              <p className="text-gray-400 font-bold text-xs uppercase tracking-wider">Syncing Inventory...</p>
+            </div>
+          ) : data.length === 0 ? (
+            <div className="bg-white rounded-xl border border-gray-200 p-8 text-center text-gray-400 text-sm shadow-sm">
+              No stock balance data found
+            </div>
+          ) : (
+            data.map((item) => (
+              <div key={item._id} className="bg-white rounded-xl border border-gray-200 shadow-sm p-3.5 space-y-2.5">
+                <div className="flex items-start justify-between gap-2 border-b border-gray-100 pb-2">
+                  <div className="flex items-start gap-2.5 flex-1 min-w-0">
+                    <input
+                      type="checkbox"
+                      checked={selectedRows.has(item._id)}
+                      onChange={() => handleSelectRow(item._id)}
+                      className="w-4 h-4 mt-0.5 text-[var(--primary-dark)] rounded border-gray-300 focus:ring-[var(--primary-color)] shrink-0"
+                    />
+                    <div className="flex-1 min-w-0">
+                      {editMode ? (
+                        <input
+                          type="text"
+                          value={item.name}
+                          onChange={(e) => handleCellEdit(item._id, 'name', e.target.value)}
+                          className="w-full px-2 py-1 text-xs border border-gray-200 rounded focus:border-[var(--primary-color)] outline-none font-semibold mb-1"
+                          placeholder="Product Name"
+                        />
+                      ) : (
+                        <h4 className="text-sm font-bold text-gray-900 leading-tight">{item.name}</h4>
+                      )}
+
+                      <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                        {editMode ? (
+                          <input
+                            type="text"
+                            value={item.variantName}
+                            onChange={(e) => handleCellEdit(item._id, 'variantName', e.target.value)}
+                            className="w-24 px-1.5 py-0.5 text-xs border border-gray-200 rounded focus:border-[var(--primary-color)] outline-none"
+                            placeholder="Variant"
+                          />
+                        ) : (
+                          item.variantName && (
+                            <span className="text-xs text-gray-600 bg-gray-100 px-1.5 py-0.5 rounded">
+                              {item.variantName}
+                            </span>
+                          )
+                        )}
+                        <span className="text-[10px] font-semibold px-2 py-0.5 bg-[var(--primary-alpha-15)] text-[var(--primary-darker)] rounded-full">
+                          {item.category || "General"}
+                        </span>
+                        {item.uom && (
+                          <span className="text-[10px] font-medium text-gray-500 bg-gray-100 px-1.5 py-0.5 rounded">
+                            {item.uom}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="text-right shrink-0">
+                    <span className="inline-block px-2.5 py-1 bg-emerald-50 text-emerald-700 text-xs font-extrabold rounded-lg border border-emerald-100">
+                      Qty: {item.quantity}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 text-xs">
+                  <div className="bg-gray-50 p-2 rounded-lg">
+                    <span className="text-[10px] text-gray-500 block">Selling Price</span>
+                    {editMode ? (
+                      <input
+                        type="number"
+                        value={item.sellingPrice}
+                        onChange={(e) => handleCellEdit(item._id, 'sellingPrice', parseFloat(e.target.value))}
+                        className="w-full px-1.5 py-0.5 text-xs border border-gray-200 rounded focus:border-[var(--primary-color)] outline-none font-bold"
+                      />
+                    ) : (
+                      <span className="font-bold text-gray-900">₹{item.sellingPrice}</span>
+                    )}
+                  </div>
+                  <div className="bg-gray-50 p-2 rounded-lg">
+                    <span className="text-[10px] text-gray-500 block">Total Value</span>
+                    <span className="font-bold text-[var(--primary-dark)]">₹{item.totalSellingPrice?.toLocaleString() || 0}</span>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between text-[11px] text-gray-500 pt-1 border-t border-gray-50">
+                  <span>HSN: <span className="font-mono text-gray-700">{item.hsn || "-"}</span></span>
+                  <span>GST: <span className="text-gray-700">{item.gst}%</span></span>
+                  <span>Opening: <span className="text-gray-700">{item.openingStockQty || 0}</span></span>
+                  {item.supplier && <span>Supplier: <span className="text-gray-700 truncate max-w-[90px] inline-block align-bottom">{item.supplier}</span></span>}
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop Table Section (hidden md:block) */}
+        <div className="hidden md:block bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+          <div className="overflow-x-auto min-w-[1000px]">
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-gradient-to-r from-gray-50 to-gray-100 border-b-2 border-gray-200">

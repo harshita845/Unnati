@@ -222,7 +222,7 @@ const SellerGSTSalesReport = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">GST Sales Report</h1>
+              <h1 className="text-xl sm:text-2xl font-bold text-gray-900">GST Sales Report</h1>
               <p className="text-sm text-gray-500 mt-1">Track GST and tax details on sales</p>
             </div>
 
@@ -265,7 +265,7 @@ const SellerGSTSalesReport = () => {
           </div>
 
           {/* Date Filter Tabs */}
-          <div className="mt-4 flex flex-wrap items-center gap-2 bg-gray-50 p-2 rounded-lg">
+          <div className="mt-4 flex overflow-x-auto no-scrollbar items-center gap-2 bg-gray-50 p-1.5 sm:p-2 rounded-lg">
             {(['today', 'tomorrow', 'last7days', 'last30days', 'alltime'] as DateFilterType[]).map(type => (
               <button
                 key={type}
@@ -316,7 +316,7 @@ const SellerGSTSalesReport = () => {
           )}
 
           {/* Search and Limit Filters */}
-          <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
             <div>
               <label className="block text-xs font-semibold text-gray-600 mb-1.5 px-1">Search</label>
               <input
@@ -346,31 +346,95 @@ const SellerGSTSalesReport = () => {
       {/* Stats and Table Section */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Summary Stats */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
-            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Products</p>
-            <p className="text-3xl font-black text-[var(--primary-dark)] mt-2">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 mb-6">
+          <div className="bg-white p-3.5 sm:p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+            <p className="text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider truncate">Products</p>
+            <p className="text-lg sm:text-2xl font-black text-[var(--primary-dark)] mt-1 sm:mt-2 truncate">
               {pagination.total}
             </p>
           </div>
 
-          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
-            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Sales Value</p>
-            <p className="text-3xl font-black text-[var(--primary-dark)] mt-2">
+          <div className="bg-white p-3.5 sm:p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+            <p className="text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider truncate">Sales Value</p>
+            <p className="text-lg sm:text-2xl font-black text-[var(--primary-dark)] mt-1 sm:mt-2 truncate">
               ₹{totalPrice.toLocaleString()}
             </p>
           </div>
 
-          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
-            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Average GST %</p>
-            <p className="text-3xl font-black text-[var(--primary-dark)] mt-2">
+          <div className="col-span-2 lg:col-span-1 bg-white p-3.5 sm:p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+            <p className="text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider truncate">Avg GST %</p>
+            <p className="text-lg sm:text-2xl font-black text-emerald-700 mt-1 sm:mt-2 truncate">
               {totalTaxAmount.toFixed(2)}%
             </p>
           </div>
         </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+
+        {/* Mobile View: Cards */}
+        <div className="md:hidden space-y-3 mb-6">
+          {loading ? (
+            <div className="bg-white rounded-xl border border-gray-200 p-8 text-center text-gray-500 text-sm italic">
+              Fetching report data...
+            </div>
+          ) : data.length === 0 ? (
+            <div className="bg-white rounded-xl border border-gray-200 p-8 text-center text-gray-400 text-sm">
+              No GST sales data found
+            </div>
+          ) : (
+            data.map((item) => (
+              <div key={item._id} className="bg-white rounded-xl border border-gray-200 shadow-xs p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2 border-b border-gray-100 pb-2.5">
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={selectedRows.has(item._id)}
+                      onChange={() => handleSelectRow(item._id)}
+                      className="w-4 h-4 text-pink-600 rounded border-gray-300 focus:ring-pink-500"
+                    />
+                    <span className="text-xs font-bold text-gray-900">{item.invoiceNo || 'N/A'}</span>
+                  </div>
+                  <span className="text-xs text-gray-500 font-medium">{item.date || 'N/A'}</span>
+                </div>
+
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-semibold text-gray-900 leading-tight">
+                      {editMode ? (
+                        <input
+                          type="text"
+                          value={item.productName}
+                          onChange={(e) => handleCellEdit(item._id, 'productName', e.target.value)}
+                          className="w-full px-2 py-1 text-xs border border-gray-200 rounded outline-none font-semibold"
+                        />
+                      ) : (
+                        item.productName
+                      )}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--primary-alpha-10)] text-[var(--primary-darker)]">
+                      {getDisplayGstRate(item).toFixed(1)}% GST
+                    </span>
+                  </div>
+                  <p className="text-xs text-gray-600">Customer: {item.customerName || 'N/A'}</p>
+                </div>
+
+                <div className="bg-gray-50 rounded-lg p-2 text-xs text-gray-600 flex items-center justify-between">
+                  <span>HSN: <strong className="text-gray-800">{getDisplayHsn(item) || 'N/A'}</strong></span>
+                  <span>Qty: <strong className="text-gray-800">{getDisplayQuantity(item)}</strong></span>
+                  <span>GST Amt: <strong className="text-emerald-700">₹{getDisplayGstAmount(item).toFixed(2)}</strong></span>
+                </div>
+
+                <div className="flex items-center justify-between pt-1 border-t border-gray-100 text-xs">
+                  <span className="text-gray-500">Taxable: ₹{getDisplayTaxableAmount(item).toFixed(2)}</span>
+                  <span className="text-sm font-bold text-gray-900">Total: ₹{getDisplayTotalAmount(item).toFixed(2)}</span>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop View: Table */}
+        <div className="hidden md:block bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm min-w-[900px]">
               <thead>
                 <tr className="bg-gradient-to-r from-green-50 to-emerald-50 border-b-2 border-green-200">
                   {/*
@@ -471,28 +535,29 @@ const SellerGSTSalesReport = () => {
             </table>
           </div>
 
-          {pagination.pages > 1 && (
-            <div className="px-4 py-3 border-t border-gray-100 flex items-center justify-between bg-gray-50/50">
-              <div className="text-sm text-gray-500">
-                Showing page <span className="font-semibold">{pagination.page}</span> of <span className="font-semibold">{pagination.pages}</span>
-              </div>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => setPagination(prev => ({ ...prev, page: Math.max(1, prev.page - 1) }))}
-                  disabled={pagination.page === 1}
-                  className="px-3 py-1 bg-white border border-gray-300 rounded shadow-sm disabled:opacity-50">
-                  Previous
-                </button>
-                <button
-                  onClick={() => setPagination(prev => ({ ...prev, page: Math.min(pagination.pages, prev.page + 1) }))}
-                  disabled={pagination.page === pagination.pages}
-                  className="px-3 py-1 bg-white border border-gray-300 rounded shadow-sm disabled:opacity-50">
-                  Next
-                </button>
-              </div>
-            </div>
-          )}
         </div>
+
+        {pagination.pages > 1 && (
+          <div className="mt-4 px-4 py-3 rounded-xl border border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-3 bg-white text-xs sm:text-sm text-gray-500 shadow-xs">
+            <div>
+              Showing page <span className="font-semibold text-gray-800">{pagination.page}</span> of <span className="font-semibold text-gray-800">{pagination.pages}</span>
+            </div>
+            <div className="flex gap-2 w-full sm:w-auto justify-end">
+              <button
+                onClick={() => setPagination(prev => ({ ...prev, page: Math.max(1, prev.page - 1) }))}
+                disabled={pagination.page === 1}
+                className="flex-1 sm:flex-none px-3.5 py-1.5 bg-white border border-gray-300 rounded-lg shadow-2xs font-medium text-gray-700 disabled:opacity-50">
+                Previous
+              </button>
+              <button
+                onClick={() => setPagination(prev => ({ ...prev, page: Math.min(pagination.pages, prev.page + 1) }))}
+                disabled={pagination.page === pagination.pages}
+                className="flex-1 sm:flex-none px-3.5 py-1.5 bg-white border border-gray-300 rounded-lg shadow-2xs font-medium text-gray-700 disabled:opacity-50">
+                Next
+              </button>
+            </div>
+          </div>
+        )}
 
       </div>
     </div>

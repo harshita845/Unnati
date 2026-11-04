@@ -182,32 +182,32 @@ const SellerPaymentReport = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Payment Report</h1>
-              <p className="text-sm text-gray-500 mt-1">Monitor all POS and Online transaction details</p>
+              <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Payment Report</h1>
+              <p className="text-xs sm:text-sm text-gray-500 mt-1">Monitor all POS and Online transaction details</p>
             </div>
 
             <div className="flex flex-wrap gap-2">
               <button
                 onClick={() => setEditMode(!editMode)}
-                className="inline-flex items-center px-4 py-2 bg-[var(--primary-dark)] text-white text-sm font-semibold rounded-lg hover:bg-[var(--primary-darker)] active:scale-95 transition-all shadow-sm">
-                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                className="flex-1 sm:flex-none justify-center inline-flex items-center px-3.5 py-2 bg-[var(--primary-dark)] text-white text-xs sm:text-sm font-semibold rounded-lg hover:bg-[var(--primary-darker)] active:scale-95 transition-all shadow-sm">
+                <svg className="w-4 h-4 mr-1.5 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                 </svg>
-                {editMode ? 'Done Editing' : 'Bulk Edit'}
+                {editMode ? 'Done' : 'Bulk Edit'}
               </button>
 
               <button
                 onClick={handleDeleteSelected}
                 disabled={selectedRows.size === 0}
-                className="inline-flex items-center px-4 py-2 bg-rose-600 text-white text-sm font-semibold rounded-lg hover:bg-rose-700 active:scale-95 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 sm:flex-none justify-center inline-flex items-center px-3.5 py-2 bg-rose-600 text-white text-xs sm:text-sm font-semibold rounded-lg hover:bg-rose-700 active:scale-95 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Delete{selectedRows.size > 0 ? ` (${selectedRows.size})` : ""}
               </button>
 
               <button
                 onClick={downloadExcel}
-                className="inline-flex items-center px-4 py-2 bg-[var(--primary-dark)] text-white text-sm font-semibold rounded-lg hover:bg-[var(--primary-darker)] active:scale-95 transition-all shadow-sm">
-                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                className="flex-1 sm:flex-none justify-center inline-flex items-center px-3.5 py-2 bg-[var(--primary-dark)] text-white text-xs sm:text-sm font-semibold rounded-lg hover:bg-[var(--primary-darker)] active:scale-95 transition-all shadow-sm">
+                <svg className="w-4 h-4 mr-1.5 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
                 Excel
@@ -215,8 +215,8 @@ const SellerPaymentReport = () => {
 
               <button
                 onClick={downloadPDF}
-                className="inline-flex items-center px-4 py-2 bg-red-600 text-white text-sm font-semibold rounded-lg hover:bg-red-700 active:scale-95 transition-all shadow-sm">
-                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                className="flex-1 sm:flex-none justify-center inline-flex items-center px-3.5 py-2 bg-red-600 text-white text-xs sm:text-sm font-semibold rounded-lg hover:bg-red-700 active:scale-95 transition-all shadow-sm">
+                <svg className="w-4 h-4 mr-1.5 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                 </svg>
                 PDF
@@ -224,12 +224,12 @@ const SellerPaymentReport = () => {
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-2 bg-gray-50 p-2 rounded-lg">
+          <div className="mt-4 flex overflow-x-auto no-scrollbar items-center gap-2 bg-gray-50 p-1.5 sm:p-2 rounded-lg">
             {(['today', 'last7days', 'last30days', 'alltime'] as DateFilterType[]).map((type) => (
               <button
                 key={type}
                 onClick={() => handleDateFilterChange(type)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium capitalize transition-all ${
+                className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs sm:text-sm font-medium capitalize whitespace-nowrap transition-all ${
                   dateFilterType === type
                     ? 'bg-[var(--primary-dark)] text-white shadow-sm'
                     : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
@@ -239,7 +239,7 @@ const SellerPaymentReport = () => {
             ))}
             <button
               onClick={() => handleDateFilterChange('custom')}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+              className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all ${
                 dateFilterType === 'custom'
                   ? 'bg-[var(--primary-dark)] text-white shadow-sm'
                   : 'text-[var(--primary-dark)] hover:bg-[var(--primary-alpha-10)]'
@@ -305,59 +305,124 @@ const SellerPaymentReport = () => {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-all group">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+          <div className="bg-white p-3.5 sm:p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-all group">
             <div className="flex items-center justify-between mb-2">
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Transactions</p>
-              <div className="p-2 bg-[var(--primary-alpha-10)] rounded-lg group-hover:bg-[var(--primary-alpha-20)] transition-colors">
-                <svg className="w-5 h-5 text-[var(--primary-dark)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <p className="text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider truncate">Total Trx</p>
+              <div className="p-1.5 sm:p-2 bg-[var(--primary-alpha-10)] rounded-lg group-hover:bg-[var(--primary-alpha-20)] transition-colors">
+                <svg className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--primary-dark)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                 </svg>
               </div>
             </div>
-            <p className="text-3xl font-black text-gray-900">{totalTransactions}</p>
+            <p className="text-xl sm:text-3xl font-black text-gray-900 truncate">{totalTransactions}</p>
           </div>
 
-          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-all group">
+          <div className="bg-white p-3.5 sm:p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-all group">
             <div className="flex items-center justify-between mb-2">
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Current Page Rev</p>
-              <div className="p-2 bg-[var(--primary-alpha-10)] rounded-lg group-hover:bg-[var(--primary-alpha-20)] transition-colors">
-                <svg className="w-5 h-5 text-[var(--primary-dark)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <p className="text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider truncate">Page Revenue</p>
+              <div className="p-1.5 sm:p-2 bg-[var(--primary-alpha-10)] rounded-lg group-hover:bg-[var(--primary-alpha-20)] transition-colors">
+                <svg className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--primary-dark)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
             </div>
-            <p className="text-3xl font-black text-[var(--primary-dark)]">₹{totalAmount.toLocaleString()}</p>
+            <p className="text-xl sm:text-3xl font-black text-[var(--primary-dark)] truncate">₹{totalAmount.toLocaleString()}</p>
           </div>
 
-          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-all group">
+          <div className="bg-white p-3.5 sm:p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-all group">
             <div className="flex items-center justify-between mb-2">
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">POS Payments</p>
-              <div className="p-2 bg-[var(--primary-alpha-10)] rounded-lg group-hover:bg-[var(--primary-alpha-20)] transition-colors">
-                <svg className="w-5 h-5 text-[var(--primary-dark)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <p className="text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider truncate">POS Payments</p>
+              <div className="p-1.5 sm:p-2 bg-[var(--primary-alpha-10)] rounded-lg group-hover:bg-[var(--primary-alpha-20)] transition-colors">
+                <svg className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--primary-dark)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
                 </svg>
               </div>
             </div>
-            <p className="text-3xl font-black text-[var(--primary-dark)]">₹{totalPOS.toLocaleString()}</p>
+            <p className="text-xl sm:text-3xl font-black text-[var(--primary-dark)] truncate">₹{totalPOS.toLocaleString()}</p>
           </div>
 
-          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-all group">
+          <div className="bg-white p-3.5 sm:p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-all group">
             <div className="flex items-center justify-between mb-2">
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Online Payments</p>
-              <div className="p-2 bg-[var(--primary-alpha-10)] rounded-lg group-hover:bg-[var(--primary-alpha-20)] transition-colors">
-                <svg className="w-5 h-5 text-[var(--primary-dark)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <p className="text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider truncate">Online Payments</p>
+              <div className="p-1.5 sm:p-2 bg-[var(--primary-alpha-10)] rounded-lg group-hover:bg-[var(--primary-alpha-20)] transition-colors">
+                <svg className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--primary-dark)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
                 </svg>
               </div>
             </div>
-            <p className="text-3xl font-black text-[var(--primary-dark)]">₹{totalOnline.toLocaleString()}</p>
+            <p className="text-xl sm:text-3xl font-black text-[var(--primary-dark)] truncate">₹{totalOnline.toLocaleString()}</p>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        {/* Mobile View: Cards */}
+        <div className="md:hidden space-y-3 mb-6">
+          {loading ? (
+            <div className="bg-white rounded-xl border border-gray-200 p-8 text-center text-gray-500 text-sm italic">
+              Fetching report data...
+            </div>
+          ) : data.length === 0 ? (
+            <div className="bg-white rounded-xl border border-gray-200 p-8 text-center text-gray-400 font-medium text-sm">
+              No payment transactions found
+            </div>
+          ) : (
+            data.map((item) => (
+              <div
+                key={item._id}
+                className="bg-white rounded-xl border border-gray-200 shadow-xs p-4 space-y-3"
+              >
+                <div className="flex items-center justify-between gap-2 border-b border-gray-100 pb-2.5">
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={selectedRows.has(item._id)}
+                      onChange={() => handleSelectRow(item._id)}
+                      className="w-4 h-4 text-[var(--primary-dark)] rounded border-gray-300 focus:ring-[var(--primary-color)]"
+                    />
+                    <span className="text-xs font-mono text-gray-600 bg-gray-100 px-2 py-0.5 rounded font-medium">
+                      {item.paymentId}
+                    </span>
+                  </div>
+                  <span className="text-xs text-gray-500 font-medium">{item.date}</span>
+                </div>
+
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-sm text-[var(--primary-dark)]">
+                      {item.orderNumber}
+                    </span>
+                    <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                      item.status === 'Paid' ? 'bg-[var(--primary-alpha-20)] text-[var(--primary-darker)]' :
+                      item.status === 'Pending' ? 'bg-yellow-100 text-yellow-700' :
+                      item.status === 'Failed' ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-700'
+                    }`}>
+                      {item.status}
+                    </span>
+                  </div>
+                  <p className="text-xs text-gray-800 font-medium">{item.customerName}</p>
+                </div>
+
+                <div className="flex items-center justify-between pt-2 border-t border-gray-100">
+                  <div className="flex items-center gap-2 text-xs text-gray-600">
+                    <span>{item.paymentMethod}</span>
+                    <span className="text-gray-300">•</span>
+                    <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-neutral-100 text-neutral-700 uppercase">
+                      {item.type}
+                    </span>
+                  </div>
+                  <span className="text-base font-bold text-gray-900">
+                    ₹{item.amount.toLocaleString()}
+                  </span>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop View: Table */}
+        <div className="hidden md:block bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm leading-normal">
+            <table className="w-full text-sm leading-normal min-w-[750px]">
               <thead>
                 <tr className="bg-gray-50 border-b border-gray-200">
                   <th className="px-5 py-4 text-left w-10">
@@ -430,29 +495,29 @@ const SellerPaymentReport = () => {
               </tbody>
             </table>
           </div>
-
-          {pagination.pages > 1 && (
-            <div className="px-4 py-3 border-t border-gray-100 flex items-center justify-between bg-gray-50/50">
-              <div className="text-sm text-gray-500">
-                Showing page <span className="font-semibold">{pagination.page}</span> of <span className="font-semibold">{pagination.pages}</span>
-              </div>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => setPagination(prev => ({ ...prev, page: Math.max(1, prev.page - 1) }))}
-                  disabled={pagination.page === 1}
-                  className="px-3 py-1 bg-white border border-gray-300 rounded shadow-sm disabled:opacity-50">
-                  Previous
-                </button>
-                <button
-                  onClick={() => setPagination(prev => ({ ...prev, page: Math.min(pagination.pages, prev.page + 1) }))}
-                  disabled={pagination.page === pagination.pages}
-                  className="px-3 py-1 bg-white border border-gray-300 rounded shadow-sm disabled:opacity-50">
-                  Next
-                </button>
-              </div>
-            </div>
-          )}
         </div>
+
+        {pagination.pages > 1 && (
+          <div className="mt-4 px-4 py-3 rounded-xl border border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-3 bg-white text-xs sm:text-sm text-gray-500 shadow-xs">
+            <div>
+              Showing page <span className="font-semibold text-gray-800">{pagination.page}</span> of <span className="font-semibold text-gray-800">{pagination.pages}</span>
+            </div>
+            <div className="flex gap-2 w-full sm:w-auto justify-end">
+              <button
+                onClick={() => setPagination(prev => ({ ...prev, page: Math.max(1, prev.page - 1) }))}
+                disabled={pagination.page === 1}
+                className="flex-1 sm:flex-none px-3.5 py-1.5 bg-white border border-gray-300 rounded-lg shadow-2xs font-medium text-gray-700 disabled:opacity-50">
+                Previous
+              </button>
+              <button
+                onClick={() => setPagination(prev => ({ ...prev, page: Math.min(pagination.pages, prev.page + 1) }))}
+                disabled={pagination.page === pagination.pages}
+                className="flex-1 sm:flex-none px-3.5 py-1.5 bg-white border border-gray-300 rounded-lg shadow-2xs font-medium text-gray-700 disabled:opacity-50">
+                Next
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

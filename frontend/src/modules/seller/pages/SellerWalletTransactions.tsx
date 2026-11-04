@@ -104,62 +104,62 @@ export default function SellerWalletTransactions() {
       <div className="bg-white rounded-lg shadow-sm border border-neutral-200">
         {/* Filters */}
         <div className="p-4 sm:p-6 border-b border-neutral-200 bg-[var(--primary-color)]">
-          <h2 className="text-lg font-bold text-white mb-4">View Transaction List</h2>
+          <h2 className="text-base sm:text-lg font-bold text-white mb-4">View Transaction List</h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {/* Date Range */}
-            <div className="md:col-span-2 flex gap-2 items-center">
-              <label className="text-white text-sm font-medium whitespace-nowrap">From - To Date:</label>
-              <div className="flex gap-2 flex-1">
+            <div className="sm:col-span-2 flex flex-col sm:flex-row gap-1.5 sm:gap-2 sm:items-center">
+              <label className="text-white text-xs sm:text-sm font-medium whitespace-nowrap">From - To Date:</label>
+              <div className="grid grid-cols-2 gap-2 flex-1">
                 <input
                   type="date"
                   value={fromDate}
                   onChange={(e) => setFromDate(e.target.value)}
-                  className="flex-1 px-3 py-2 bg-white border border-neutral-300 rounded text-sm focus:ring-2 focus:ring-[var(--primary-color)]/20 focus:border-[var(--primary-color)] outline-none"
+                  className="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 bg-white border border-neutral-300 rounded text-xs sm:text-sm focus:ring-2 focus:ring-[var(--primary-color)]/20 focus:border-[var(--primary-color)] outline-none"
                 />
                 <input
                   type="date"
                   value={toDate}
                   onChange={(e) => setToDate(e.target.value)}
-                  className="flex-1 px-3 py-2 bg-white border border-neutral-300 rounded text-sm focus:ring-2 focus:ring-[var(--primary-color)]/20 focus:border-[var(--primary-color)] outline-none"
+                  className="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 bg-white border border-neutral-300 rounded text-xs sm:text-sm focus:ring-2 focus:ring-[var(--primary-color)]/20 focus:border-[var(--primary-color)] outline-none"
                 />
               </div>
             </div>
 
-            {/* Clear Button */}
-            <div className="flex items-end">
-              <button
-                onClick={handleClear}
-                className="px-4 py-2 bg-neutral-800 hover:bg-neutral-900 text-white text-sm font-medium rounded transition-colors w-full md:w-auto"
-              >
-                Clear
-              </button>
-            </div>
-
             {/* Filter Method */}
-            <div className="flex gap-2 items-center">
-              <label className="text-white text-sm font-medium whitespace-nowrap">Filter by Method:</label>
+            <div className="flex flex-col sm:flex-row gap-1.5 sm:gap-2 sm:items-center">
+              <label className="text-white text-xs sm:text-sm font-medium whitespace-nowrap">Method:</label>
               <select
                 value={filterMethod}
                 onChange={(e) => setFilterMethod(e.target.value)}
-                className="flex-1 px-3 py-2 bg-white border border-neutral-300 rounded text-sm focus:ring-2 focus:ring-[var(--primary-color)]/20 focus:border-[var(--primary-color)] outline-none"
+                className="w-full sm:flex-1 px-3 py-1.5 sm:py-2 bg-white border border-neutral-300 rounded text-xs sm:text-sm focus:ring-2 focus:ring-[var(--primary-color)]/20 focus:border-[var(--primary-color)] outline-none"
               >
                 <option value="All">All</option>
                 <option value="Credit">Credit</option>
                 <option value="Debit">Debit</option>
               </select>
             </div>
+
+            {/* Clear Button */}
+            <div className="flex items-end">
+              <button
+                onClick={handleClear}
+                className="px-4 py-2 bg-neutral-800 hover:bg-neutral-900 text-white text-xs sm:text-sm font-medium rounded transition-colors w-full"
+              >
+                Clear
+              </button>
+            </div>
           </div>
 
           {/* Second Row */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mt-3 sm:mt-4">
             {/* Per Page */}
-            <div className="flex gap-2 items-center">
-              <label className="text-white text-sm font-medium whitespace-nowrap">Per Page:</label>
+            <div className="flex flex-col sm:flex-row gap-1.5 sm:gap-2 sm:items-center">
+              <label className="text-white text-xs sm:text-sm font-medium whitespace-nowrap">Per Page:</label>
               <select
                 value={entriesPerPage}
                 onChange={(e) => setEntriesPerPage(Number(e.target.value))}
-                className="flex-1 px-3 py-2 bg-white border border-neutral-300 rounded text-sm focus:ring-2 focus:ring-[var(--primary-color)]/20 focus:border-[var(--primary-color)] outline-none"
+                className="w-full sm:flex-1 px-3 py-1.5 sm:py-2 bg-white border border-neutral-300 rounded text-xs sm:text-sm focus:ring-2 focus:ring-[var(--primary-color)]/20 focus:border-[var(--primary-color)] outline-none"
               >
                 <option value="10">10</option>
                 <option value="25">25</option>
@@ -168,37 +168,92 @@ export default function SellerWalletTransactions() {
               </select>
             </div>
 
+            {/* Search */}
+            <div className="flex flex-col sm:flex-row gap-1.5 sm:gap-2 sm:items-center">
+              <label className="text-white text-xs sm:text-sm font-medium whitespace-nowrap">Search:</label>
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search description, reference..."
+                className="w-full sm:flex-1 px-3 py-1.5 sm:py-2 bg-white border border-neutral-300 rounded text-xs sm:text-sm focus:ring-2 focus:ring-[var(--primary-color)]/20 focus:border-[var(--primary-color)] outline-none"
+              />
+            </div>
+
             {/* Export Button */}
             <div className="flex items-end">
               <button
                 onClick={handleExport}
-                className="px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white text-sm font-medium rounded transition-colors flex items-center gap-2 w-full md:w-auto justify-center"
+                className="px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white text-xs sm:text-sm font-medium rounded transition-colors flex items-center justify-center gap-2 w-full"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                   <polyline points="7 10 12 15 17 10"></polyline>
                   <line x1="12" y1="15" x2="12" y2="3"></line>
                 </svg>
-                Export
+                Export Excel
               </button>
-            </div>
-
-            {/* Search */}
-            <div className="flex gap-2 items-center">
-              <label className="text-white text-sm font-medium whitespace-nowrap">Search:</label>
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search..."
-                className="flex-1 px-3 py-2 bg-white border border-neutral-300 rounded text-sm focus:ring-2 focus:ring-[var(--primary-color)]/20 focus:border-[var(--primary-color)] outline-none"
-              />
             </div>
           </div>
         </div>
 
-        {/* Table */}
-        <div className="overflow-x-auto">
+        {/* Mobile Card View (md:hidden) */}
+        <div className="md:hidden divide-y divide-neutral-100 p-3 sm:p-4 space-y-3">
+          {loading ? (
+            <div className="p-8 text-center text-sm text-neutral-500">
+              <div className="flex items-center justify-center gap-2">
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-[var(--primary-color)]"></div>
+                <span>Loading transactions...</span>
+              </div>
+            </div>
+          ) : transactions.length === 0 ? (
+            <div className="p-8 text-center text-sm text-neutral-500">
+              No transactions found
+            </div>
+          ) : (
+            transactions.map((transaction) => (
+              <div key={transaction._id} className="bg-neutral-50/70 p-3.5 rounded-xl border border-neutral-200/80 space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-neutral-900 text-sm leading-tight truncate">{transaction.description || 'Transaction'}</p>
+                    <p className="text-[11px] font-mono text-neutral-400 mt-0.5 truncate">Ref: {transaction.reference || 'N/A'}</p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className={`text-base font-bold ${
+                      transaction.type === 'Credit' ? 'text-[var(--primary-dark)]' : 'text-red-600'
+                    }`}>
+                      {transaction.type === 'Credit' ? '+' : '-'} ₹{transaction.amount.toFixed(2)}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between pt-1 border-t border-neutral-200/50 text-xs">
+                  <span className="text-[11px] text-neutral-500">
+                    {new Date(transaction.createdAt).toLocaleDateString()} {new Date(transaction.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      transaction.type === 'Credit'
+                        ? 'bg-[var(--primary-alpha-20)] text-[var(--primary-darker)]'
+                        : 'bg-red-100 text-red-700'
+                    }`}>
+                      {transaction.type}
+                    </span>
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${
+                      transaction.status === 'Completed' ? 'bg-[var(--primary-color)]/10 text-[var(--primary-color)]' :
+                      transaction.status === 'Pending' ? 'bg-yellow-50 text-yellow-700' : 'bg-red-50 text-red-700'
+                    }`}>
+                      {transaction.status}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[1000px]">
             <thead>
               <tr className="bg-neutral-50 text-xs font-bold text-neutral-600 uppercase">
@@ -262,22 +317,22 @@ export default function SellerWalletTransactions() {
         </div>
 
         {/* Pagination */}
-        <div className="p-4 border-t border-neutral-200 flex items-center justify-between bg-neutral-50/30">
-          <p className="text-xs text-neutral-500">
+        <div className="p-3 sm:p-4 border-t border-neutral-200 flex flex-col sm:flex-row items-center justify-between gap-3 bg-neutral-50/30">
+          <p className="text-xs text-neutral-500 text-center sm:text-left">
             Showing {(currentPage - 1) * entriesPerPage + 1} to {Math.min(currentPage * entriesPerPage, totalEntries)} of {totalEntries} entries
           </p>
-          <div className="flex gap-2">
+          <div className="flex gap-2 w-full sm:w-auto justify-center">
             <button
               disabled={currentPage === 1}
               onClick={() => setCurrentPage(p => p - 1)}
-              className="px-3 py-1.5 border border-neutral-300 rounded-md text-xs font-medium bg-white hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="flex-1 sm:flex-none px-3 py-1.5 border border-neutral-300 rounded-md text-xs font-medium bg-white hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               Previous
             </button>
             <button
               disabled={currentPage === totalPages || totalPages === 0}
               onClick={() => setCurrentPage(p => p + 1)}
-              className="px-3 py-1.5 border border-neutral-300 rounded-md text-xs font-medium bg-white hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="flex-1 sm:flex-none px-3 py-1.5 border border-neutral-300 rounded-md text-xs font-medium bg-white hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               Next
             </button>

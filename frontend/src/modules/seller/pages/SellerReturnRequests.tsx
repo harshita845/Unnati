@@ -346,17 +346,17 @@ export default function SellerReturnRequests() {
   return (
     <motion.div className="space-y-6" initial="hidden" animate="visible" variants={containerVariants}>
       {/* Header Section */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl shadow-sm border border-neutral-200">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 bg-white p-3.5 sm:p-5 rounded-xl sm:rounded-2xl shadow-sm border border-neutral-200">
         <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold text-neutral-900 tracking-tight">Return Requests</h1>
+          <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+            <h1 className="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">Return Requests</h1>
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
               Customer Returns
             </span>
           </div>
-          <p className="text-sm text-neutral-500 mt-1">Review, approve, and manage customer product return and refund requests</p>
+          <p className="text-xs sm:text-sm text-neutral-500 mt-0.5 sm:mt-1">Review, approve, and manage customer product return and refund requests</p>
         </div>
-        <div className="flex items-center gap-2 text-sm bg-neutral-50 px-3.5 py-1.5 rounded-xl border border-neutral-200">
+        <div className="flex items-center gap-2 text-xs sm:text-sm bg-neutral-50 px-3 py-1.5 rounded-lg sm:rounded-xl border border-neutral-200 self-stretch sm:self-auto justify-between sm:justify-start">
           <Link to="/seller" className="text-[var(--primary-dark)] hover:text-[var(--primary-darker)] font-medium">Home</Link>
           <span className="text-neutral-400">/</span>
           <span className="text-neutral-700 font-medium">Return Requests</span>
@@ -364,62 +364,62 @@ export default function SellerReturnRequests() {
       </div>
 
       {/* KPI Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-neutral-200 shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center flex-shrink-0 border border-orange-100">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
+        <div className="bg-white p-3 sm:p-5 rounded-xl sm:rounded-2xl border border-neutral-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4">
+          <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center flex-shrink-0 border border-orange-100">
+            <svg width="18" height="18" className="sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="1 4 1 10 7 10"></polyline>
               <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
             </svg>
           </div>
-          <div>
-            <div className="text-xs font-medium text-neutral-500 uppercase tracking-wider">Total Returns</div>
-            <div className="text-2xl font-bold text-neutral-900 mt-0.5">{stats.totalCount}</div>
+          <div className="min-w-0">
+            <div className="text-[10px] sm:text-xs font-medium text-neutral-500 uppercase tracking-wider truncate">Total Returns</div>
+            <div className="text-base sm:text-2xl font-bold text-neutral-900 mt-0.5">{stats.totalCount}</div>
           </div>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-neutral-200 shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0 border border-amber-100">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <div className="bg-white p-3 sm:p-5 rounded-xl sm:rounded-2xl border border-neutral-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4">
+          <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0 border border-amber-100">
+            <svg width="18" height="18" className="sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="12" cy="12" r="10"></circle>
               <polyline points="12 6 12 12 16 14"></polyline>
             </svg>
           </div>
-          <div>
-            <div className="text-xs font-medium text-neutral-500 uppercase tracking-wider">Pending Action</div>
-            <div className="text-2xl font-bold text-amber-600 mt-0.5">{stats.pendingCount}</div>
+          <div className="min-w-0">
+            <div className="text-[10px] sm:text-xs font-medium text-neutral-500 uppercase tracking-wider truncate">Pending</div>
+            <div className="text-base sm:text-2xl font-bold text-amber-600 mt-0.5">{stats.pendingCount}</div>
           </div>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-neutral-200 shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0 border border-blue-100">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <div className="bg-white p-3 sm:p-5 rounded-xl sm:rounded-2xl border border-neutral-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4">
+          <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0 border border-blue-100">
+            <svg width="18" height="18" className="sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
               <polyline points="22 4 12 14.01 9 11.01"></polyline>
             </svg>
           </div>
-          <div>
-            <div className="text-xs font-medium text-neutral-500 uppercase tracking-wider">Approved Requests</div>
-            <div className="text-2xl font-bold text-blue-600 mt-0.5">{stats.approvedCount}</div>
+          <div className="min-w-0">
+            <div className="text-[10px] sm:text-xs font-medium text-neutral-500 uppercase tracking-wider truncate">Approved</div>
+            <div className="text-base sm:text-2xl font-bold text-blue-600 mt-0.5">{stats.approvedCount}</div>
           </div>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-neutral-200 shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0 border border-emerald-100">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <div className="bg-white p-3 sm:p-5 rounded-xl sm:rounded-2xl border border-neutral-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4">
+          <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0 border border-emerald-100">
+            <svg width="18" height="18" className="sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
             </svg>
           </div>
-          <div>
-            <div className="text-xs font-medium text-neutral-500 uppercase tracking-wider">Total Value</div>
-            <div className="text-2xl font-bold text-neutral-900 mt-0.5">₹{stats.totalAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</div>
+          <div className="min-w-0">
+            <div className="text-[10px] sm:text-xs font-medium text-neutral-500 uppercase tracking-wider truncate">Total Value</div>
+            <div className="text-base sm:text-2xl font-bold text-neutral-900 mt-0.5 truncate">₹{stats.totalAmount.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</div>
           </div>
         </div>
       </div>
 
       {/* Main Table Card */}
-      <div className="bg-white rounded-2xl shadow-sm border border-neutral-200 overflow-hidden">
-        <div className="bg-[var(--primary-dark)] text-white px-5 sm:px-6 py-3.5 flex items-center justify-between">
+      <div className="bg-white rounded-xl sm:rounded-2xl shadow-sm border border-neutral-200 overflow-hidden">
+        <div className="bg-[var(--primary-dark)] text-white px-4 sm:px-6 py-2.5 sm:py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="1 4 1 10 7 10"></polyline>
@@ -427,18 +427,18 @@ export default function SellerReturnRequests() {
             </svg>
             <h2 className="text-base sm:text-lg font-semibold">Return Requests List</h2>
           </div>
-          <span className="text-xs bg-white/20 text-white px-3 py-1 rounded-full font-medium">
+          <span className="text-xs bg-white/20 text-white px-2.5 py-0.5 rounded-full font-medium">
             {processedRequests.length} {processedRequests.length === 1 ? 'Request' : 'Requests'}
           </span>
         </div>
 
         {/* Filters Toolbar */}
-        <div className="p-5 border-b border-neutral-100 bg-neutral-50/50">
-          <div className="flex flex-col xl:flex-row gap-4 items-end xl:items-center justify-between">
-            <div className="flex flex-col md:flex-row gap-4 w-full xl:w-auto">
-              <div className="w-full md:w-auto">
+        <div className="p-3.5 sm:p-5 border-b border-neutral-100 bg-neutral-50/50">
+          <div className="flex flex-col xl:flex-row gap-3 sm:gap-4 items-stretch xl:items-center justify-between">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full xl:w-auto">
+              <div className="w-full">
                 <label className="text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-1.5 block">Date Range</label>
-                <div className="flex items-center gap-2 bg-white border border-neutral-300 rounded-xl px-3 py-2 w-full md:w-64 focus-within:ring-2 focus-within:ring-[var(--primary-color)]/20 focus-within:border-[var(--primary-color)] transition-all shadow-2xs">
+                <div className="flex items-center gap-2 bg-white border border-neutral-300 rounded-lg sm:rounded-xl px-3 py-2 w-full focus-within:ring-2 focus-within:ring-[var(--primary-color)]/20 focus-within:border-[var(--primary-color)] transition-all">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" className="text-neutral-400">
                     <path d="M8 7V3M16 7V3M7 11H17M5 21H19C20.1046 21 21 20.1046 21 19V7C21 5.89543 20.1046 5 19 5H5C3.89543 5 3 5.89543 3 7V19C3 20.1046 3.89543 21 5 21Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                   </svg>
@@ -446,7 +446,7 @@ export default function SellerReturnRequests() {
                     type="text"
                     value={dateRange}
                     onChange={(e) => { setDateRange(e.target.value); setCurrentPage(1); }}
-                    className="flex-1 text-sm bg-transparent focus:outline-none text-neutral-700 placeholder:text-neutral-400"
+                    className="flex-1 text-sm bg-transparent focus:outline-none text-neutral-700 placeholder:text-neutral-400 min-w-0"
                     placeholder="MM/DD/YYYY - MM/DD/YYYY"
                   />
                   {dateRange && (
@@ -459,7 +459,7 @@ export default function SellerReturnRequests() {
                 </div>
               </div>
 
-              <div className="w-full md:w-44">
+              <div className="w-full">
                 <label className="text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-1.5 block">Status</label>
                 <ThemedDropdown
                   options={['All Status', 'Pending', 'Approved', 'Rejected', 'Completed']}
@@ -468,7 +468,7 @@ export default function SellerReturnRequests() {
                 />
               </div>
 
-              <div className="w-full md:w-28">
+              <div className="w-full sm:w-28">
                 <label className="text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-1.5 block">Show</label>
                 <ThemedDropdown
                   options={['10', '25', '50', '100']}
@@ -478,15 +478,15 @@ export default function SellerReturnRequests() {
               </div>
             </div>
 
-            <div className="flex flex-col md:flex-row gap-4 w-full xl:w-auto">
-              <div className="w-full md:w-72">
+            <div className="flex flex-col sm:flex-row gap-3 w-full xl:w-auto">
+              <div className="w-full sm:w-72">
                 <label className="text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-1.5 block">Search</label>
                 <div className="relative">
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
-                    className="w-full pl-10 pr-4 py-2 bg-white border border-neutral-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)]/20 focus:border-[var(--primary-color)] transition-all placeholder:text-neutral-400 shadow-2xs"
+                    className="w-full pl-10 pr-4 py-2 bg-white border border-neutral-300 rounded-lg sm:rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)]/20 focus:border-[var(--primary-color)] transition-all placeholder:text-neutral-400"
                     placeholder="Search by Order ID, customer, product..."
                   />
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400">
@@ -495,10 +495,10 @@ export default function SellerReturnRequests() {
                   </svg>
                 </div>
               </div>
-              <div className="w-full md:w-auto self-end">
+              <div className="w-full sm:w-auto self-end">
                 <button
                   onClick={handleExport}
-                  className="w-full md:w-auto flex items-center justify-center gap-2 bg-[var(--primary-dark)] hover:bg-[var(--primary-darker)] text-white px-4 py-2 rounded-xl text-sm font-medium transition-all shadow-sm hover:shadow active:scale-95"
+                  className="w-full sm:w-auto flex items-center justify-center gap-2 bg-[var(--primary-dark)] hover:bg-[var(--primary-darker)] text-white px-4 py-2 rounded-lg sm:rounded-xl text-sm font-medium transition-all shadow-sm hover:shadow active:scale-95"
                 >
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" strokeLinecap="round" strokeLinejoin="round"/>
@@ -518,9 +518,66 @@ export default function SellerReturnRequests() {
           </div>
         )}
 
-        {/* Table View */}
+        {/* Mobile Cards View (md:hidden) */}
         {!loading && (
-          <div className="overflow-x-auto">
+          <div className="md:hidden divide-y divide-neutral-100">
+            {paginatedRequests.length === 0 ? (
+              <div className="p-8 text-center text-neutral-500">
+                <p className="font-medium">No return requests found</p>
+                <p className="text-xs text-neutral-400 mt-1">Try adjusting your search criteria or date filter</p>
+              </div>
+            ) : (
+              paginatedRequests.map((request, index) => {
+                const totalVal = request.total ?? request.amount ?? 0;
+                const prodName = request.product || request.productName || 'Product';
+                return (
+                  <div
+                    key={request.id || request.orderItemId || index}
+                    onClick={() => setSelectedRequest(request)}
+                    className="p-3.5 hover:bg-neutral-50 transition-colors cursor-pointer active:bg-neutral-100"
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <span className="font-mono font-bold text-xs text-[var(--primary-darker)] bg-[var(--primary-alpha-10)] px-2 py-0.5 rounded border border-[var(--primary-alpha-20)]">
+                        #{request.orderId || 'ORD-REQ'}
+                      </span>
+                      <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${getStatusColor(request.status)}`}>
+                        {request.status}
+                      </span>
+                    </div>
+
+                    <div className="text-xs font-medium text-neutral-900 mb-1">
+                      {prodName}
+                    </div>
+
+                    <div className="text-xs text-neutral-500 mb-1.5 flex items-center justify-between">
+                      <span>Customer: {request.customerName || 'Customer'}</span>
+                      <span>Qty: {request.quantity ?? 1}</span>
+                    </div>
+
+                    {request.returnReason && (
+                      <div className="text-[11px] text-neutral-600 bg-neutral-50 p-2 rounded-lg mb-2 line-clamp-2 border border-neutral-100">
+                        <span className="font-semibold text-neutral-700">Reason:</span> {request.returnReason}
+                      </div>
+                    )}
+
+                    <div className="flex items-center justify-between pt-2 border-t border-neutral-100">
+                      <span className="text-sm font-bold text-neutral-900">
+                        ₹{Number(totalVal).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                      <span className="text-xs font-semibold text-[var(--primary-dark)] flex items-center gap-1">
+                        View details ›
+                      </span>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        )}
+
+        {/* Desktop Table View (hidden md:block) */}
+        {!loading && (
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full min-w-[1050px]">
               <thead className="bg-neutral-50/90 border-b border-neutral-200">
                 <tr>
@@ -688,11 +745,12 @@ export default function SellerReturnRequests() {
         )}
 
         {/* Pagination Footer */}
-        <div className="px-6 py-4 border-t border-neutral-200 bg-neutral-50 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="text-sm text-neutral-500">
+        <div className="px-4 sm:px-6 py-3 sm:py-4 border-t border-neutral-200 bg-neutral-50 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
+          <div className="text-xs sm:text-sm text-neutral-500 text-center sm:text-left">
             Showing <span className="font-semibold text-neutral-900">{processedRequests.length === 0 ? 0 : startIndex + 1}</span> to <span className="font-semibold text-neutral-900">{Math.min(endIndex, processedRequests.length)}</span> of <span className="font-semibold text-neutral-900">{processedRequests.length}</span> entries
           </div>
           <div className="flex items-center gap-2">
+            <span className="sm:hidden text-xs text-neutral-600 font-medium mr-1">Page {currentPage} of {totalPages}</span>
             <button
               onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
               disabled={currentPage === 1}

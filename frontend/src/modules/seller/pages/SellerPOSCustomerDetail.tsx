@@ -401,59 +401,61 @@ const SellerPOSCustomerDetail = () => {
             <div className="flex-1 p-3 sm:p-4 md:p-6 overflow-x-hidden">
                 <div className="max-w-7xl mx-auto space-y-6 pb-24">
                     {/* Header with Back Button */}
-                    <div className="flex items-center gap-4 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-                        <button
-                            onClick={() => navigate('/seller/pos/customers')}
-                            className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-                        >
-                            <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
-                        </button>
-                        <div>
-                             <h1 className="text-xl font-bold text-gray-900">{customerData.name}</h1>
-                             <div className="flex items-center gap-3">
-                                 <p className="text-sm text-gray-500 font-medium tracking-tight font-mono">{customerData.phone}</p>
-                                 {customerData.gst && (
-                                     <>
-                                         <div className="w-1 h-1 bg-gray-300 rounded-full"></div>
-                                         <p className="text-xs text-[var(--primary-color)] font-bold bg-[var(--primary-color)]/10 px-2 py-0.5 rounded uppercase tracking-wider border border-[var(--primary-color)]/10">GST: {customerData.gst}</p>
-                                     </>
-                                 )}
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white p-3.5 sm:p-4 rounded-xl shadow-sm border border-gray-100">
+                        <div className="flex items-center gap-3">
+                            <button
+                                onClick={() => navigate('/seller/pos/customers')}
+                                className="p-2 -ml-1 hover:bg-gray-100 rounded-full transition-colors flex-shrink-0"
+                            >
+                                <svg className="w-5 h-5 sm:w-6 sm:h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+                            </button>
+                            <div>
+                                 <h1 className="text-lg sm:text-xl font-bold text-gray-900">{customerData.name}</h1>
+                                 <div className="flex items-center gap-2 flex-wrap">
+                                     <p className="text-xs sm:text-sm text-gray-500 font-medium tracking-tight font-mono">{customerData.phone}</p>
+                                     {customerData.gst && (
+                                         <>
+                                             <div className="w-1 h-1 bg-gray-300 rounded-full"></div>
+                                             <p className="text-[10px] sm:text-xs text-[var(--primary-color)] font-bold bg-[var(--primary-color)]/10 px-1.5 py-0.5 rounded uppercase tracking-wider border border-[var(--primary-color)]/10">GST: {customerData.gst}</p>
+                                         </>
+                                     )}
+                                 </div>
                              </div>
                          </div>
-                        <div className="ml-auto flex gap-2">
+                        <div className="flex items-center gap-1.5 sm:gap-2 self-stretch sm:self-auto justify-end">
                              <button
                                  onClick={() => setShowDeleteModal(true)}
-                                 className="flex items-center gap-2 bg-red-50 text-red-600 font-bold px-4 py-2 rounded-lg text-xs hover:bg-red-100 transition-colors border border-red-100"
+                                 className="flex items-center gap-1.5 bg-red-50 text-red-600 font-bold px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs hover:bg-red-100 transition-colors border border-red-100"
                              >
-                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                                 <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                                  Delete
                              </button>
                              <button
                                  onClick={() => setShowEditModal(true)}
-                                 className="flex items-center gap-2 bg-gray-50 text-gray-700 font-bold px-4 py-2 rounded-lg text-xs hover:bg-gray-100 transition-colors border border-gray-200"
+                                 className="flex items-center gap-1.5 bg-gray-50 text-gray-700 font-bold px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs hover:bg-gray-100 transition-colors border border-gray-200"
                              >
-                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                                 <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                                  Edit
                              </button>
                              <button
                                  onClick={handleExportPDF}
-                                 className="flex items-center gap-2 bg-gray-50 text-gray-700 font-bold px-4 py-2 rounded-lg text-xs hover:bg-gray-100 transition-colors border border-gray-200"
+                                 className="flex items-center gap-1.5 bg-gray-50 text-gray-700 font-bold px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs hover:bg-gray-100 transition-colors border border-gray-200"
                              >
-                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                                 <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
                                  PDF
                              </button>
                          </div>
                     </div>
 
                     {/* Stats Grid */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6">
                         {/* Main Balance Card */}
-                        <div className="md:col-span-3 bg-gradient-to-br from-[var(--primary-color)] to-[var(--primary-dark)] p-8 rounded-3xl shadow-xl shadow-pink-200/50 text-white relative overflow-hidden group">
+                        <div className="col-span-2 md:col-span-3 bg-gradient-to-br from-[var(--primary-color)] to-[var(--primary-dark)] p-5 sm:p-8 rounded-2xl sm:rounded-3xl shadow-xl shadow-pink-200/50 text-white relative overflow-hidden group">
                             <div className="absolute top-0 right-0 -mt-10 -mr-10 w-40 h-40 bg-white/10 rounded-full blur-3xl group-hover:bg-white/20 transition-all duration-500"></div>
-                            <div className="relative z-10 text-center space-y-2">
-                                <p className="text-[11px] font-black uppercase tracking-[0.2em] opacity-80">Total Balance Due</p>
-                                <h2 className="text-6xl font-black">₹{customerData.creditBalance.toLocaleString()}</h2>
-                                <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 rounded-full backdrop-blur-md text-[11px] font-bold mt-4">
+                            <div className="relative z-10 text-center space-y-1 sm:space-y-2">
+                                <p className="text-[10px] sm:text-[11px] font-black uppercase tracking-[0.2em] opacity-80">Total Balance Due</p>
+                                <h2 className="text-3xl sm:text-6xl font-black">₹{customerData.creditBalance.toLocaleString()}</h2>
+                                <div className="inline-flex items-center gap-1.5 px-3 py-1 sm:px-4 sm:py-2 bg-white/10 rounded-full backdrop-blur-md text-[10px] sm:text-[11px] font-bold mt-2 sm:mt-4">
                                     <div className={`w-2 h-2 rounded-full ${customerData.creditBalance > 0 ? 'bg-orange-300 animate-pulse' : 'bg-green-300'}`}></div>
                                     {customerData.creditBalance > 0 ? 'Payment Overdue' : 'No Payment Due'}
                                 </div>
@@ -461,24 +463,24 @@ const SellerPOSCustomerDetail = () => {
                         </div>
 
                         {/* Credit Stat */}
-                        <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm flex flex-col items-center gap-4 group hover:shadow-md transition-all">
-                            <div className="w-12 h-12 rounded-2xl bg-pink-50 flex items-center justify-center text-[var(--primary-color)] group-hover:scale-110 transition-transform">
-                                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" /></svg>
+                        <div className="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-gray-100 shadow-sm flex flex-col items-center gap-2 sm:gap-4 group hover:shadow-md transition-all">
+                            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-pink-50 flex items-center justify-center text-[var(--primary-color)] group-hover:scale-110 transition-transform">
+                                <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" /></svg>
                             </div>
                             <div className="text-center">
-                                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Total Credit</p>
-                                <p className="text-2xl font-black text-gray-900">₹{customerData.totalCredit.toLocaleString()}</p>
+                                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-0.5 sm:mb-1">Total Credit</p>
+                                <p className="text-lg sm:text-2xl font-black text-gray-900">₹{customerData.totalCredit.toLocaleString()}</p>
                             </div>
                         </div>
 
                         {/* Paid Stat */}
-                        <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm flex flex-col items-center gap-4 group hover:shadow-md transition-all">
-                            <div className="w-12 h-12 rounded-2xl bg-pink-50 flex items-center justify-center text-[var(--primary-color)] group-hover:scale-110 transition-transform">
-                                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 10l7-7m0 0l7 7m-7-7v18" /></svg>
+                        <div className="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-gray-100 shadow-sm flex flex-col items-center gap-2 sm:gap-4 group hover:shadow-md transition-all">
+                            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-pink-50 flex items-center justify-center text-[var(--primary-color)] group-hover:scale-110 transition-transform">
+                                <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 10l7-7m0 0l7 7m-7-7v18" /></svg>
                             </div>
                             <div className="text-center">
-                                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Total Paid</p>
-                                <p className="text-2xl font-black text-gray-900">₹{customerData.totalPaid.toLocaleString()}</p>
+                                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-0.5 sm:mb-1">Total Paid</p>
+                                <p className="text-lg sm:text-2xl font-black text-gray-900">₹{customerData.totalPaid.toLocaleString()}</p>
                             </div>
                         </div>
                     </div>

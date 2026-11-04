@@ -984,40 +984,83 @@ export default function RepackingWorkspace({ scope }: { scope: RepackScope }) {
       ) : history.length === 0 ? (
         <p className="py-6 text-center text-sm text-gray-400">No repacks yet.</p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-sm">
-            <thead>
-              <tr className="text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                <th className="py-2">Repack</th>
-                <th className="py-2">Bulk used</th>
-                <th className="py-2">Packs made</th>
-                <th className="py-2 text-right">Total cost</th>
-                <th className="py-2">By</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {history.map((r) => (
-                <tr key={r._id} className="cursor-pointer hover:bg-gray-50" onClick={() => openDetail(r._id)}>
-                  <td className="py-2">
-                    <div className="font-semibold text-[var(--primary-dark)]">{r.repackNumber}</div>
-                    <div className="text-xs text-gray-500">
+        <>
+          {/* Mobile Cards (md:hidden) */}
+          <div className="md:hidden space-y-3">
+            {history.map((r) => (
+              <div
+                key={r._id}
+                className="bg-white rounded-xl border border-gray-200 p-3.5 space-y-2 cursor-pointer active:scale-[0.99] transition-all shadow-sm"
+                onClick={() => openDetail(r._id)}
+              >
+                <div className="flex items-start justify-between gap-2 border-b border-gray-100 pb-2">
+                  <div>
+                    <div className="font-bold text-sm text-[var(--primary-dark)]">{r.repackNumber}</div>
+                    <div className="text-[11px] text-gray-500 mt-0.5">
                       {when(r.createdAt)}
                       {scope === "admin" && storeName(r) ? ` · ${storeName(r)}` : ""}
                     </div>
-                  </td>
-                  <td className="py-2">
-                    {qty(r.source.totalUsed)} × {r.source.productName} {r.source.variantLabel}
-                  </td>
-                  <td className="py-2 text-xs text-gray-700">
-                    {r.outputs.map((o) => `${o.packs} × ${o.variantLabel || o.productName}`).join(", ")}
-                  </td>
-                  <td className="py-2 text-right tabular-nums">{rupees(r.totals.totalCost)}</td>
-                  <td className="py-2 text-xs text-gray-600">{r.performedBy?.name || r.performedBy?.type}</td>
+                  </div>
+                  <span className="font-extrabold text-sm text-gray-900 tabular-nums">
+                    {rupees(r.totals.totalCost)}
+                  </span>
+                </div>
+
+                <div className="text-xs space-y-1">
+                  <div className="text-gray-700">
+                    <span className="text-gray-400 font-medium">Bulk: </span>
+                    <span className="font-semibold">{qty(r.source.totalUsed)} × {r.source.productName} {r.source.variantLabel}</span>
+                  </div>
+                  <div className="text-gray-600">
+                    <span className="text-gray-400 font-medium">Output: </span>
+                    <span>{r.outputs.map((o) => `${o.packs} × ${o.variantLabel || o.productName}`).join(", ")}</span>
+                  </div>
+                </div>
+
+                <div className="pt-1 border-t border-gray-50 flex items-center justify-between text-[11px] text-gray-500">
+                  <span>By: <span className="font-medium text-gray-700">{r.performedBy?.name || r.performedBy?.type}</span></span>
+                  <span className="text-[var(--primary-dark)] font-semibold flex items-center gap-0.5">View details &rarr;</span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table (hidden md:block) */}
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full min-w-[640px] text-sm">
+              <thead>
+                <tr className="text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  <th className="py-2">Repack</th>
+                  <th className="py-2">Bulk used</th>
+                  <th className="py-2">Packs made</th>
+                  <th className="py-2 text-right">Total cost</th>
+                  <th className="py-2">By</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {history.map((r) => (
+                  <tr key={r._id} className="cursor-pointer hover:bg-gray-50" onClick={() => openDetail(r._id)}>
+                    <td className="py-2">
+                      <div className="font-semibold text-[var(--primary-dark)]">{r.repackNumber}</div>
+                      <div className="text-xs text-gray-500">
+                        {when(r.createdAt)}
+                        {scope === "admin" && storeName(r) ? ` · ${storeName(r)}` : ""}
+                      </div>
+                    </td>
+                    <td className="py-2">
+                      {qty(r.source.totalUsed)} × {r.source.productName} {r.source.variantLabel}
+                    </td>
+                    <td className="py-2 text-xs text-gray-700">
+                      {r.outputs.map((o) => `${o.packs} × ${o.variantLabel || o.productName}`).join(", ")}
+                    </td>
+                    <td className="py-2 text-right tabular-nums">{rupees(r.totals.totalCost)}</td>
+                    <td className="py-2 text-xs text-gray-600">{r.performedBy?.name || r.performedBy?.type}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </div>
   );

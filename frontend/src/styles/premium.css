@@ -177,6 +177,24 @@
   width: 100% !important;
 }
 
+.premium-theme .overflow-x-auto table,
+.premium-theme table.min-w-max,
+.premium-theme table[class*="min-w-"] {
+  width: max-content !important;
+  min-width: 100% !important;
+}
+
+@media (max-width: 767px) {
+  .premium-theme thead th {
+    padding: 8px 10px !important;
+    font-size: 10px !important;
+  }
+  .premium-theme td {
+    padding: 8px 10px !important;
+    font-size: 12px !important;
+  }
+}
+
 .premium-theme thead th {
   background-color: #F9FAFB !important;
   color: #6B7280 !important;

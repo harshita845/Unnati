@@ -481,12 +481,12 @@ export default function SellerSubCategory() {
             variants={containerVariants}
         >
             {/* Page Header */}
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white p-5 rounded-2xl shadow-sm border border-neutral-200">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white p-3.5 sm:p-5 rounded-xl sm:rounded-2xl shadow-sm border border-neutral-200 gap-2 sm:gap-0">
                 <div>
-                    <h1 className="text-2xl font-bold text-neutral-900 tracking-tight">SubCategory Management</h1>
-                    <p className="text-sm text-neutral-500 mt-1">View, filter, and manage catalog product subcategories</p>
+                    <h1 className="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">SubCategory Management</h1>
+                    <p className="text-xs sm:text-sm text-neutral-500 mt-0.5 sm:mt-1">View, filter, and manage catalog product subcategories</p>
                 </div>
-                <div className="flex items-center gap-2 text-sm bg-neutral-50 px-3.5 py-1.5 rounded-xl border border-neutral-200 mt-3 sm:mt-0">
+                <div className="flex items-center gap-2 text-xs sm:text-sm bg-neutral-50 px-3 py-1.5 sm:px-3.5 sm:py-1.5 rounded-lg sm:rounded-xl border border-neutral-200">
                     <Link to="/seller" className="text-[var(--primary-dark)] hover:text-[var(--primary-darker)] font-medium cursor-pointer hover:underline">Home</Link>
                     <span className="text-neutral-400">/</span>
                     <span className="text-neutral-700 font-medium">SubCategory</span>
@@ -494,55 +494,55 @@ export default function SellerSubCategory() {
             </div>
 
             {/* KPI Summary Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-                <div className="bg-white p-5 rounded-2xl border border-neutral-200 shadow-sm flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center flex-shrink-0 border border-purple-100">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4">
+                <div className="bg-white p-2.5 sm:p-5 rounded-xl sm:rounded-2xl border border-neutral-200 shadow-sm flex flex-col sm:flex-row items-center sm:items-center gap-1.5 sm:gap-4 text-center sm:text-left">
+                    <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center flex-shrink-0 border border-purple-100">
+                        <svg className="w-4 h-4 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M4 6h16M4 10h16M4 14h16M4 18h16" />
                         </svg>
                     </div>
-                    <div>
-                        <div className="text-xs font-medium text-neutral-500 uppercase tracking-wider">Total Subcategories</div>
-                        <div className="text-2xl font-bold text-neutral-900 mt-0.5">{stats.totalCount}</div>
+                    <div className="min-w-0 w-full">
+                        <div className="text-[10px] sm:text-xs font-medium text-neutral-500 uppercase tracking-wider truncate">Total Subcats</div>
+                        <div className="text-base sm:text-2xl font-bold text-neutral-900 leading-tight mt-0.5">{stats.totalCount}</div>
                     </div>
                 </div>
 
-                <div className="bg-white p-5 rounded-2xl border border-neutral-200 shadow-sm flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0 border border-emerald-100">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <div className="bg-white p-2.5 sm:p-5 rounded-xl sm:rounded-2xl border border-neutral-200 shadow-sm flex flex-col sm:flex-row items-center sm:items-center gap-1.5 sm:gap-4 text-center sm:text-left">
+                    <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0 border border-emerald-100">
+                        <svg className="w-4 h-4 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                         </svg>
                     </div>
-                    <div>
-                        <div className="text-xs font-medium text-neutral-500 uppercase tracking-wider">Total Products Linked</div>
-                        <div className="text-2xl font-bold text-neutral-900 mt-0.5">{stats.totalProducts}</div>
+                    <div className="min-w-0 w-full">
+                        <div className="text-[10px] sm:text-xs font-medium text-neutral-500 uppercase tracking-wider truncate">Products Linked</div>
+                        <div className="text-base sm:text-2xl font-bold text-neutral-900 leading-tight mt-0.5">{stats.totalProducts}</div>
                     </div>
                 </div>
 
-                <div className="bg-white p-5 rounded-2xl border border-neutral-200 shadow-sm flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0 border border-blue-100">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <div className="bg-white p-2.5 sm:p-5 rounded-xl sm:rounded-2xl border border-neutral-200 shadow-sm flex flex-col sm:flex-row items-center sm:items-center gap-1.5 sm:gap-4 text-center sm:text-left">
+                    <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0 border border-blue-100">
+                        <svg className="w-4 h-4 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <rect x="3" y="3" width="7" height="7"></rect>
                             <rect x="14" y="3" width="7" height="7"></rect>
                             <rect x="14" y="14" width="7" height="7"></rect>
                             <rect x="3" y="14" width="7" height="7"></rect>
                         </svg>
                     </div>
-                    <div>
-                        <div className="text-xs font-medium text-neutral-500 uppercase tracking-wider">Parent Categories</div>
-                        <div className="text-2xl font-bold text-neutral-900 mt-0.5">{stats.uniqueParents}</div>
+                    <div className="min-w-0 w-full">
+                        <div className="text-[10px] sm:text-xs font-medium text-neutral-500 uppercase tracking-wider truncate">Parents</div>
+                        <div className="text-base sm:text-2xl font-bold text-neutral-900 leading-tight mt-0.5">{stats.uniqueParents}</div>
                     </div>
                 </div>
 
-                <div className="bg-white p-5 rounded-2xl border border-neutral-200 shadow-sm flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0 border border-amber-100">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <div className="bg-white p-2.5 sm:p-5 rounded-xl sm:rounded-2xl border border-neutral-200 shadow-sm flex flex-col sm:flex-row items-center sm:items-center gap-1.5 sm:gap-4 text-center sm:text-left">
+                    <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0 border border-amber-100">
+                        <svg className="w-4 h-4 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
                         </svg>
                     </div>
-                    <div>
-                        <div className="text-xs font-medium text-neutral-500 uppercase tracking-wider">Custom Created</div>
-                        <div className="text-2xl font-bold text-neutral-900 mt-0.5">{stats.customCount}</div>
+                    <div className="min-w-0 w-full">
+                        <div className="text-[10px] sm:text-xs font-medium text-neutral-500 uppercase tracking-wider truncate">Custom</div>
+                        <div className="text-base sm:text-2xl font-bold text-neutral-900 leading-tight mt-0.5">{stats.customCount}</div>
                     </div>
                 </div>
             </div>
@@ -550,68 +550,29 @@ export default function SellerSubCategory() {
             {/* Content Card */}
             <div className="bg-white rounded-2xl shadow-sm border border-neutral-200 w-full overflow-hidden">
                 {/* Header Section */}
-                <div className="p-5 border-b border-neutral-100 bg-neutral-50/50 flex flex-col md:flex-row justify-between items-center gap-4">
-                    <div>
-                        <h2 className="text-lg font-bold text-neutral-900">SubCategory List</h2>
-                        <p className="text-xs text-neutral-500 mt-0.5">Showing all subcategories mapped to department categories</p>
-                    </div>
-
-                    {/* Controls */}
-                    <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
-                        <div className="w-full sm:w-28">
-                             <ThemedDropdown
-                                options={[10, 20, 50, 100]}
-                                value={rowsPerPage}
-                                onChange={(val) => {
-                                    setRowsPerPage(Number(val));
-                                    setCurrentPage(1);
-                                }}
-                                placeholder="Rows"
-                            />
+                <div className="p-3.5 sm:p-5 border-b border-neutral-100 bg-neutral-50/50 flex flex-col gap-3">
+                    <div className="flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                            <h2 className="text-base sm:text-lg font-bold text-neutral-900 truncate">SubCategory List</h2>
+                            <p className="text-xs text-neutral-500 truncate">Showing all subcategories mapped to department categories</p>
                         </div>
-
-                        <button
-                            onClick={() => {
-                                const headers = ['ID', 'Category Name', 'Subcategory Name', 'Total Products'];
-                                const csvContent = [
-                                    headers.join(','),
-                                    ...filteredSubcategories.map(sub => [
-                                        `"${sub._id || (sub as any).id}"`,
-                                        `"${sub.categoryName}"`,
-                                        `"${sub.subcategoryName}"`,
-                                        sub.totalProduct || 0
-                                    ].join(','))
-                                ].join('\n');
-                                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-                                const link = document.createElement('a');
-                                const url = URL.createObjectURL(blob);
-                                link.setAttribute('href', url);
-                                link.setAttribute('download', `subcategories_${new Date().toISOString().split('T')[0]}.csv`);
-                                link.style.visibility = 'hidden';
-                                document.body.appendChild(link);
-                                link.click();
-                                document.body.removeChild(link);
-                            }}
-                            className="w-full sm:w-auto bg-white border border-neutral-300 hover:bg-neutral-50 text-neutral-700 px-4 py-2 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-2xs"
-                        >
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                            Export CSV
-                        </button>
-
                         {canCreateSubcategories && (
                             <button
                                 onClick={() => setIsAddModalOpen(true)}
-                                className="w-full sm:w-auto bg-[var(--primary-dark)] hover:bg-[var(--primary-darker)] text-white px-4 py-2 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-sm active:scale-95"
+                                className="sm:hidden bg-[var(--primary-dark)] hover:bg-[var(--primary-darker)] text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm active:scale-95 flex-shrink-0"
                             >
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                                <span>Add Subcategory</span>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                <span>Add</span>
                             </button>
                         )}
+                    </div>
 
-                        <div className="relative w-full sm:w-64">
+                    {/* Controls */}
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3">
+                        <div className="relative flex-1">
                             <input
                                 type="text"
-                                className="w-full pl-10 pr-4 py-2 bg-white border border-neutral-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)]/20 focus:border-[var(--primary-color)] transition-all placeholder:text-neutral-400 shadow-2xs"
+                                className="w-full pl-9 pr-4 py-2 bg-white border border-neutral-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)]/20 focus:border-[var(--primary-color)] transition-all placeholder:text-neutral-400 shadow-2xs"
                                 value={searchTerm}
                                 onChange={(e) => {
                                     setSearchTerm(e.target.value);
@@ -619,19 +580,71 @@ export default function SellerSubCategory() {
                                 }}
                                 placeholder="Search subcategories..."
                             />
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400">
                                 <circle cx="11" cy="11" r="8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                                 <path d="M21 21L16.65 16.65" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                             </svg>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            <div className="w-24 sm:w-28 flex-shrink-0">
+                                 <ThemedDropdown
+                                    options={[10, 20, 50, 100]}
+                                    value={rowsPerPage}
+                                    onChange={(val) => {
+                                        setRowsPerPage(Number(val));
+                                        setCurrentPage(1);
+                                    }}
+                                    placeholder="Rows"
+                                />
+                            </div>
+
+                            <button
+                                onClick={() => {
+                                    const headers = ['ID', 'Category Name', 'Subcategory Name', 'Total Products'];
+                                    const csvContent = [
+                                        headers.join(','),
+                                        ...filteredSubcategories.map(sub => [
+                                            `"${sub._id || (sub as any).id}"`,
+                                            `"${sub.categoryName}"`,
+                                            `"${sub.subcategoryName}"`,
+                                            sub.totalProduct || 0
+                                        ].join(','))
+                                    ].join('\n');
+                                    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                                    const link = document.createElement('a');
+                                    const url = URL.createObjectURL(blob);
+                                    link.setAttribute('href', url);
+                                    link.setAttribute('download', `subcategories_${new Date().toISOString().split('T')[0]}.csv`);
+                                    link.style.visibility = 'hidden';
+                                    document.body.appendChild(link);
+                                    link.click();
+                                    document.body.removeChild(link);
+                                }}
+                                className="flex-1 sm:flex-none bg-white border border-neutral-300 hover:bg-neutral-50 text-neutral-700 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all shadow-2xs whitespace-nowrap"
+                            >
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                                <span>Export CSV</span>
+                            </button>
+
+                            {canCreateSubcategories && (
+                                <button
+                                    onClick={() => setIsAddModalOpen(true)}
+                                    className="hidden sm:flex bg-[var(--primary-dark)] hover:bg-[var(--primary-darker)] text-white px-4 py-2 rounded-xl text-sm font-semibold items-center justify-center gap-2 transition-all shadow-sm active:scale-95 whitespace-nowrap"
+                                >
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                    <span>Add Subcategory</span>
+                                </button>
+                            )}
                         </div>
                     </div>
                 </div>
 
                 {/* Loading and Error States */}
                 {loading && (
-                    <div className="flex flex-col items-center justify-center p-16">
+                    <div className="flex flex-col items-center justify-center p-12 sm:p-16">
                         <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[var(--primary-dark)] mb-4"></div>
-                        <div className="text-neutral-500 font-medium">Loading subcategories...</div>
+                        <div className="text-neutral-500 font-medium text-sm">Loading subcategories...</div>
                     </div>
                 )}
                 {error && !loading && (
@@ -644,9 +657,60 @@ export default function SellerSubCategory() {
                     </div>
                 )}
 
+                {/* Mobile Cards View */}
+                {!loading && !error && (
+                    <div className="md:hidden divide-y divide-neutral-100">
+                        {displayedSubcategories.map((subcategory, index) => {
+                            const rawId = subcategory._id || (subcategory as any).id || '';
+                            const shortId = rawId.length > 8 ? '#' + rawId.slice(-6) : '#' + rawId;
+                            return (
+                                <div key={rawId || index} className="p-3.5 bg-white flex items-center gap-3">
+                                    <div className="w-12 h-12 bg-neutral-50 border border-neutral-200 rounded-xl p-0.5 flex-shrink-0 flex items-center justify-center overflow-hidden">
+                                        <img
+                                            src={subcategory.subcategoryImage || 'https://images.unsplash.com/photo-1574943320219-553eb213f72d?auto=format&fit=crop&w=160&q=80'}
+                                            alt={subcategory.subcategoryName}
+                                            className="w-full h-full object-cover rounded-lg"
+                                            onError={(e) => {
+                                                (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1574943320219-553eb213f72d?auto=format&fit=crop&w=160&q=80';
+                                            }}
+                                        />
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                        <div className="flex items-center gap-1.5 flex-wrap">
+                                            <span className="font-mono text-[10px] font-semibold text-[var(--primary-darker)] bg-[var(--primary-alpha-10)] px-1.5 py-0.5 rounded border border-[var(--primary-alpha-20)]">
+                                                {shortId}
+                                            </span>
+                                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-neutral-100 text-neutral-700 text-[10px] font-medium border border-neutral-200 truncate max-w-[140px]">
+                                                {subcategory.categoryName}
+                                            </span>
+                                        </div>
+                                        <h3 className="font-bold text-neutral-900 text-sm truncate mt-1">
+                                            {subcategory.subcategoryName}
+                                        </h3>
+                                        <div className="mt-0.5">
+                                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                {subcategory.totalProduct || 0} Products
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                        {displayedSubcategories.length === 0 && (
+                            <div className="p-8 text-center text-neutral-500">
+                                <div className="w-12 h-12 bg-neutral-100 rounded-xl flex items-center justify-center mx-auto mb-2">
+                                    <svg className="w-6 h-6 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                                </div>
+                                <h3 className="text-sm font-bold text-neutral-900">No subcategories found</h3>
+                                <p className="text-neutral-500 text-xs mt-0.5">Try adjusting your search query</p>
+                            </div>
+                        )}
+                    </div>
+                )}
+
                 {/* Table */}
                 {!loading && !error && (
-                    <div className="overflow-x-auto">
+                    <div className="hidden md:block overflow-x-auto">
                         <table className="w-full text-left border-collapse min-w-[700px]">
                             <thead>
                                 <tr className="bg-neutral-50/90 border-b border-neutral-200">
@@ -751,15 +815,15 @@ export default function SellerSubCategory() {
 
                  {/* Pagination Footer */}
                  {filteredSubcategories.length > 0 && (
-                    <div className="px-6 py-4 border-t border-neutral-200 bg-neutral-50 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-neutral-500">
-                        <div>
+                    <div className="px-4 py-3 sm:px-6 sm:py-4 border-t border-neutral-200 bg-neutral-50 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-neutral-500">
+                        <div className="text-center sm:text-left">
                             Showing <span className="font-semibold text-neutral-900">{startIndex + 1}</span> to <span className="font-semibold text-neutral-900">{Math.min(endIndex, sortedSubcategories.length)}</span> of <span className="font-semibold text-neutral-900">{sortedSubcategories.length}</span> entries
                         </div>
                         <div className="flex items-center gap-2">
                             <button
                                 onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
                                 disabled={currentPage === 1}
-                                className="px-3 py-1.5 rounded-lg border border-neutral-300 bg-white disabled:opacity-50 hover:bg-neutral-50 transition-colors shadow-2xs"
+                                className="px-2.5 py-1.5 sm:px-3 rounded-lg border border-neutral-300 bg-white disabled:opacity-50 hover:bg-neutral-50 transition-colors shadow-2xs font-medium"
                             >
                                 Previous
                             </button>
@@ -767,7 +831,7 @@ export default function SellerSubCategory() {
                             <button
                                 onClick={() => setCurrentPage(prev => Math.min(displayTotalPages, prev + 1))}
                                 disabled={currentPage >= displayTotalPages}
-                                className="px-3 py-1.5 rounded-lg border border-neutral-300 bg-white disabled:opacity-50 hover:bg-neutral-50 transition-colors shadow-2xs"
+                                className="px-2.5 py-1.5 sm:px-3 rounded-lg border border-neutral-300 bg-white disabled:opacity-50 hover:bg-neutral-50 transition-colors shadow-2xs font-medium"
                             >
                                 Next
                             </button>

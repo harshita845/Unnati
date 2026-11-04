@@ -275,16 +275,16 @@ export default function SellerStockManagement() {
     );
 
     return (
-        <div className="flex flex-col space-y-6 w-full pb-10">
+        <div className="flex flex-col space-y-4 sm:space-y-6 w-full pb-10">
             {/* Page Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold text-neutral-800 tracking-tight">Stock Management</h1>
-                    <p className="text-sm text-neutral-500 mt-1">
+                    <h1 className="text-xl sm:text-2xl font-bold text-neutral-800 tracking-tight">Stock Management</h1>
+                    <p className="text-xs sm:text-sm text-neutral-500 mt-0.5 sm:mt-1">
                         Monitor and update your product inventory
                     </p>
                 </div>
-                <div className="text-sm font-medium text-[var(--primary-dark)] bg-[var(--primary-alpha-10)] px-3 py-1 rounded-full border border-[var(--primary-alpha-20)]">
+                <div className="self-start sm:self-auto text-xs sm:text-sm font-medium text-[var(--primary-dark)] bg-[var(--primary-alpha-10)] px-3 py-1 rounded-full border border-[var(--primary-alpha-20)]">
                     Dashboard / Stock
                 </div>
             </div>
@@ -434,9 +434,147 @@ export default function SellerStockManagement() {
                     </div>
                 </div>
 
+                {/* Mobile Cards View */}
+                <div className="md:hidden divide-y divide-neutral-100">
+                    {filteredItems.length === 0 ? (
+                        <div className="p-8 text-center text-neutral-400 text-sm">
+                            No stock items found
+                        </div>
+                    ) : (
+                        filteredItems.map((item) => (
+                            <div key={item.variationId} className="p-4 space-y-3 bg-white">
+                                <div className="flex gap-3">
+                                    <div className="w-16 h-16 bg-white border border-neutral-200 rounded-lg p-1 shrink-0 flex items-center justify-center">
+                                        <img
+                                            src={item.image}
+                                            alt={item.name}
+                                            className="max-w-full max-h-full object-contain rounded"
+                                            onError={(e) => {
+                                                (e.target as HTMLImageElement).src = 'https://placehold.co/60x40?text=Img';
+                                            }}
+                                        />
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                        <button
+                                            onClick={() => navigate(`/seller/product/edit/${item.productId}`)}
+                                            className="font-semibold text-sm text-neutral-800 hover:text-[var(--primary-dark)] text-left line-clamp-2"
+                                        >
+                                            {item.name}
+                                        </button>
+                                        <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                                            <span className="inline-flex px-1.5 py-0.5 rounded text-[10px] font-medium bg-[var(--primary-alpha-10)] text-[var(--primary-darker)] border border-blue-100">
+                                                {item.variation}
+                                            </span>
+                                            <span className="text-[11px] text-neutral-500">
+                                                {item.category}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-center justify-between text-xs">
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-neutral-500">Current Stock:</span>
+                                        <span
+                                            className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${item.stock === 0
+                                                ? 'bg-red-50 text-red-600 border border-red-100'
+                                                : (typeof item.stock === 'number' && item.stock < 10)
+                                                    ? 'bg-amber-50 text-amber-600 border border-amber-100'
+                                                    : 'bg-[var(--primary-alpha-10)] text-[var(--primary-dark)] border border-[var(--primary-alpha-20)]'
+                                                }`}
+                                        >
+                                            {item.stock} Units
+                                        </span>
+                                    </div>
+                                    <button
+                                        onClick={() => handleToggleStatus(item.productId, item.status === 'Published')}
+                                        className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${item.status === 'Published' ? 'bg-[var(--primary-alpha-20)] text-[var(--primary-darker)]' : 'bg-gray-100 text-gray-700'}`}
+                                    >
+                                        {item.status}
+                                    </button>
+                                </div>
+
+                                {/* Stock Stepper & Quick Actions */}
+                                <div className="flex items-center justify-between pt-2 border-t border-neutral-100 gap-2">
+                                    <div className="flex items-center border border-neutral-300 rounded-lg overflow-hidden h-9 shadow-sm bg-white">
+                                        <button
+                                            onClick={(e) => {
+                                                const container = e.currentTarget.parentElement;
+                                                const input = container?.querySelector('input[type="number"]') as HTMLInputElement;
+                                                if (input) input.stepDown();
+                                            }}
+                                            className="px-2.5 bg-neutral-50 hover:bg-neutral-100 text-neutral-600 border-r border-neutral-300"
+                                            disabled={!isEnabled}
+                                        >
+                                            -
+                                        </button>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            disabled={!isEnabled}
+                                            defaultValue={item.stock}
+                                            className="w-14 px-1 py-1 text-center text-sm font-semibold focus:outline-none border-none appearance-none"
+                                        />
+                                        <button
+                                            onClick={(e) => {
+                                                const container = e.currentTarget.parentElement;
+                                                const input = container?.querySelector('input[type="number"]') as HTMLInputElement;
+                                                if (input) input.stepUp();
+                                            }}
+                                            className="px-2.5 bg-neutral-50 hover:bg-neutral-100 text-neutral-600 border-l border-neutral-300"
+                                            disabled={!isEnabled}
+                                        >
+                                            +
+                                        </button>
+                                    </div>
+
+                                    <button
+                                        disabled={updatingStock === item.variationId || !isEnabled}
+                                        onClick={(e) => {
+                                            if (!isEnabled) return;
+                                            const card = e.currentTarget.closest('.space-y-3');
+                                            const input = card?.querySelector('input[type="number"]') as HTMLInputElement;
+                                            if (input) {
+                                                const val = parseInt(input.value);
+                                                if (!isNaN(val)) {
+                                                    handleStockUpdate(item.productId, item.variationId, val);
+                                                }
+                                            }
+                                        }}
+                                        className="px-3 py-2 bg-[var(--primary-dark)] text-white text-xs font-bold rounded-lg shadow-sm hover:bg-[var(--primary-darker)] transition-all flex items-center gap-1 shrink-0"
+                                    >
+                                        {updatingStock === item.variationId ? (
+                                            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                                        ) : (
+                                            'Save'
+                                        )}
+                                    </button>
+
+                                    <div className="flex items-center gap-1 ml-auto">
+                                        <button
+                                            onClick={() => navigate(`/seller/product/edit/${item.productId}`)}
+                                            className="p-2 text-[var(--primary-dark)] hover:bg-[var(--primary-alpha-10)] rounded-lg"
+                                            title="Edit Product"
+                                        >
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                                        </button>
+                                        <button
+                                            onClick={() => handleDeleteProduct(item.productId)}
+                                            className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                                            title="Delete Product"
+                                        >
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        ))
+                    )}
+                </div>
+
                 {/* Table */}
-                <div className="overflow-x-auto flex-1">
-                    <table className="w-full text-left border-collapse">
+                <div className="hidden md:block overflow-x-auto flex-1">
+                    <table className="w-full text-left border-collapse min-w-[700px]">
                         <thead>
                             <tr className="bg-neutral-50/50 border-b border-neutral-200 text-xs font-semibold text-neutral-500 uppercase tracking-wider">
                                 <th
@@ -700,15 +838,15 @@ export default function SellerStockManagement() {
                 </div>
 
                 {/* Pagination Footer */}
-                <div className="px-6 py-4 border-t border-neutral-100 flex flex-col sm:flex-row items-center justify-between gap-4 bg-neutral-50/30">
-                    <div className="text-sm text-neutral-500 font-medium">
+                <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-t border-neutral-100 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 bg-neutral-50/30">
+                    <div className="text-xs sm:text-sm text-neutral-500 font-medium">
                         Showing <span className="text-neutral-800 font-semibold">{(currentPage - 1) * rowsPerPage + 1}-{Math.min(currentPage * rowsPerPage, filteredItems.length)}</span> of <span className="text-neutral-800 font-semibold">{filteredItems.length}</span> items
                     </div>
                     <div className="flex items-center gap-2">
                         <button
                             onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
                             disabled={currentPage === 1}
-                            className={`p-2 rounded-lg border transition-all ${currentPage === 1
+                            className={`p-1.5 sm:p-2 rounded-lg border transition-all ${currentPage === 1
                                 ? 'border-neutral-200 text-neutral-300 cursor-not-allowed'
                                 : 'border-neutral-300 text-neutral-600 hover:bg-white hover:border-[var(--primary-color)] hover:text-[var(--primary-dark)] shadow-sm'
                                 }`}
@@ -718,7 +856,10 @@ export default function SellerStockManagement() {
                                 <path d="M15 18L9 12L15 6" />
                             </svg>
                         </button>
-                         <div className="flex items-center gap-1">
+                        <div className="sm:hidden text-xs font-semibold text-neutral-600 px-2">
+                            Page {currentPage} of {totalPages || 1}
+                        </div>
+                        <div className="hidden sm:flex items-center gap-1">
                             {Array.from({ length: Math.min(5, totalPages) }, (_, i) => i + 1).map(page => (
                                 <button
                                     key={page}
@@ -737,7 +878,7 @@ export default function SellerStockManagement() {
                         <button
                             onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
                             disabled={currentPage === totalPages}
-                            className={`p-2 rounded-lg border transition-all ${currentPage === totalPages
+                            className={`p-1.5 sm:p-2 rounded-lg border transition-all ${currentPage === totalPages
                                 ? 'border-neutral-200 text-neutral-300 cursor-not-allowed'
                                 : 'border-neutral-300 text-neutral-600 hover:bg-white hover:border-[var(--primary-color)] hover:text-[var(--primary-dark)] shadow-sm'
                                 }`}

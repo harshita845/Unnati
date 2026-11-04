@@ -231,55 +231,55 @@ export default function SellerWallet() {
         </button>
       </div>
 
-      {/* Summary Cards (Admin Inspired Gradients) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        <div className="bg-gradient-to-br from-[var(--primary-dark)] to-[var(--primary-darker)] rounded-lg shadow-lg p-6 text-white transition-transform hover:scale-[1.02]">
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="text-sm font-medium text-[var(--primary-alpha-20)]">Available Balance</h3>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      {/* Summary Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+        <div className="bg-gradient-to-br from-[var(--primary-dark)] to-[var(--primary-darker)] rounded-xl shadow-lg p-3.5 sm:p-6 text-white transition-transform hover:scale-[1.02]">
+          <div className="flex items-center justify-between mb-1 sm:mb-2">
+            <h3 className="text-xs sm:text-sm font-medium text-[var(--primary-alpha-20)]">Available Balance</h3>
+            <svg width="20" height="20" className="hidden sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <rect x="2" y="5" width="20" height="14" rx="2" />
               <line x1="2" y1="10" x2="22" y2="10" />
             </svg>
           </div>
-          <p className="text-3xl font-bold">₹{stats.availableBalance.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
-          <p className="text-xs text-[var(--primary-alpha-20)] mt-1">Ready to withdraw</p>
+          <p className="text-lg sm:text-3xl font-bold truncate">₹{stats.availableBalance.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
+          <p className="text-[10px] sm:text-xs text-[var(--primary-alpha-20)] mt-0.5 sm:mt-1">Ready to withdraw</p>
         </div>
 
-        <div className="bg-gradient-to-br from-[var(--primary-dark)] to-[var(--primary-darker)] rounded-lg shadow-lg p-6 text-white transition-transform hover:scale-[1.02]">
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="text-sm font-medium text-[var(--primary-alpha-20)]">Total Earnings</h3>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <div className="bg-gradient-to-br from-[var(--primary-dark)] to-[var(--primary-darker)] rounded-xl shadow-lg p-3.5 sm:p-6 text-white transition-transform hover:scale-[1.02]">
+          <div className="flex items-center justify-between mb-1 sm:mb-2">
+            <h3 className="text-xs sm:text-sm font-medium text-[var(--primary-alpha-20)]">Total Earnings</h3>
+            <svg width="20" height="20" className="hidden sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M23 6l-9.5 9.5-5-5L1 18" />
               <path d="M17 6h6v6" />
             </svg>
           </div>
-          <p className="text-3xl font-bold">₹{stats.totalEarnings.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
-          <p className="text-xs text-[var(--primary-alpha-20)] mt-1">Life-time gross earnings</p>
+          <p className="text-lg sm:text-3xl font-bold truncate">₹{stats.totalEarnings.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
+          <p className="text-[10px] sm:text-xs text-[var(--primary-alpha-20)] mt-0.5 sm:mt-1">Life-time gross</p>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-600 to-yellow-700 rounded-lg shadow-lg p-6 text-white transition-transform hover:scale-[1.02]">
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="text-sm font-medium text-yellow-100">Pending Settlement</h3>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <div className="bg-gradient-to-br from-yellow-600 to-yellow-700 rounded-xl shadow-lg p-3.5 sm:p-6 text-white transition-transform hover:scale-[1.02]">
+          <div className="flex items-center justify-between mb-1 sm:mb-2">
+            <h3 className="text-xs sm:text-sm font-medium text-yellow-100">Pending Settlement</h3>
+            <svg width="20" height="20" className="hidden sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="12" cy="12" r="10" />
               <polyline points="12 6 12 12 16 14" />
             </svg>
           </div>
-          <p className="text-3xl font-bold">₹{stats.pendingSettlement.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
-          <p className="text-xs text-yellow-100 mt-1">Orders in process</p>
+          <p className="text-lg sm:text-3xl font-bold truncate">₹{stats.pendingSettlement.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
+          <p className="text-[10px] sm:text-xs text-yellow-100 mt-0.5 sm:mt-1">In process</p>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-600 to-blue-700 rounded-lg shadow-lg p-6 text-white transition-transform hover:scale-[1.02]">
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="text-sm font-medium text-[var(--primary-dark)]">Total Withdrawn</h3>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <div className="bg-gradient-to-br from-blue-600 to-blue-700 rounded-xl shadow-lg p-3.5 sm:p-6 text-white transition-transform hover:scale-[1.02]">
+          <div className="flex items-center justify-between mb-1 sm:mb-2">
+            <h3 className="text-xs sm:text-sm font-medium text-[var(--primary-dark)]">Total Withdrawn</h3>
+            <svg width="20" height="20" className="hidden sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
               <polyline points="7 10 12 15 17 10" />
               <line x1="12" y1="15" x2="12" y2="3" />
             </svg>
           </div>
-          <p className="text-3xl font-bold">₹{stats.totalWithdrawn.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
-          <p className="text-xs text-[var(--primary-dark)] mt-1">Total payout received</p>
+          <p className="text-lg sm:text-3xl font-bold truncate">₹{stats.totalWithdrawn.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
+          <p className="text-[10px] sm:text-xs text-[var(--primary-dark)] mt-0.5 sm:mt-1">Total payout</p>
         </div>
       </div>
 
@@ -380,9 +380,95 @@ export default function SellerWallet() {
           </div>
         </div>
 
-        {/* Data Table */}
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+        {/* Mobile Cards View */}
+        <div className="md:hidden divide-y divide-neutral-100">
+          {displayedData.length === 0 ? (
+            <div className="p-8 text-center text-sm text-neutral-500">
+              No records found matching your criteria.
+            </div>
+          ) : (
+            displayedData.map((item: any) => (
+              <div key={item.id} className="p-4 space-y-2.5 hover:bg-neutral-50/50 transition-colors">
+                {activeTab === 'transaction' && (
+                  <>
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h4 className="font-semibold text-sm text-neutral-900">{item.description}</h4>
+                        <p className="text-[11px] text-neutral-400 mt-0.5">{new Date(item.createdAt).toLocaleString()}</p>
+                      </div>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                        item.status === 'Completed' ? 'bg-[var(--primary-alpha-20)] text-[var(--primary-darker)]' :
+                        item.status === 'Pending' ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700'
+                      }`}>
+                        {item.status}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-1 border-t border-neutral-50 text-xs">
+                      <span className="font-mono text-[10px] text-neutral-400">Ref: {item.reference || '-'}</span>
+                      <span className={`font-bold text-sm ${item.type === 'Credit' ? 'text-[var(--primary-dark)]' : 'text-red-600'}`}>
+                        {item.type === 'Credit' ? '+' : '-'} ₹{item.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                  </>
+                )}
+
+                {activeTab === 'withdraw' && (
+                  <>
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h4 className="font-semibold text-sm text-neutral-900">{item.paymentMethod}</h4>
+                        <p className="text-[11px] text-neutral-400 mt-0.5">{new Date(item.createdAt).toLocaleDateString()}</p>
+                      </div>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                        item.status === 'Completed' || item.status === 'Approved' ? 'bg-[var(--primary-alpha-20)] text-[var(--primary-darker)]' :
+                        item.status === 'Pending' ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700'
+                      }`}>
+                        {item.status}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-1 border-t border-neutral-50 text-xs">
+                      <span className="font-mono text-[10px] text-neutral-400 truncate max-w-[180px]">{item.accountDetails}</span>
+                      <span className="font-bold text-sm text-neutral-900">
+                        ₹{item.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                  </>
+                )}
+
+                {activeTab === 'earning' && (
+                  <>
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h4 className="font-semibold text-sm text-neutral-900">Order #{item.orderId}</h4>
+                        <p className="text-[11px] text-neutral-400 mt-0.5">{new Date(item.date).toLocaleDateString()} • {item.source}</p>
+                      </div>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                        item.status === 'Settled' ? 'bg-[var(--primary-alpha-20)] text-[var(--primary-darker)]' : 'bg-yellow-100 text-yellow-700'
+                      }`}>
+                        {item.status}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-1 border-t border-neutral-50 text-xs">
+                      <div className="text-[11px] text-neutral-500">
+                        Sale: ₹{item.amount.toFixed(2)} | Fee: <span className="text-red-500">-₹{item.commission.toFixed(2)}</span>
+                      </div>
+                      <span className="font-bold text-sm text-[var(--primary-dark)]">
+                        ₹{item.netEarning.toFixed(2)}
+                      </span>
+                    </div>
+                  </>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop Data Table */}
+        <div className="hidden md:block overflow-x-auto">
+          <table className="w-full text-left border-collapse min-w-[650px]">
             <thead>
               <tr className="bg-neutral-50 text-[11px] font-bold text-neutral-500 uppercase tracking-wider">
                 {activeTab === 'transaction' && (

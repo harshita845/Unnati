@@ -276,17 +276,17 @@ const SellerAccountSettings = () => {
     <div className="min-h-screen bg-gray-50/50">
       {/* Header Section */}
       <div className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-8">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 tracking-tight">Settings</h1>
-              <p className="mt-1 text-sm text-gray-500">Manage your store preferences and profile details</p>
+              <h1 className="text-xl sm:text-3xl font-bold text-gray-900 tracking-tight">Settings</h1>
+              <p className="mt-0.5 sm:mt-1 text-xs sm:text-sm text-gray-500">Manage your store preferences and profile details</p>
             </div>
             <motion.button
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               onClick={() => setIsEditing(!isEditing)}
-              className={`px-5 py-2.5 rounded-lg font-medium text-sm transition-all duration-200 shadow-sm flex items-center gap-2 ${isEditing
+              className={`w-full sm:w-auto justify-center px-4 sm:px-5 py-2.5 rounded-lg font-medium text-xs sm:text-sm transition-all duration-200 shadow-sm flex items-center gap-2 ${isEditing
                 ? 'bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-200'
                 : 'bg-[var(--primary-dark,#047857)] text-white hover:bg-[var(--primary-darker,#065f46)] hover:shadow-md'
                 }`}
@@ -307,11 +307,11 @@ const SellerAccountSettings = () => {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="flex flex-col lg:flex-row gap-8">
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-8">
+        <div className="flex flex-col lg:flex-row gap-4 sm:gap-8">
           {/* Sidebar Navigation */}
           <nav className="w-full lg:w-64 flex-shrink-0 space-y-1">
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-2">
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-1.5 sm:p-2 flex flex-row overflow-x-auto lg:flex-col lg:space-y-1 no-scrollbar gap-1">
               {tabs.map((tab) => (
                 <button
                   key={tab.id}
@@ -319,8 +319,8 @@ const SellerAccountSettings = () => {
                     setActiveTab(tab.id);
                     setSearchParams({ tab: tab.id });
                   }}
-                  className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 ${activeTab === tab.id
-                    ? 'bg-[var(--primary-alpha-10)] text-[var(--primary-darker)] shadow-sm ring-1 ring-[var(--primary-alpha-30)]'
+                  className={`flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium rounded-lg transition-all duration-200 whitespace-nowrap shrink-0 lg:w-full ${activeTab === tab.id
+                    ? 'bg-[var(--primary-alpha-10)] text-[var(--primary-darker)] shadow-sm ring-1 ring-[var(--primary-alpha-30)] font-bold'
                     : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
                     }`}
                 >

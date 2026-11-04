@@ -576,17 +576,17 @@ const SellerPOSSupplierDetail = () => {
 
     return (
         <div className="flex flex-col min-h-screen bg-gray-50/50 pb-24 font-sans">
-            <div className="p-4 md:p-6 max-w-5xl mx-auto w-full space-y-6">
+            <div className="p-3.5 sm:p-6 max-w-5xl mx-auto w-full space-y-4 sm:space-y-6">
                 {/* Header Card */}
-                <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                    <div className="flex items-center gap-4">
+                <div className="bg-white rounded-2xl sm:rounded-3xl shadow-sm border border-gray-100 p-4 sm:p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div className="flex items-center gap-3 sm:gap-4">
                         <button onClick={() => navigate('/seller/pos/suppliers')} className="p-2 hover:bg-gray-100 rounded-full transition-colors">
                             <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
                         </button>
                         <div>
-                            <h1 className="text-2xl font-black text-gray-900 leading-tight">{supplier.name}</h1>
+                            <h1 className="text-xl sm:text-2xl font-black text-gray-900 leading-tight">{supplier.name}</h1>
                             <div className="flex flex-wrap items-center gap-2 mt-1">
-                                <span className="text-sm text-gray-400 font-bold font-mono">{supplier.phone}</span>
+                                <span className="text-xs sm:text-sm text-gray-400 font-bold font-mono">{supplier.phone}</span>
                                 {supplier.gstNumber && (
                                     <span className="text-[10px] bg-[var(--primary-alpha-10)] text-[var(--primary-dark)] font-black px-2 py-0.5 rounded-full uppercase tracking-tighter">GST: {supplier.gstNumber}</span>
                                 )}
@@ -613,26 +613,26 @@ const SellerPOSSupplierDetail = () => {
                 </div>
 
                 {/* Hero Balance Card */}
-                <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-[2.5rem] p-8 text-white shadow-2xl shadow-gray-200 relative overflow-hidden group">
+                <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-3xl sm:rounded-[2.5rem] p-5 sm:p-8 text-white shadow-2xl shadow-gray-200 relative overflow-hidden group">
                     <div className="absolute top-0 right-0 -mt-20 -mr-20 w-80 h-80 bg-white/5 rounded-full blur-[100px] group-hover:bg-white/10 transition-all duration-700"></div>
 
-                    <div className="relative z-10 text-center space-y-4">
+                    <div className="relative z-10 text-center space-y-3 sm:space-y-4">
                         <p className="text-[10px] font-black uppercase tracking-[0.3em] text-white/50">Total Amount Payable</p>
-                        <h2 className={`text-6xl font-black ${supplier.currentBalance < 0 ? 'text-green-400' : 'text-white'}`}>
+                        <h2 className={`text-3xl sm:text-6xl font-black ${supplier.currentBalance < 0 ? 'text-green-400' : 'text-white'}`}>
                             ₹{Math.abs(supplier.currentBalance).toLocaleString()}
                         </h2>
                         {supplier.currentBalance < 0 && (
                             <span className="inline-block bg-green-400/20 text-green-400 text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-widest">Advance Paid</span>
                         )}
 
-                        <div className="grid grid-cols-2 gap-4 mt-8 pt-8 border-t border-white/10">
+                        <div className="grid grid-cols-2 gap-4 mt-6 pt-6 sm:mt-8 sm:pt-8 border-t border-white/10">
                             <div>
                                 <p className="text-[9px] font-bold text-white/40 uppercase tracking-widest">Total Purchased</p>
-                                <p className="text-xl font-bold">₹{totalPurchased.toLocaleString()}</p>
+                                <p className="text-base sm:text-xl font-bold">₹{totalPurchased.toLocaleString()}</p>
                             </div>
                             <div>
                                 <p className="text-[9px] font-bold text-white/40 uppercase tracking-widest">Total Paid</p>
-                                <p className="text-xl font-bold text-[var(--primary-color)]">₹{totalPaid.toLocaleString()}</p>
+                                <p className="text-base sm:text-xl font-bold text-[var(--primary-color)]">₹{totalPaid.toLocaleString()}</p>
                             </div>
                         </div>
                     </div>
@@ -794,10 +794,10 @@ const SellerPOSSupplierDetail = () => {
                                         </div>
 
                                         {isExpanded && (
-                                            <div className="px-6 pb-6 pt-4 border-t border-gray-50 bg-gray-50/40 animate-in slide-in-from-top-2 duration-300">
+                                            <div className="px-4 sm:px-6 pb-6 pt-4 border-t border-gray-50 bg-gray-50/40 animate-in slide-in-from-top-2 duration-300">
                                                 <h5 className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">Itemized Details</h5>
                                                 <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-white">
-                                                    <table className="min-w-full divide-y divide-gray-100">
+                                                    <table className="min-w-[650px] w-full divide-y divide-gray-100">
                                                         <thead className="bg-gray-50">
                                                             <tr>
                                                                 <th className="px-4 py-3 text-left text-[9px] font-black text-gray-400 uppercase tracking-wider">#</th>
@@ -888,9 +888,9 @@ const SellerPOSSupplierDetail = () => {
 
             {/* Pay Modal */}
             {(showPayModal || showDebtModal) && (
-                <div className="fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center p-4 backdrop-blur-sm animate-in fade-in duration-200">
-                    <div className="bg-white w-full max-w-sm rounded-t-[2.5rem] sm:rounded-3xl shadow-2xl overflow-hidden slide-in-from-bottom-5">
-                        <div className={`p-8 text-white text-center ${showPayModal ? 'bg-[var(--primary-color)]' : 'bg-gray-900'}`}>
+                <div className="fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 backdrop-blur-sm animate-in fade-in duration-200">
+                    <div className="bg-white w-full max-w-sm rounded-t-[2.5rem] sm:rounded-3xl shadow-2xl overflow-hidden max-h-[85vh] overflow-y-auto slide-in-from-bottom-5">
+                        <div className={`p-6 sm:p-8 text-white text-center ${showPayModal ? 'bg-[var(--primary-color)]' : 'bg-gray-900'}`}>
                             <h3 className="text-2xl font-black">{showPayModal ? 'Pay Supplier' : 'Add Purchase Debt'}</h3>
                             <p className="text-white/60 text-[10px] font-bold uppercase mt-1 tracking-widest">
                                 {showPayModal ? 'Decrease balance you owe' : 'Increase balance you owe'}

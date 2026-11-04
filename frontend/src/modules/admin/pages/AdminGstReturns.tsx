@@ -115,10 +115,10 @@ export default function AdminGstReturns({ seller = false }: { seller?: boolean }
           </h1>
           <p className="text-sm text-gray-500">{seller ? "Your store's monthly GST returns" : "Monthly GST returns"} from delivered orders and the GST purchase register.</p>
         </div>
-        <div className="flex flex-wrap items-end gap-2">
+        <div className="flex flex-wrap items-end gap-2 w-full sm:w-auto">
           {seller ? (
             data && (
-              <div className="text-xs font-semibold text-gray-600">
+              <div className="text-xs font-semibold text-gray-600 flex-1 sm:flex-none">
                 Store (GSTIN)
                 <div className="mt-1 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm font-normal text-gray-800">
                   {data.store.name} · {data.store.gstin || "no GSTIN"}
@@ -126,9 +126,9 @@ export default function AdminGstReturns({ seller = false }: { seller?: boolean }
               </div>
             )
           ) : (
-          <label className="text-xs font-semibold text-gray-600">
+          <label className="text-xs font-semibold text-gray-600 flex-1 sm:flex-none">
             Store (GSTIN)
-            <select className="mt-1 block rounded-lg border border-gray-300 px-3 py-2 text-sm" value={storeId} onChange={(e) => setStoreId(e.target.value)}>
+            <select className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" value={storeId} onChange={(e) => setStoreId(e.target.value)}>
               {stores.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
@@ -138,11 +138,11 @@ export default function AdminGstReturns({ seller = false }: { seller?: boolean }
             </select>
           </label>
           )}
-          <label className="text-xs font-semibold text-gray-600">
+          <label className="text-xs font-semibold text-gray-600 flex-1 sm:flex-none">
             Month
-            <input type="month" className="mt-1 block rounded-lg border border-gray-300 px-3 py-2 text-sm" value={month} max={new Date().toISOString().slice(0, 7)} onChange={(e) => setMonth(e.target.value)} />
+            <input type="month" className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" value={month} max={new Date().toISOString().slice(0, 7)} onChange={(e) => setMonth(e.target.value)} />
           </label>
-          <button type="button" onClick={exportExcel} disabled={!data || loading} className="flex items-center gap-1.5 rounded-lg bg-[var(--primary-dark)] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+          <button type="button" onClick={exportExcel} disabled={!data || loading} className="flex-1 sm:flex-none justify-center flex items-center gap-1.5 rounded-lg bg-[var(--primary-dark)] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
             <Download size={16} /> Export Excel
           </button>
         </div>
@@ -158,13 +158,13 @@ export default function AdminGstReturns({ seller = false }: { seller?: boolean }
         </div>
       ) : null}
 
-      <div className="flex gap-1 border-b border-gray-200">
+      <div className="flex overflow-x-auto no-scrollbar gap-1 border-b border-gray-200">
         {(["gstr1", "gstr3b"] as const).map((t) => (
           <button
             key={t}
             type="button"
             onClick={() => setTab(t)}
-            className={`-mb-px border-b-2 px-4 py-2 text-sm font-semibold ${tab === t ? "border-[var(--primary-dark)] text-[var(--primary-dark)]" : "border-transparent text-gray-500 hover:text-gray-800"}`}
+            className={`-mb-px border-b-2 px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap ${tab === t ? "border-[var(--primary-dark)] text-[var(--primary-dark)]" : "border-transparent text-gray-500 hover:text-gray-800"}`}
           >
             {t === "gstr1" ? "GSTR-1 (sales)" : "GSTR-3B (summary & tax payable)"}
           </button>
@@ -179,17 +179,17 @@ export default function AdminGstReturns({ seller = false }: { seller?: boolean }
 
       {!loading && g1 && tab === "gstr1" && (
         <div className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-3">
             {[
               ["Invoices", String(g1.totals.invoices)],
               ["Taxable value", inr(g1.totals.taxable)],
               ["IGST", inr(g1.totals.igst)],
               ["CGST", inr(g1.totals.cgst)],
               ["SGST", inr(g1.totals.sgst)],
-            ].map(([k, v]) => (
-              <div key={k} className="rounded-lg border border-gray-200 px-4 py-3" style={{ backgroundColor: "#ffffff" }}>
-                <div className="text-xs font-semibold text-gray-500">{k}</div>
-                <div className="mt-1 text-lg font-bold tabular-nums text-gray-900">{v}</div>
+            ].map(([k, v], idx) => (
+              <div key={k} className={`rounded-lg border border-gray-200 p-3 sm:px-4 sm:py-3 ${idx === 4 ? 'col-span-2 lg:col-span-1' : ''}`} style={{ backgroundColor: "#ffffff" }}>
+                <div className="text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider truncate">{k}</div>
+                <div className="mt-1 text-sm sm:text-lg font-bold tabular-nums text-gray-900 truncate">{v}</div>
               </div>
             ))}
           </div>

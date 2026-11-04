@@ -16,6 +16,7 @@ import {
     upsertSellerPOSState,
     getSellerOwnCategories,
     createSellerOwnCategory,
+    bulkImportSellerOwnCategories,
     updateSellerOwnCategory,
     deleteSellerOwnCategory,
     getSellerOwnSubCategories,
@@ -50,6 +51,7 @@ router.get("/state", getSellerPOSState);
 router.put("/state", upsertSellerPOSState);
 router.get("/own-categories", getSellerOwnCategories);
 router.post("/own-categories", createSellerOwnCategory);
+router.post("/own-categories/bulk", bulkImportSellerOwnCategories);
 router.put("/own-categories/:id", updateSellerOwnCategory);
 router.delete("/own-categories/:id", deleteSellerOwnCategory);
 router.get("/own-subcategories", getSellerOwnSubCategories);

@@ -200,23 +200,23 @@ const SellerBillSettings = () => {
   return (
     <div className="pb-12 max-w-7xl mx-auto">
       {/* Top Header Card */}
-      <div className="mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-neutral-200 shadow-sm">
-        <div className="flex items-center gap-4">
+      <div className="mb-4 sm:mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 bg-white p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-sm">
+        <div className="flex items-center gap-3 sm:gap-4">
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="rounded-full p-2.5 hover:bg-neutral-100 transition-colors border border-neutral-200 bg-white"
+            className="rounded-full p-2 hover:bg-neutral-100 transition-colors border border-neutral-200 bg-white shrink-0"
           >
             <ArrowLeft className="h-5 w-5 text-neutral-700" />
           </button>
           <div>
-            <h1 className="text-xl font-bold text-neutral-800">Bill Settings</h1>
+            <h1 className="text-lg sm:text-xl font-bold text-neutral-800">Bill Settings</h1>
             <p className="text-xs text-neutral-500">
               Configure your store details and preview your thermal receipt in real-time
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
+        <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto justify-end">
           <button
             type="button"
             onClick={() => {
@@ -225,7 +225,7 @@ const SellerBillSettings = () => {
                 showToast("Reset to default settings", "info");
               }
             }}
-            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-neutral-200 text-xs font-semibold text-neutral-600 hover:bg-neutral-50 active:scale-95 transition-all"
+            className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl border border-neutral-200 text-xs font-semibold text-neutral-600 hover:bg-neutral-50 active:scale-95 transition-all"
           >
             <RotateCcw className="h-4 w-4 text-neutral-500" />
             <span>Reset Defaults</span>
@@ -234,7 +234,7 @@ const SellerBillSettings = () => {
             type="button"
             onClick={handleSubmit}
             disabled={saving}
-            className="flex items-center gap-2 rounded-xl bg-[var(--primary-color)] px-6 py-2.5 font-semibold text-white shadow-lg shadow-[var(--primary-color)]/20 hover:bg-[var(--primary-dark)] active:scale-95 transition-all disabled:opacity-50 text-sm"
+            className="flex-1 sm:flex-none flex items-center justify-center gap-2 rounded-xl bg-[var(--primary-color)] px-4 sm:px-6 py-2.5 font-semibold text-white shadow-lg shadow-[var(--primary-color)]/20 hover:bg-[var(--primary-dark)] active:scale-95 transition-all disabled:opacity-50 text-xs sm:text-sm"
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
             <span>{saving ? "Saving..." : "Save Settings"}</span>

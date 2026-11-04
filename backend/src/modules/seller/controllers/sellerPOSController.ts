@@ -790,6 +790,85 @@ export const createSellerOwnCategory = asyncHandler(
   }
 );
 
+export const bulkImportSellerOwnCategories = asyncHandler(
+  async (req: Request, res: Response) => {
+    const sellerId = (req as any).user.userId;
+    const { categories } = req.body || {};
+
+    if (!Array.isArray(categories) || categories.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "No categories provided for import",
+      });
+    }
+
+    await ensureSellerCanCreateCategories(sellerId);
+
+    const createdList: any[] = [];
+    const skippedList: string[] = [];
+    const errors: string[] = [];
+
+    for (let i = 0; i < categories.length; i++) {
+      const item = categories[i];
+      const name = String(
+        item.name || item["Category Name"] || item["category_name"] || item.categoryName || ""
+      ).trim();
+
+      if (!name) {
+        errors.push(`Row ${i + 1}: Category name is required`);
+        continue;
+      }
+
+      // Check if duplicate for this seller (case-insensitive)
+      const existing = await SellerOwnedCategory.findOne({
+        seller: sellerId,
+        name: { $regex: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i") },
+      });
+
+      if (existing) {
+        skippedList.push(name);
+        continue;
+      }
+
+      try {
+        const rawStatus = String(item.status || item["Status"] || "Active").trim().toLowerCase();
+        const status = rawStatus === "inactive" ? "Inactive" : "Active";
+        const orderVal = Number(item.order || item["Order"] || item["Priority"] || 0);
+
+        const created = await SellerOwnedCategory.create({
+          seller: sellerId,
+          name,
+          image: String(item.image || item["Image URL"] || item["Image"] || item.imageUrl || "").trim(),
+          order: isNaN(orderVal) ? 0 : orderVal,
+          parentId: item.parentId || null,
+          headerCategoryId: item.headerCategoryId || null,
+          status,
+          isBestseller: !!(item.isBestseller || item["Is Bestseller"] || item["Bestseller"]),
+          hasWarning: !!(item.hasWarning || item["Has Warning"]),
+          groupCategory: String(item.groupCategory || item["Group Category"] || "").trim(),
+          description: String(item.description || item["Description"] || "").trim(),
+        });
+
+        createdList.push(created.toObject());
+      } catch (err: any) {
+        errors.push(`Row ${i + 1} (${name}): ${err.message || "Failed to create"}`);
+      }
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: `Successfully imported ${createdList.length} categories${skippedList.length ? ` (${skippedList.length} skipped - already exist)` : ""}`,
+      data: {
+        createdCount: createdList.length,
+        skippedCount: skippedList.length,
+        created: createdList,
+        skipped: skippedList,
+        errors,
+      },
+    });
+  }
+);
+
 export const updateSellerOwnCategory = asyncHandler(
   async (req: Request, res: Response) => {
     const sellerId = (req as any).user.userId;

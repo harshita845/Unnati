@@ -93,24 +93,24 @@ export default function SellerBarcodeSettings() {
     }
 
     return (
-        <div className="flex flex-col h-full bg-neutral-50 relative">
+        <div className="flex flex-col h-full bg-neutral-50 relative pb-10">
             {/* Header */}
-            <div className="bg-white px-6 py-4 border-b border-neutral-200 flex justify-between items-center">
+            <div className="bg-white px-4 sm:px-6 py-4 border-b border-neutral-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                 <div>
-                    <h1 className="text-2xl font-bold text-neutral-900">Barcode Settings</h1>
-                    <p className="text-sm text-neutral-500 mt-1">Configure print dimension and layout for barcodes.</p>
+                    <h1 className="text-xl sm:text-2xl font-bold text-neutral-900">Barcode Settings</h1>
+                    <p className="text-xs sm:text-sm text-neutral-500 mt-0.5 sm:mt-1">Configure print dimension and layout for barcodes.</p>
                 </div>
                 <button
                     onClick={handleSave}
                     disabled={saving}
-                    className="bg-[var(--primary-color)] hover:bg-[var(--primary-dark)] text-white font-semibold py-2 px-6 rounded-lg shadow-sm transition-colors text-sm flex items-center gap-2"
+                    className="w-full sm:w-auto justify-center bg-[var(--primary-color)] hover:bg-[var(--primary-dark)] text-white font-semibold py-2 px-6 rounded-lg shadow-sm transition-colors text-sm flex items-center gap-2 active:scale-95"
                 >
                     {saving ? 'Saving...' : 'Save Settings'}
                 </button>
             </div>
 
             {/* Content */}
-            <div className="flex-1 overflow-y-auto p-6">
+            <div className="flex-1 overflow-y-auto p-3 sm:p-6">
                 <div className="max-w-2xl mx-auto space-y-6">
 
                     {/* Dimensions Card */}
@@ -119,7 +119,7 @@ export default function SellerBarcodeSettings() {
                             <h2 className="font-bold text-neutral-800">Label Dimensions</h2>
                             <p className="text-xs text-neutral-500 mt-0.5">Physical size of your sticker label (in mm)</p>
                         </div>
-                        <div className="p-6 grid grid-cols-2 gap-6">
+                        <div className="p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                             <div>
                                 <label className="block text-sm font-semibold text-neutral-700 mb-2">Width (mm)</label>
                                 <input
@@ -151,7 +151,7 @@ export default function SellerBarcodeSettings() {
                              <h2 className="font-bold text-neutral-800">Content Styles</h2>
                              <p className="text-xs text-neutral-500 mt-0.5">Font sizes and barcode height</p>
                         </div>
-                        <div className="p-6 grid grid-cols-2 gap-6">
+                        <div className="p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                              <div>
                                 <label className="block text-sm font-semibold text-neutral-700 mb-2">Product Name Grid Size (px)</label>
                                 <input
@@ -225,7 +225,7 @@ export default function SellerBarcodeSettings() {
                                 </label>
                             </div>
 
-                            <div className="grid grid-cols-2 gap-6 pt-4 border-t border-neutral-100">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 pt-4 border-t border-neutral-100">
                                 <div>
                                     <label className="block text-sm font-semibold text-neutral-700 mb-2">MRP Display Name</label>
                                     <input

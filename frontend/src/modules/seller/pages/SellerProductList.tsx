@@ -112,6 +112,9 @@ export default function SellerProductList() {
   const [filterCategory, setFilterCategory] = useState("All Category");
   const [filterStatus, setFilterStatus] = useState("All Products");
   const [filterStock, setFilterStock] = useState("All Products");
+  const [viewMode, setViewMode] = useState<'cards' | 'table'>(() => (typeof window !== 'undefined' && window.innerWidth < 1024 ? 'cards' : 'table'));
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
+  const activeFiltersCount = (filterCategory !== "All Category" ? 1 : 0) + (filterStatus !== "All Products" ? 1 : 0) + (filterStock !== "All Products" ? 1 : 0);
 
   const [pagination, setPagination] = useState({ page: 1, limit: 10, total: 0, pages: 1 });
 
@@ -1062,35 +1065,100 @@ export default function SellerProductList() {
   return (
     <div className="flex flex-col h-full bg-gradient-to-br from-[var(--primary-alpha-10)] to-[var(--primary-alpha-10)]">
       {/* Page Content */}
-      <div className="flex-1 p-6">
+      <div className="flex-1 p-2.5 sm:p-4 md:p-6">
         {/* Main Panel */}
-        <div className="bg-white rounded-lg shadow-sm border border-neutral-200">
+        <div className="bg-white rounded-xl shadow-sm border border-neutral-200 overflow-hidden">
           {/* Header */}
-          <div className="bg-[var(--primary-color)] text-white px-6 py-4 rounded-t-lg flex justify-between items-center">
-            <h2 className="text-lg font-semibold">Product List</h2>
-             {hasUnsavedChanges && (
+          <div className="bg-[var(--primary-color)] text-white px-4 py-3 sm:px-6 sm:py-4 flex flex-wrap gap-2.5 justify-between items-center">
+            <div className="flex items-center gap-2">
+              <h2 className="text-base sm:text-lg font-bold">Product List</h2>
+              <span className="text-xs bg-white/20 text-white px-2 py-0.5 rounded-full font-medium">
+                {sortedProducts.length}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2">
+              {/* View Mode Toggle: Cards vs Table */}
+              <div className="inline-flex items-center bg-black/20 p-0.5 rounded-lg">
                 <button
-                    onClick={handleSaveChanges}
-                    disabled={savingChanges}
-                    className="bg-white text-[var(--primary-color)] px-4 py-1.5 rounded font-bold text-sm hover:bg-neutral-100 transition-colors shadow-sm flex items-center gap-2"
+                  type="button"
+                  onClick={() => setViewMode('cards')}
+                  className={`px-2.5 py-1 rounded text-xs font-bold transition-all flex items-center gap-1 ${
+                    viewMode === 'cards' ? 'bg-white text-[var(--primary-dark)] shadow-xs' : 'text-white/85 hover:text-white'
+                  }`}
+                  title="Card View (Recommended on mobile)"
                 >
-                    {savingChanges ? "Saving..." : "Save Changes"}
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                  <span>Cards</span>
                 </button>
-             )}
+                <button
+                  type="button"
+                  onClick={() => setViewMode('table')}
+                  className={`px-2.5 py-1 rounded text-xs font-bold transition-all flex items-center gap-1 ${
+                    viewMode === 'table' ? 'bg-white text-[var(--primary-dark)] shadow-xs' : 'text-white/85 hover:text-white'
+                  }`}
+                  title="Table View (Spreadsheet)"
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+                  <span>Table</span>
+                </button>
+              </div>
+
+              {hasUnsavedChanges && (
+                <button
+                  onClick={handleSaveChanges}
+                  disabled={savingChanges}
+                  className="bg-white text-[var(--primary-color)] px-3 py-1 sm:px-4 sm:py-1.5 rounded-lg font-bold text-xs sm:text-sm hover:bg-neutral-100 transition-colors shadow-sm flex items-center gap-2"
+                >
+                  {savingChanges ? "Saving..." : "Save Changes"}
+                </button>
+              )}
+            </div>
           </div>
 
           {!isEnabled && (
-            <div className="bg-red-50 p-4 border-b border-red-100">
-               <p className="text-red-700 text-sm font-medium">Your account is disabled. Editing actions are restricted.</p>
+            <div className="bg-red-50 p-3 sm:p-4 border-b border-red-100">
+              <p className="text-red-700 text-xs sm:text-sm font-medium">Your account is disabled. Editing actions are restricted.</p>
             </div>
           )}
 
           {/* Filters and Controls */}
-          <div className="p-4 border-b border-neutral-200">
-            {/* Filters Row */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+          <div className="p-3 sm:p-4 border-b border-neutral-200 bg-white">
+            {/* Mobile Filter Toggle Button */}
+            <div className="flex sm:hidden items-center justify-between gap-2 mb-2.5">
+              <button
+                type="button"
+                onClick={() => setShowMobileFilters(!showMobileFilters)}
+                className={`flex-1 py-1.5 px-3 rounded-lg border text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
+                  showMobileFilters || activeFiltersCount > 0
+                    ? 'bg-[var(--primary-alpha-10)] text-[var(--primary-dark)] border-[var(--primary-color)]'
+                    : 'bg-neutral-50 text-neutral-700 border-neutral-200 hover:bg-neutral-100'
+                }`}
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                <span>Filters {activeFiltersCount > 0 ? `(${activeFiltersCount})` : ''}</span>
+                <span className="text-[10px] ml-0.5">{showMobileFilters ? '▲' : '▼'}</span>
+              </button>
+              {activeFiltersCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFilterCategory("All Category");
+                    setFilterStatus("All Products");
+                    setFilterStock("All Products");
+                    setCurrentPage(1);
+                  }}
+                  className="text-xs text-red-600 hover:underline px-2 font-medium"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+
+            {/* Filters Row: always visible on desktop, toggleable on mobile */}
+            <div className={`${showMobileFilters ? 'grid' : 'hidden sm:grid'} grid-cols-1 sm:grid-cols-3 gap-3 mb-3.5`}>
               <div>
-                <label className="block text-xs font-medium text-neutral-700 mb-1">
+                <label className="block text-xs font-semibold text-neutral-700 mb-1">
                   Filter By Category
                 </label>
                 <select
@@ -1099,7 +1167,7 @@ export default function SellerProductList() {
                     setFilterCategory(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="w-full px-3 py-2 border border-neutral-300 rounded text-sm focus:ring-1 focus:ring-[var(--primary-color)] focus:outline-none cursor-pointer">
+                  className="w-full px-3 py-2 bg-neutral-50 border border-neutral-300 rounded-lg text-xs sm:text-sm focus:ring-1 focus:ring-[var(--primary-color)] focus:outline-none cursor-pointer">
                   <option value="All Category">All Category</option>
                   {categories.map((cat) => (
                     <option key={cat._id} value={cat._id}>
@@ -1110,7 +1178,7 @@ export default function SellerProductList() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-neutral-700 mb-1">
+                <label className="block text-xs font-semibold text-neutral-700 mb-1">
                   Filter by Status
                 </label>
                 <select
@@ -1119,7 +1187,7 @@ export default function SellerProductList() {
                     setFilterStatus(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="w-full px-3 py-2 border border-neutral-300 rounded text-sm focus:ring-1 focus:ring-[var(--primary-color)] focus:outline-none cursor-pointer">
+                  className="w-full px-3 py-2 bg-neutral-50 border border-neutral-300 rounded-lg text-xs sm:text-sm focus:ring-1 focus:ring-[var(--primary-color)] focus:outline-none cursor-pointer">
                   {STATUS_OPTIONS.map((status) => (
                     <option key={status} value={status}>
                       {status}
@@ -1128,7 +1196,7 @@ export default function SellerProductList() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-neutral-700 mb-1">
+                <label className="block text-xs font-semibold text-neutral-700 mb-1">
                   Filter by Stock
                 </label>
                 <select
@@ -1137,7 +1205,7 @@ export default function SellerProductList() {
                     setFilterStock(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="w-full px-3 py-2 border border-neutral-300 rounded text-sm focus:ring-1 focus:ring-[var(--primary-color)] focus:outline-none cursor-pointer">
+                  className="w-full px-3 py-2 bg-neutral-50 border border-neutral-300 rounded-lg text-xs sm:text-sm focus:ring-1 focus:ring-[var(--primary-color)] focus:outline-none cursor-pointer">
                   {STOCK_OPTIONS.map((stock) => (
                     <option key={stock} value={stock}>
                       {stock}
@@ -1147,93 +1215,92 @@ export default function SellerProductList() {
               </div>
             </div>
 
-            {/* Table Controls */}
-            <div className="flex flex-col space-y-3 sm:space-y-0 sm:flex-row sm:justify-between sm:items-center gap-4">
+            {/* Table Controls (Search, Show, Action Buttons) */}
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              {/* Search + Show */}
+              <div className="flex items-center gap-2 w-full sm:w-auto">
+                <div className="relative flex-1 sm:w-60">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 text-xs font-semibold">
+                    Search:
+                  </span>
+                  <input
+                    type="text"
+                    className="pl-16 pr-9 py-2 bg-neutral-50 border border-neutral-300 rounded-lg text-xs sm:text-sm focus:ring-1 focus:ring-[var(--primary-color)] w-full"
+                    value={searchTerm}
+                    onChange={(e) => {
+                      setSearchTerm(e.target.value);
+                      setCurrentPage(1);
+                    }}
+                    placeholder="name, sku, barcode..."
+                  />
+                  <button
+                    onClick={() => {
+                      openBarcodeScanner(() => setShowScanner(true));
+                    }}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-[var(--primary-color)] transition-colors p-1"
+                    title="Scan Barcode"
+                  >
+                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M3 7V5a2 2 0 0 1 2-2h2m10 0h2a2 2 0 0 1 2 2v2m0 10v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" strokeLinecap="round" strokeLinejoin="round"/>
+                      <path d="M7 12h10" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                  </button>
+                </div>
 
-              {/* Top Row on Mobile: Search & Show */}
-              <div className="flex flex-col-reverse sm:flex-row sm:items-center gap-3 w-full sm:w-auto">
-                 <div className="flex items-center gap-2 self-start sm:self-auto">
-                    <span className="text-sm text-neutral-600">Show</span>
-                    <select
-                      value={rowsPerPage}
-                      onChange={(e) => {
-                        setRowsPerPage(Number(e.target.value));
-                        setCurrentPage(1);
-                      }}
-                      className="bg-white border border-neutral-300 rounded py-1.5 px-3 text-sm focus:ring-1 focus:ring-[var(--primary-color)] focus:outline-none cursor-pointer">
-                      <option value={10}>10</option>
-                      <option value={20}>20</option>
-                      <option value={50}>50</option>
-                      <option value={100}>100</option>
-                      <option value={500}>500</option>
-                    </select>
-                  </div>
-
-                  <div className="relative w-full sm:w-auto flex items-center gap-1">
-                    <div className="relative flex-1">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 text-xs">
-                        Search:
-                      </span>
-                      <input
-                        type="text"
-                        className="pl-14 pr-10 py-2 bg-neutral-100 border-none rounded text-sm focus:ring-1 focus:ring-[var(--primary-color)] w-full sm:w-48"
-                        value={searchTerm}
-                        onChange={(e) => {
-                          setSearchTerm(e.target.value);
-                          setCurrentPage(1);
-                        }}
-                        placeholder="..."
-                      />
-                      <button
-                        onClick={() => {
-                          openBarcodeScanner(() => setShowScanner(true));
-                        }}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-[var(--primary-color)] transition-colors"
-                        title="Scan Barcode"
-                      >
-                        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <path d="M3 7V5a2 2 0 0 1 2-2h2m10 0h2a2 2 0 0 1 2 2v2m0 10v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" strokeLinecap="round" strokeLinejoin="round"/>
-                          <path d="M7 12h10" strokeLinecap="round" strokeLinejoin="round"/>
-                        </svg>
-                      </button>
-                    </div>
-                  </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className="text-xs text-neutral-500 hidden sm:inline">Show</span>
+                  <select
+                    value={rowsPerPage}
+                    onChange={(e) => {
+                      setRowsPerPage(Number(e.target.value));
+                      setCurrentPage(1);
+                    }}
+                    className="bg-neutral-50 border border-neutral-300 rounded-lg py-2 px-2 text-xs focus:ring-1 focus:ring-[var(--primary-color)] focus:outline-none cursor-pointer">
+                    <option value={10}>10</option>
+                    <option value={20}>20</option>
+                    <option value={50}>50</option>
+                    <option value={100}>100</option>
+                    <option value={500}>500</option>
+                  </select>
+                </div>
               </div>
 
-              {/* Action Buttons: Grid on Mobile, Flex on Desktop */}
-              <div className="grid grid-cols-2 gap-2 w-full sm:w-auto sm:flex sm:items-center">
+              {/* Action Buttons: Responsive Grid / Row */}
+              <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto">
                 <button
                   onClick={() => navigate("/seller/product/add")}
                   disabled={!isEnabled}
-                  className={`px-3 py-2 rounded text-xs font-medium flex items-center justify-center gap-1 transition-colors ${isEnabled ? "bg-[var(--primary-color)] hover:bg-[var(--primary-dark)] text-white" : "bg-neutral-200 text-neutral-500 cursor-not-allowed"}`}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all active:scale-95 shadow-xs ${isEnabled ? "bg-[var(--primary-color)] hover:bg-[var(--primary-dark)] text-white" : "bg-neutral-200 text-neutral-500 cursor-not-allowed"}`}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                     <line x1="12" y1="5" x2="12" y2="19"></line>
                     <line x1="5" y1="12" x2="19" y2="12"></line>
                   </svg>
-                  Add
+                  <span>Add</span>
                 </button>
                 <button
                   onClick={() => setShowBulkEdit(true)}
                   disabled={!isEnabled}
-                  className={`px-3 py-2 rounded text-xs font-medium flex items-center justify-center gap-1 transition-colors ${isEnabled ? "bg-[var(--primary-color)] hover:bg-[var(--primary-dark)] text-white" : "bg-neutral-200 text-neutral-500 cursor-not-allowed"}`}>
+                  className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all active:scale-95 shadow-xs ${isEnabled ? "bg-[var(--primary-color)] hover:bg-[var(--primary-dark)] text-white" : "bg-neutral-200 text-neutral-500 cursor-not-allowed"}`}>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                     <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                   </svg>
-                  Bulk Edit
+                  <span>Bulk Edit</span>
                 </button>
                 <button
                   onClick={() => setShowBulkImport(true)}
                   disabled={!isEnabled}
-                  className={`px-3 py-2 rounded text-xs font-medium flex items-center justify-center gap-1 transition-colors ${isEnabled ? "bg-[var(--primary-color)] hover:bg-[var(--primary-dark)] text-white" : "bg-neutral-200 text-neutral-500 cursor-not-allowed"}`}
+                  className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all active:scale-95 shadow-xs ${
+                    isEnabled ? "bg-neutral-800 hover:bg-neutral-900 text-white" : "bg-neutral-200 text-neutral-500 cursor-not-allowed"
+                  }`}
                 >
-                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-                  Import
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                  <span>Import</span>
                 </button>
                 <button
                   onClick={handleExport}
-                  className="bg-[var(--primary-color)] hover:bg-[var(--primary-dark)] text-white px-3 py-2 rounded text-xs font-medium flex items-center justify-center gap-1 transition-colors">
-                  Export
+                  className="bg-neutral-100 hover:bg-neutral-200 text-neutral-800 border border-neutral-300 px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all active:scale-95 shadow-xs">
+                  <span>Export</span>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="6 9 12 15 18 9"></polyline>
                   </svg>
@@ -1242,9 +1309,131 @@ export default function SellerProductList() {
             </div>
           </div>
 
-          {/* Table */}
-          <div className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-320px)] min-h-[400px] horizontal-scrollbar pb-2 relative border border-neutral-200/80 rounded-xl shadow-sm">
-            <table className="w-full min-w-max text-left border-separate border-spacing-0">
+          {/* Products View: Cards on mobile, Table on desktop */}
+          {viewMode === 'cards' ? (
+            <div className="p-3 sm:p-4 space-y-3 bg-neutral-50/40">
+              {loading ? (
+                <div className="p-12 text-center text-neutral-400">Loading products...</div>
+              ) : error ? (
+                <div className="p-12 text-center text-red-600">{error}</div>
+              ) : displayedProducts.length === 0 ? (
+                <div className="p-12 text-center text-neutral-400">No products found.</div>
+              ) : (
+                displayedProducts.map((product) => {
+                  const num = typeof product.stock === "number" ? product.stock : Number(product.stock) || 0;
+                  const low = Number(product.lowStockQuantity) || 5;
+                  const isOutOfStock = num <= 0;
+                  const isLowStock = num > 0 && num <= low;
+
+                  return (
+                    <div
+                      key={product.id}
+                      className="bg-white rounded-xl border border-neutral-200 p-3.5 shadow-xs hover:shadow-sm transition-all space-y-3"
+                    >
+                      <div className="flex items-start gap-3">
+                        {product.image ? (
+                          <img
+                            src={product.image}
+                            alt={product.name}
+                            className="w-16 h-16 object-cover rounded-lg border border-neutral-200 shrink-0 bg-neutral-50"
+                            onError={(e) => {
+                              (e.target as HTMLImageElement).src =
+                                'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="60" height="80"%3E%3Crect width="60" height="80" fill="%23e5e7eb"/%3E%3Ctext x="50%25" y="50%25" text-anchor="middle" dy=".3em" fill="%239ca3af" font-size="10"%3ENo Image%3C/text%3E%3C/svg%3E';
+                            }}
+                          />
+                        ) : (
+                          <div className="w-16 h-16 bg-neutral-100 rounded-lg flex items-center justify-center text-xs text-neutral-400 shrink-0">
+                            No Img
+                          </div>
+                        )}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-start justify-between gap-1.5">
+                            <h4 className="font-bold text-sm text-neutral-900 leading-snug line-clamp-2">{product.name}</h4>
+                            <button
+                              onClick={() => handleToggleStatus(product.productId, product.publish)}
+                              disabled={!isEnabled}
+                              className={`shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-bold transition-all active:scale-95 ${
+                                product.publish
+                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                  : 'bg-neutral-100 text-neutral-600 border border-neutral-200'
+                              }`}
+                            >
+                              {product.publish ? 'Active' : 'Inactive'}
+                            </button>
+                          </div>
+                          <p className="text-xs text-neutral-500 mt-0.5 truncate">
+                            {product.category} {product.subCategory ? `› ${product.subCategory}` : ''}
+                          </p>
+                          <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                            <span className="font-black text-sm text-neutral-900 font-mono">₹{product.price}</span>
+                            {product.compareAtPrice > product.price && (
+                              <span className="text-xs text-neutral-400 line-through font-mono">₹{product.compareAtPrice}</span>
+                            )}
+                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                              isOutOfStock
+                                ? 'bg-red-50 text-red-700 border border-red-200'
+                                : isLowStock
+                                ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                                : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                            }`}>
+                              {isOutOfStock ? 'Out of Stock' : isLowStock ? `Low: ${num}` : `Stock: ${num}`}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Variations Dropdown if present */}
+                      {product.allVariations && product.allVariations.length > 0 && (
+                        <div className="bg-neutral-50 rounded-lg p-2 border border-neutral-100 text-xs">
+                          <VariationDropdown variations={product.allVariations} />
+                        </div>
+                      )}
+
+                      {/* Bottom row: SKU & Quick action buttons */}
+                      <div className="flex items-center justify-between pt-2 border-t border-neutral-100 text-xs">
+                        <div className="flex items-center gap-1.5 text-neutral-500 font-mono text-[11px] truncate max-w-[50%]">
+                          <span>SKU: {product.sku || '-'}</span>
+                          {product.barcode && product.barcode !== '-' && (
+                            <span className="text-[10px] bg-neutral-100 px-1.5 py-0.5 rounded text-neutral-600 truncate">
+                              {Array.isArray(product.barcode) ? product.barcode[0] : String(product.barcode).split(',')[0]}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            onClick={() => handleEdit(product.productId)}
+                            disabled={!isEnabled}
+                            className="px-2.5 py-1 rounded-lg bg-[var(--primary-color)]/10 text-[var(--primary-dark)] hover:bg-[var(--primary-color)]/20 font-bold text-xs flex items-center gap-1 active:scale-95 transition-all"
+                          >
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                            Edit
+                          </button>
+                          <button
+                            onClick={() => handlePrintBarcode(product.barcode, product.name, product.price, product.compareAtPrice)}
+                            className="p-1.5 text-neutral-600 hover:bg-neutral-100 rounded-lg border border-neutral-200 active:scale-95 transition-all"
+                            title="Print Barcode"
+                          >
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h2m-2 4h2m-2 4h2m4-8h2m-2 4h2m-2 4h2"/></svg>
+                          </button>
+                          <button
+                            onClick={() => handleDelete(product.productId)}
+                            disabled={!isEnabled}
+                            className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg border border-red-100 active:scale-95 transition-all"
+                            title="Delete"
+                          >
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          ) : (
+            /* Table View */
+            <div className="overflow-x-auto overflow-y-auto max-h-[70vh] sm:max-h-[calc(100vh-320px)] min-h-[350px] horizontal-scrollbar pb-2 relative border border-neutral-200/80 rounded-xl shadow-sm">
+              <table className="w-full min-w-max text-left border-separate border-spacing-0">
               <thead className="sticky top-0 z-20 bg-neutral-50 shadow-sm">
                 <tr className="bg-neutral-50 text-xs font-bold text-neutral-800">
                   <th className="p-4 whitespace-nowrap sticky top-0 bg-neutral-50 z-20 shadow-sm border-b border-neutral-200">Image</th>
@@ -1453,6 +1642,7 @@ export default function SellerProductList() {
               </tbody>
             </table>
           </div>
+        )}
 
           {/* Pagination Footer */}
           <div className="px-4 sm:px-6 py-3 border-t border-neutral-200 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-0">

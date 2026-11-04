@@ -207,8 +207,8 @@ const SellerPOSCustomers = () => {
             {/* Add Customer Modal */}
             {showAddModal && (
                 <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm animate-in fade-in duration-200">
-                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden slide-in-from-bottom-5">
-                        <div className="bg-[var(--primary-color)] px-6 py-4 text-white flex justify-between items-center">
+                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[85vh] flex flex-col overflow-hidden slide-in-from-bottom-5">
+                        <div className="bg-[var(--primary-color)] px-6 py-4 text-white flex justify-between items-center shrink-0">
                             <h3 className="text-lg font-bold">Register New Customer</h3>
                             <button onClick={() => setShowAddModal(false)} className="text-white/80 hover:text-white transition-colors">
                                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -217,7 +217,7 @@ const SellerPOSCustomers = () => {
                             </button>
                         </div>
 
-                        <form onSubmit={submitAddCustomer} className="p-6">
+                        <form onSubmit={submitAddCustomer} className="p-4 sm:p-6 overflow-y-auto">
                             <div className="space-y-4">
                                 <div>
                                     <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Full Name *</label>

@@ -301,34 +301,34 @@ const SellerPOSCustomerOrders = () => {
     }
 
     return (
-        <div className="p-4 sm:p-6 space-y-6 bg-gray-50 min-h-screen">
+        <div className="p-3.5 sm:p-6 space-y-4 sm:space-y-6 bg-gray-50 min-h-screen">
             {/* Header */}
-             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-                <div className="flex items-center gap-4">
+             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-gray-100">
+                <div className="flex items-center gap-3 sm:gap-4">
                      <button
                         onClick={() => navigate(`/seller/pos/customers/${id}`)}
                         className="p-2 hover:bg-gray-100 rounded-full transition-colors"
                     >
-                        <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+                        <svg className="w-5 h-5 sm:w-6 sm:h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
                     </button>
                     <div>
-                        <h1 className="text-2xl font-bold text-gray-800">Order History</h1>
-                        <p className="text-gray-500 text-sm mt-1">
+                        <h1 className="text-xl sm:text-2xl font-bold text-gray-800">Order History</h1>
+                        <p className="text-gray-500 text-xs sm:text-sm mt-0.5 sm:mt-1">
                             {customer?.name} ({customer?.phone})
                         </p>
                     </div>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex gap-2 w-full sm:w-auto">
                     <button
                       onClick={() => setShowFilterModal(true)}
-                      className="px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-xl font-semibold hover:bg-gray-50 transition-colors flex items-center gap-2 shadow-sm"
+                      className="flex-1 sm:flex-none px-3 sm:px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-xl font-semibold hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 shadow-sm text-xs sm:text-sm"
                     >
                          <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" /></svg>
                          {selectedPeriod}
                     </button>
                     <button
                       onClick={() => fetchData(dateRange.start || undefined, dateRange.end || undefined)}
-                      className="px-4 py-2 bg-[var(--primary-color)]/10 text-[var(--primary-color)] rounded-xl font-semibold hover:bg-[var(--primary-color)]/20 transition-colors flex items-center gap-2"
+                      className="px-3 sm:px-4 py-2 bg-[var(--primary-color)]/10 text-[var(--primary-color)] rounded-xl font-semibold hover:bg-[var(--primary-color)]/20 transition-colors flex items-center justify-center gap-2 text-xs sm:text-sm"
                     >
                         <svg className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
@@ -444,7 +444,52 @@ const SellerPOSCustomerOrders = () => {
                     ))}
                 </div>
 
-                <div className="overflow-x-auto">
+                {/* Mobile Cards View */}
+                <div className="md:hidden divide-y divide-gray-100">
+                    {filteredOrders.length === 0 ? (
+                        <div className="p-8 text-center text-gray-400 italic text-sm">No orders found</div>
+                    ) : (
+                        filteredOrders.map((order: any) => (
+                            <div
+                                key={order._id}
+                                className="p-4 hover:bg-gray-50/80 active:bg-gray-100 transition-colors cursor-pointer space-y-2.5"
+                                onClick={() => setSelectedActionOrder(order)}
+                            >
+                                <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-2">
+                                        <span className="font-bold text-gray-900 text-sm">#{order.orderNumber}</span>
+                                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${order.paymentMethod === 'Cash' ? 'bg-[var(--primary-color)]/10 text-[var(--primary-color)]' : 'bg-[var(--primary-alpha-20)] text-[var(--primary-darker)]'}`}>
+                                            {order.paymentMethod}
+                                        </span>
+                                    </div>
+                                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${order.paymentStatus === 'Paid' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-red-50 text-red-700 border border-red-200'}`}>
+                                        {order.paymentStatus || (order.paymentMethod === 'Cash' ? 'Paid' : 'Pending')}
+                                    </span>
+                                </div>
+
+                                <div className="flex items-center justify-between text-xs text-gray-500">
+                                    <span>{order.items?.length || 0} items</span>
+                                    <span>{new Date(order.orderDate || order.createdAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+                                </div>
+
+                                <div className="flex items-center justify-between pt-1 border-t border-gray-50">
+                                    <span className="text-base font-bold text-gray-900">
+                                        ₹{(order.total || order.grandTotal || 0).toLocaleString()}
+                                    </span>
+                                    <button
+                                        onClick={(e) => { e.stopPropagation(); setSelectedActionOrder(order); }}
+                                        className="text-xs font-semibold px-3 py-1.5 bg-[var(--primary-color)]/10 text-[var(--primary-color)] rounded-lg hover:bg-[var(--primary-color)]/20 transition-colors"
+                                    >
+                                        Actions
+                                    </button>
+                                </div>
+                            </div>
+                        ))
+                    )}
+                </div>
+
+                {/* Desktop Table View */}
+                <div className="hidden md:block overflow-x-auto">
                     <table className="w-full text-left">
                         <thead className="bg-gray-50/50">
                             <tr>

@@ -193,10 +193,10 @@ const SellerReportSalesSummary = () => {
 
   return (
     <div className="p-4 sm:p-6 bg-gray-50 min-h-screen">
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-6 mb-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-gray-800">Sales Summary</h1>
+            <h1 className="text-xl sm:text-2xl font-bold text-gray-800">Sales Summary</h1>
             <p className="text-sm text-gray-500 mt-1">Comprehensive sales report with all transaction details</p>
           </div>
 
@@ -238,7 +238,7 @@ const SellerReportSalesSummary = () => {
           </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-2 bg-gray-50 p-2 rounded-lg">
+        <div className="mt-4 flex overflow-x-auto no-scrollbar items-center gap-2 bg-gray-50 p-1.5 sm:p-2 rounded-lg">
           {(['today', 'tomorrow', 'last7days', 'last30days', 'alltime'] as DateFilterType[]).map((type) => (
             <button
               key={type}
@@ -288,7 +288,7 @@ const SellerReportSalesSummary = () => {
         )}
 
         {/* Search and Limit Filters */}
-        <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
           <div>
             <label className="block text-xs font-bold text-gray-700 mb-1.5 px-1">Search</label>
             <input
@@ -314,39 +314,95 @@ const SellerReportSalesSummary = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition-all">
-          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">Total Sales (Page)</p>
-          <p className="text-2xl font-black text-gray-800 mt-2">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+        <div className="bg-white p-3.5 sm:p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition-all">
+          <p className="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider truncate">Total Sales</p>
+          <p className="text-lg sm:text-2xl font-black text-gray-800 mt-1 sm:mt-2 truncate">
             ₹{totalSales.toLocaleString()}
           </p>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition-all">
-          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">Total Profit (Page)</p>
-          <p className="text-2xl font-black text-[var(--primary-dark)] mt-2">
+        <div className="bg-white p-3.5 sm:p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition-all">
+          <p className="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider truncate">Total Profit</p>
+          <p className="text-lg sm:text-2xl font-black text-[var(--primary-dark)] mt-1 sm:mt-2 truncate">
             ₹{totalProfit.toLocaleString()}
           </p>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition-all">
-          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">Total Discount (Page)</p>
-          <p className="text-2xl font-black text-orange-600 mt-2">
+        <div className="bg-white p-3.5 sm:p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition-all">
+          <p className="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider truncate">Total Discount</p>
+          <p className="text-lg sm:text-2xl font-black text-orange-600 mt-1 sm:mt-2 truncate">
             ₹{totalDiscount.toLocaleString()}
           </p>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition-all">
-          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">Total Orders</p>
-          <p className="text-2xl font-black text-[var(--primary-dark)] mt-2">
+        <div className="bg-white p-3.5 sm:p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition-all">
+          <p className="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider truncate">Total Orders</p>
+          <p className="text-lg sm:text-2xl font-black text-[var(--primary-dark)] mt-1 sm:mt-2 truncate">
             {totalOrders}
           </p>
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+      {/* Mobile View: Cards */}
+      <div className="md:hidden space-y-3 mb-6">
+        {loading ? (
+          <div className="bg-white rounded-2xl border border-gray-100 p-8 text-center text-gray-500 italic text-sm">
+            Fetching sales data...
+          </div>
+        ) : data.length === 0 ? (
+          <div className="bg-white rounded-2xl border border-gray-100 p-8 text-center text-gray-400 font-medium italic text-sm">
+            No sales data found
+          </div>
+        ) : (
+          data.map((item) => (
+            <div key={item._id} className="bg-white rounded-2xl border border-gray-100 shadow-xs p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2 border-b border-gray-50 pb-2.5">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={selectedRows.has(item._id)}
+                    onChange={() => handleSelectRow(item._id)}
+                    className="w-4 h-4 text-pink-600 rounded border-gray-300 focus:ring-pink-500"
+                  />
+                  <span className="text-xs font-bold text-gray-900">{item.invoiceNo}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[11px] text-gray-500">{item.date}</span>
+                  <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-neutral-100 text-neutral-700 uppercase">
+                    {item.mode}
+                  </span>
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-semibold text-gray-900">{item.customerName}</span>
+                  <span className="text-xs text-gray-500 font-medium">{item.paymentMode}</span>
+                </div>
+                <div className="flex items-center justify-between text-xs text-gray-500">
+                  <span>Items: {item.noOfItems} • MRP: ₹{item.totalMRP}</span>
+                  <span className="text-emerald-600 font-medium">Profit: ₹{item.profit.toFixed(0)}</span>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between pt-2 border-t border-gray-50 text-xs">
+                <div className="text-gray-500">
+                  Discount: ₹{item.totalDiscount.toFixed(0)} ({item.totalDiscountPercent.toFixed(0)}%)
+                </div>
+                <div className="text-sm font-bold text-gray-900">
+                  Total: ₹{item.total}
+                </div>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Desktop View: Table */}
+      <div className="hidden md:block bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left">
+          <table className="w-full text-left min-w-[1100px]">
             <thead className="bg-gray-50">
               <tr>
                 <th className="px-4 py-3 w-10">
@@ -467,28 +523,29 @@ const SellerReportSalesSummary = () => {
           </table>
         </div>
 
-        {pagination.pages > 1 && (
-          <div className="px-4 py-3 border-t border-gray-100 flex items-center justify-between bg-gray-50/50">
-            <div className="text-sm text-gray-500">
-              Showing page <span className="font-semibold">{pagination.page}</span> of <span className="font-semibold">{pagination.pages}</span>
-            </div>
-            <div className="flex gap-2">
-              <button
-                onClick={() => setPagination(prev => ({ ...prev, page: Math.max(1, prev.page - 1) }))}
-                disabled={pagination.page === 1}
-                className="px-3 py-1 bg-white border border-gray-300 rounded shadow-sm disabled:opacity-50">
-                Previous
-              </button>
-              <button
-                onClick={() => setPagination(prev => ({ ...prev, page: Math.min(pagination.pages, prev.page + 1) }))}
-                disabled={pagination.page === pagination.pages}
-                className="px-3 py-1 bg-white border border-gray-300 rounded shadow-sm disabled:opacity-50">
-                Next
-              </button>
-            </div>
-          </div>
-        )}
       </div>
+
+      {pagination.pages > 1 && (
+        <div className="mt-4 px-4 py-3 rounded-xl border border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-3 bg-white text-xs sm:text-sm text-gray-500 shadow-xs">
+          <div>
+            Showing page <span className="font-semibold text-gray-800">{pagination.page}</span> of <span className="font-semibold text-gray-800">{pagination.pages}</span>
+          </div>
+          <div className="flex gap-2 w-full sm:w-auto justify-end">
+            <button
+              onClick={() => setPagination(prev => ({ ...prev, page: Math.max(1, prev.page - 1) }))}
+              disabled={pagination.page === 1}
+              className="flex-1 sm:flex-none px-3.5 py-1.5 bg-white border border-gray-300 rounded-lg shadow-2xs font-medium text-gray-700 disabled:opacity-50">
+              Previous
+            </button>
+            <button
+              onClick={() => setPagination(prev => ({ ...prev, page: Math.min(pagination.pages, prev.page + 1) }))}
+              disabled={pagination.page === pagination.pages}
+              className="flex-1 sm:flex-none px-3.5 py-1.5 bg-white border border-gray-300 rounded-lg shadow-2xs font-medium text-gray-700 disabled:opacity-50">
+              Next
+            </button>
+          </div>
+        </div>
+      )}
 
     </div>
   );

@@ -1800,7 +1800,7 @@ export default function SellerStockBulkEdit({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-neutral-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-neutral-50 rounded-b-lg">
+        <div className="px-3 sm:px-6 py-2.5 sm:py-4 border-t border-neutral-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-neutral-50 rounded-b-lg">
           <div className="flex flex-wrap items-center gap-2 text-sm text-neutral-700 w-full sm:w-auto">
             <div className="flex items-center gap-2">
               <span className="text-sm text-neutral-600">Show</span>

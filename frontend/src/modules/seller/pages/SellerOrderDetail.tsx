@@ -442,23 +442,25 @@ export default function SellerOrderDetail() {
         </div>
         <div className="px-4 sm:px-6 py-5 space-y-5">
           {stepIndex !== undefined && (
-            <ol className="grid grid-cols-6 gap-1 text-center">
-              {FLOW_STEPS.map((step, index) => {
-                const done = index <= stepIndex;
-                return (
-                  <li key={step} className="flex flex-col items-center gap-1">
-                    <span
-                      className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
-                        done ? 'bg-[var(--primary-dark)] text-white' : 'bg-neutral-100 text-neutral-400 border border-neutral-200'
-                      }`}
-                    >
-                      {done ? '✓' : index + 1}
-                    </span>
-                    <span className={`text-[10px] sm:text-xs leading-tight ${done ? 'text-neutral-900 font-medium' : 'text-neutral-400'}`}>{step}</span>
-                  </li>
-                );
-              })}
-            </ol>
+            <div className="overflow-x-auto pb-1">
+              <ol className="grid grid-cols-6 min-w-[320px] gap-1 text-center">
+                {FLOW_STEPS.map((step, index) => {
+                  const done = index <= stepIndex;
+                  return (
+                    <li key={step} className="flex flex-col items-center gap-1">
+                      <span
+                        className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
+                          done ? 'bg-[var(--primary-dark)] text-white' : 'bg-neutral-100 text-neutral-400 border border-neutral-200'
+                        }`}
+                      >
+                        {done ? '✓' : index + 1}
+                      </span>
+                      <span className={`text-[10px] sm:text-xs leading-tight ${done ? 'text-neutral-900 font-medium' : 'text-neutral-400'}`}>{step}</span>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
           )}
 
           {(() => {
@@ -678,8 +680,34 @@ export default function SellerOrderDetail() {
             </div>
           </div>
 
-          {/* Product Table */}
-          <div className="overflow-x-auto mb-6">
+          {/* Mobile Ordered Items Cards (md:hidden) */}
+          <div className="md:hidden divide-y divide-neutral-100 mb-6 bg-neutral-50/50 rounded-xl border border-neutral-200 overflow-hidden">
+            {orderDetail.items.map((item) => (
+              <div key={item.srNo} className="p-3 bg-white space-y-1.5">
+                <div className="flex items-start justify-between gap-2">
+                  <span className="font-bold text-sm text-neutral-900 leading-snug">{item.product}</span>
+                  <span className="font-black text-sm text-neutral-900 font-mono">₹{item.subtotal.toFixed(2)}</span>
+                </div>
+                <div className="flex items-center justify-between text-xs text-neutral-600">
+                  <span>Unit: {formatUnit(item.unit, item.qty)} (Qty: {item.qty})</span>
+                  <span>Price: ₹{item.price.toFixed(2)}</span>
+                </div>
+                {item.tax > 0 && (
+                  <div className="text-[11px] text-neutral-500">
+                    Tax: ₹{item.tax.toFixed(2)} ({item.taxPercent.toFixed(2)}%)
+                  </div>
+                )}
+                {item.warrantyType && item.warrantyType !== 'None' && (
+                  <div className="text-xs text-blue-600 font-medium">
+                    {item.warrantyType}: {item.warrantyDuration}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Product Table (hidden md:block) */}
+          <div className="hidden md:block overflow-x-auto mb-6">
             <table className="w-full min-w-[800px]">
               <thead className="bg-neutral-50 border-b border-neutral-200">
                 <tr>

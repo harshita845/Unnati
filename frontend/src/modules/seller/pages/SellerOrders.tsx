@@ -304,9 +304,51 @@ export default function SellerOrders() {
           </div>
         )}
 
-        {/* Table */}
+        {/* Mobile Order Cards (md:hidden) */}
         {!loading && !error && (
-          <div className="overflow-x-auto">
+          <div className="md:hidden divide-y divide-neutral-100 bg-white">
+            {paginatedOrders.length === 0 ? (
+              <div className="p-8 text-center text-neutral-400">No orders found</div>
+            ) : (
+              paginatedOrders.map((order) => (
+                <div
+                  key={order.id}
+                  onClick={() => navigate(`/seller/orders/${order.id}`)}
+                  className="p-3.5 hover:bg-neutral-50 active:bg-neutral-100 transition-colors cursor-pointer space-y-2"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-xs font-bold text-[var(--primary-darker)] bg-[var(--primary-alpha-10)] px-2 py-0.5 rounded border border-[var(--primary-alpha-20)]">
+                      #{order.orderId}
+                    </span>
+                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${getStatusColor(order.status)}`}>
+                      <span className={`w-1.5 h-1.5 rounded-full mr-1 ${
+                        order.status === 'Delivered' ? 'bg-[var(--primary-color)]' :
+                        order.status === 'Cancelled' ? 'bg-red-500' :
+                        order.status === 'Pending' ? 'bg-yellow-500' :
+                        'bg-[var(--primary-color)]'
+                      }`}></span>
+                      {order.status}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs text-neutral-600">
+                    <span>Order: {order.orderDate}</span>
+                    <span className="font-black text-sm text-neutral-900 font-mono">₹{order.amount.toFixed(2)}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] text-neutral-500 pt-1 border-t border-neutral-100">
+                    <span>Delivery: {order.deliveryDate || '-'}</span>
+                    <span className="text-[var(--primary-dark)] font-bold flex items-center gap-0.5">
+                      View details ›
+                    </span>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+
+        {/* Desktop Table (hidden md:block) */}
+        {!loading && !error && (
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full min-w-[800px]">
               <thead className="bg-neutral-50/80 border-b border-neutral-200">
                 <tr>

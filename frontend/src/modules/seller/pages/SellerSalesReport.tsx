@@ -80,10 +80,10 @@ export default function SellerSalesReport() {
     return (
         <div className="flex flex-col h-full min-h-screen bg-neutral-50">
             {/* Top Navigation/Header */}
-            <div className="bg-white border-b border-neutral-200 px-4 sm:px-6 py-4">
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                    <h1 className="text-2xl font-semibold text-neutral-900">Sales Report</h1>
-                    <div className="flex items-center gap-2 text-sm">
+            <div className="bg-white border-b border-neutral-200 px-3.5 sm:px-6 py-3.5 sm:py-4">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 sm:gap-4">
+                    <h1 className="text-xl sm:text-2xl font-semibold text-neutral-900">Sales Report</h1>
+                    <div className="flex items-center gap-2 text-xs sm:text-sm">
                         <Link to="/seller" className="text-[var(--primary-dark)] hover:text-[var(--primary-darker)]">
                             Home
                         </Link>
@@ -94,19 +94,19 @@ export default function SellerSalesReport() {
             </div>
 
             {/* Content Card */}
-            <div className="flex-1 p-4 sm:p-6">
+            <div className="flex-1 p-3.5 sm:p-6">
                 <div className="bg-white rounded-lg shadow-sm border border-neutral-200 flex flex-col">
                     {/* Section Header */}
                     <div className="bg-[var(--primary-dark)] text-white px-4 sm:px-6 py-3 rounded-t-lg">
-                        <h2 className="text-lg sm:text-xl font-semibold">View Sales Report</h2>
+                        <h2 className="text-base sm:text-xl font-semibold">View Sales Report</h2>
                     </div>
 
                     {/* Controls Panel */}
-                    <div className="p-4 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 border-b border-neutral-100">
+                    <div className="p-3.5 sm:p-4 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 sm:gap-4 border-b border-neutral-100">
                         {/* Left Side: Date Range Filter */}
-                        <div className="flex flex-wrap items-center gap-3">
-                            <div className="flex items-center gap-2">
-                                <label className="text-sm text-neutral-600 whitespace-nowrap">From:</label>
+                        <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full lg:w-auto">
+                            <div className="flex items-center gap-2 flex-1 sm:flex-none">
+                                <label className="text-xs sm:text-sm text-neutral-600 whitespace-nowrap">From:</label>
                                 <input
                                     type="date"
                                     value={fromDate}
@@ -114,11 +114,11 @@ export default function SellerSalesReport() {
                                         setFromDate(e.target.value);
                                         setCurrentPage(1);
                                     }}
-                                    className="px-3 py-1.5 bg-white border border-neutral-300 rounded text-sm focus:ring-1 focus:ring-[var(--primary-color)] focus:outline-none"
+                                    className="w-full sm:w-auto px-2.5 sm:px-3 py-1.5 bg-white border border-neutral-300 rounded text-xs sm:text-sm focus:ring-1 focus:ring-[var(--primary-color)] focus:outline-none"
                                 />
                             </div>
-                            <div className="flex items-center gap-2">
-                                <label className="text-sm text-neutral-600 whitespace-nowrap">To:</label>
+                            <div className="flex items-center gap-2 flex-1 sm:flex-none">
+                                <label className="text-xs sm:text-sm text-neutral-600 whitespace-nowrap">To:</label>
                                 <input
                                     type="date"
                                     value={toDate}
@@ -126,29 +126,29 @@ export default function SellerSalesReport() {
                                         setToDate(e.target.value);
                                         setCurrentPage(1);
                                     }}
-                                    className="px-3 py-1.5 bg-white border border-neutral-300 rounded text-sm focus:ring-1 focus:ring-[var(--primary-color)] focus:outline-none"
+                                    className="w-full sm:w-auto px-2.5 sm:px-3 py-1.5 bg-white border border-neutral-300 rounded text-xs sm:text-sm focus:ring-1 focus:ring-[var(--primary-color)] focus:outline-none"
                                 />
                             </div>
                             <button
                                 onClick={handleClearDates}
-                                className="px-4 py-1.5 bg-neutral-700 hover:bg-neutral-800 text-white text-sm font-medium rounded transition-colors shadow-sm"
+                                className="px-3 sm:px-4 py-1.5 bg-neutral-700 hover:bg-neutral-800 text-white text-xs sm:text-sm font-medium rounded transition-colors shadow-sm"
                             >
                                 Clear
                             </button>
                         </div>
 
                         {/* Right Side: Per Page, Export, Search */}
-                        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                        <div className="flex flex-wrap sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 w-full lg:w-auto">
                             {/* Per Page */}
-                            <div className="flex items-center gap-2">
-                                <span className="text-sm text-neutral-600">Per Page:</span>
+                            <div className="flex items-center gap-1.5">
+                                <span className="text-xs sm:text-sm text-neutral-600">Show:</span>
                                 <select
                                     value={rowsPerPage}
                                     onChange={(e) => {
                                         setRowsPerPage(Number(e.target.value));
                                         setCurrentPage(1);
                                     }}
-                                    className="bg-white border border-neutral-300 rounded py-1.5 px-3 text-sm focus:ring-1 focus:ring-[var(--primary-color)] focus:outline-none cursor-pointer"
+                                    className="bg-white border border-neutral-300 rounded py-1.5 px-2 text-xs sm:text-sm focus:ring-1 focus:ring-[var(--primary-color)] focus:outline-none cursor-pointer"
                                 >
                                     <option value={10}>10</option>
                                     <option value={20}>20</option>
@@ -182,46 +182,78 @@ export default function SellerSalesReport() {
                                     link.click();
                                     document.body.removeChild(link);
                                 }}
-                                className="bg-[var(--primary-dark)] hover:bg-[var(--primary-darker)] text-white px-3 py-1.5 rounded text-sm font-medium flex items-center gap-1 transition-colors"
+                                className="bg-[var(--primary-dark)] hover:bg-[var(--primary-darker)] text-white px-3 py-1.5 rounded text-xs sm:text-sm font-medium flex items-center justify-center gap-1 transition-colors"
                             >
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                                     <polyline points="7 10 12 15 17 10"></polyline>
                                     <line x1="12" y1="15" x2="12" y2="3"></line>
                                 </svg>
                                 Export
-                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-1">
-                                    <polyline points="6 9 12 15 18 9"></polyline>
-                                </svg>
                             </button>
 
                             {/* Search */}
-                            <div className="relative">
-                                <span className="absolute left-2 top-1/2 -translate-y-1/2 text-neutral-400 text-xs">Search:</span>
+                            <div className="relative flex-1 sm:w-48">
                                 <input
                                     type="text"
-                                    className="pl-14 pr-3 py-1.5 bg-neutral-100 border-none rounded text-sm focus:ring-1 focus:ring-[var(--primary-color)] w-full sm:w-48"
+                                    className="pl-3 pr-3 py-1.5 bg-neutral-100 border-none rounded text-xs sm:text-sm focus:ring-1 focus:ring-[var(--primary-color)] w-full outline-none"
                                     value={searchTerm}
                                     onChange={(e) => {
                                         setSearchTerm(e.target.value);
                                         setCurrentPage(1);
                                     }}
-                                    placeholder=""
+                                    placeholder="Search..."
                                 />
                             </div>
                         </div>
                     </div>
 
-                    {/* Table */}
-                    <div className="overflow-x-auto min-h-[400px]">
+                    {/* Table Container */}
+                    <div className="min-h-[300px]">
                         {loading ? (
                             <div className="flex items-center justify-center p-20">
-                                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[var(--primary-dark)]"></div>
+                                <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[var(--primary-dark)]"></div>
                             </div>
                         ) : error ? (
-                            <div className="p-8 text-center text-red-500">{error}</div>
+                            <div className="p-8 text-center text-red-500 text-sm">{error}</div>
                         ) : (
-                            <table className="w-full text-left border-collapse border border-neutral-200">
+                            <>
+                                {/* Mobile Cards View */}
+                                <div className="md:hidden divide-y divide-neutral-100">
+                                    {reports.length === 0 ? (
+                                        <div className="p-8 text-center text-neutral-400 text-sm">
+                                            No data available
+                                        </div>
+                                    ) : (
+                                        reports.map((report, index) => (
+                                            <div key={index} className="p-4 space-y-2 hover:bg-neutral-50/50 transition-colors">
+                                                <div className="flex items-start justify-between gap-2">
+                                                    <div>
+                                                        <Link
+                                                            to={`/seller/orders/${report.dbOrderId}`}
+                                                            className="text-xs font-mono font-bold text-[var(--primary-dark)] hover:underline"
+                                                        >
+                                                            #{report.orderId}
+                                                        </Link>
+                                                        <h4 className="font-semibold text-sm text-neutral-900 mt-0.5">{report.product}</h4>
+                                                    </div>
+                                                    <span className="font-bold text-sm text-neutral-900 shrink-0">
+                                                        ₹{report.total.toFixed(2)}
+                                                    </span>
+                                                </div>
+
+                                                <div className="flex items-center justify-between pt-1 border-t border-neutral-50 text-xs text-neutral-500">
+                                                    <span>Variant: <strong className="text-neutral-700">{report.variant || '-'}</strong></span>
+                                                    <span>{report.date}</span>
+                                                </div>
+                                            </div>
+                                        ))
+                                    )}
+                                </div>
+
+                                {/* Desktop Table View */}
+                                <div className="hidden md:block overflow-x-auto">
+                                    <table className="w-full text-left border-collapse border border-neutral-200 min-w-[650px]">
                                 <thead>
                                     <tr className="bg-neutral-50 text-xs font-bold text-neutral-800">
                                         <th
@@ -308,12 +340,14 @@ export default function SellerSalesReport() {
                                     )}
                                 </tbody>
                             </table>
+                                </div>
+                            </>
                         )}
                     </div>
 
                     {/* Pagination Footer */}
-                    <div className="p-4 border-t border-neutral-100 flex flex-col sm:flex-row justify-between items-center gap-4">
-                        <div className="text-sm text-neutral-600">
+                    <div className="p-3.5 sm:p-4 border-t border-neutral-100 flex flex-col sm:flex-row justify-between items-center gap-3 sm:gap-4">
+                        <div className="text-xs sm:text-sm text-neutral-600">
                             Showing {reports.length === 0 ? 0 : (currentPage - 1) * rowsPerPage + 1} to {Math.min(currentPage * rowsPerPage, pagination.total)} of {pagination.total} entries
                         </div>
                         <div className="flex items-center gap-2">
@@ -326,22 +360,26 @@ export default function SellerSalesReport() {
                                     <polyline points="15 18 9 12 15 6"></polyline>
                                 </svg>
                             </button>
-                            {pagination.pages > 0 && Array.from({ length: Math.min(5, pagination.pages) }, (_, i) => {
-                                // Simple pagination logic for showing first few pages
-                                const pageNum = i + 1;
-                                return (
-                                    <button
-                                        key={pageNum}
-                                        onClick={() => setCurrentPage(pageNum)}
-                                        className={`w-8 h-8 flex items-center justify-center border rounded transition-colors ${currentPage === pageNum
-                                                ? 'border-[var(--primary-dark)] bg-[var(--primary-dark)] text-white'
-                                                : 'border-[var(--primary-alpha-40)] hover:bg-[var(--primary-alpha-10)] text-neutral-900'
-                                            }`}
-                                    >
-                                        {pageNum}
-                                    </button>
-                                );
-                            })}
+                            <div className="sm:hidden text-xs font-semibold text-neutral-700 px-2">
+                                Page {currentPage} of {pagination.pages || 1}
+                            </div>
+                            <div className="hidden sm:flex items-center gap-1">
+                                {pagination.pages > 0 && Array.from({ length: Math.min(5, pagination.pages) }, (_, i) => {
+                                    const pageNum = i + 1;
+                                    return (
+                                        <button
+                                            key={pageNum}
+                                            onClick={() => setCurrentPage(pageNum)}
+                                            className={`w-8 h-8 flex items-center justify-center border rounded transition-colors ${currentPage === pageNum
+                                                    ? 'border-[var(--primary-dark)] bg-[var(--primary-dark)] text-white'
+                                                    : 'border-[var(--primary-alpha-40)] hover:bg-[var(--primary-alpha-10)] text-neutral-900'
+                                                }`}
+                                        >
+                                            {pageNum}
+                                        </button>
+                                    );
+                                })}
+                            </div>
                             <button
                                 onClick={() => setCurrentPage(prev => Math.min(pagination.pages, prev + 1))}
                                 disabled={currentPage === pagination.pages || pagination.pages === 0}

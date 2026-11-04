@@ -297,18 +297,18 @@ export default function SellerOutForDeliveryOrders() {
   return (
     <motion.div className="space-y-6" initial="hidden" animate="visible" variants={containerVariants}>
       {/* Header Section */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl shadow-sm border border-neutral-200">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 bg-white p-3.5 sm:p-5 rounded-xl sm:rounded-2xl shadow-sm border border-neutral-200">
         <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold text-neutral-900 tracking-tight">Out For Delivery Orders</h1>
+          <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+            <h1 className="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">Out For Delivery Orders</h1>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
               Live Transit
             </span>
           </div>
-          <p className="text-sm text-neutral-500 mt-1">Track and manage active dispatches and rider assignments in real-time</p>
+          <p className="text-xs sm:text-sm text-neutral-500 mt-0.5 sm:mt-1">Track and manage active dispatches and rider assignments in real-time</p>
         </div>
-        <div className="flex items-center gap-2 text-sm bg-neutral-50 px-3.5 py-1.5 rounded-xl border border-neutral-200">
+        <div className="flex items-center gap-2 text-xs sm:text-sm bg-neutral-50 px-3 py-1.5 rounded-lg sm:rounded-xl border border-neutral-200 self-stretch sm:self-auto justify-between sm:justify-start">
           <Link to="/seller" className="text-[var(--primary-dark)] hover:text-[var(--primary-darker)] font-medium">Home</Link>
           <span className="text-neutral-400">/</span>
           <span className="text-neutral-700 font-medium">Out For Delivery</span>
@@ -316,53 +316,53 @@ export default function SellerOutForDeliveryOrders() {
       </div>
 
       {/* KPI Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-neutral-200 shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center flex-shrink-0 border border-orange-100">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
+        <div className="bg-white p-3 sm:p-5 rounded-xl sm:rounded-2xl border border-neutral-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4">
+          <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center flex-shrink-0 border border-orange-100">
+            <svg width="18" height="18" className="sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <rect x="1" y="3" width="15" height="13" rx="2" />
               <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
               <circle cx="5.5" cy="18.5" r="2.5" />
               <circle cx="18.5" cy="18.5" r="2.5" />
             </svg>
           </div>
-          <div>
-            <div className="text-xs font-medium text-neutral-500 uppercase tracking-wider">In Transit Orders</div>
-            <div className="text-2xl font-bold text-neutral-900 mt-0.5">{stats.totalCount}</div>
+          <div className="min-w-0">
+            <div className="text-[10px] sm:text-xs font-medium text-neutral-500 uppercase tracking-wider truncate">In Transit</div>
+            <div className="text-base sm:text-2xl font-bold text-neutral-900 mt-0.5">{stats.totalCount}</div>
           </div>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-neutral-200 shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0 border border-emerald-100">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <div className="bg-white p-3 sm:p-5 rounded-xl sm:rounded-2xl border border-neutral-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4">
+          <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0 border border-emerald-100">
+            <svg width="18" height="18" className="sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
             </svg>
           </div>
-          <div>
-            <div className="text-xs font-medium text-neutral-500 uppercase tracking-wider">In-Transit Total Value</div>
-            <div className="text-2xl font-bold text-neutral-900 mt-0.5">₹{stats.totalAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</div>
+          <div className="min-w-0">
+            <div className="text-[10px] sm:text-xs font-medium text-neutral-500 uppercase tracking-wider truncate">Transit Value</div>
+            <div className="text-base sm:text-2xl font-bold text-neutral-900 mt-0.5 truncate">₹{stats.totalAmount.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</div>
           </div>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-neutral-200 shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center flex-shrink-0 border border-indigo-100">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <div className="bg-white p-3 sm:p-5 rounded-xl sm:rounded-2xl border border-neutral-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4">
+          <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center flex-shrink-0 border border-indigo-100">
+            <svg width="18" height="18" className="sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
               <circle cx="9" cy="7" r="4" />
               <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
               <path d="M16 3.13a4 4 0 0 1 0 7.75" />
             </svg>
           </div>
-          <div>
-            <div className="text-xs font-medium text-neutral-500 uppercase tracking-wider">Assigned Riders</div>
-            <div className="text-2xl font-bold text-neutral-900 mt-0.5">{stats.uniqueRiders} Delivery Partners</div>
+          <div className="min-w-0">
+            <div className="text-[10px] sm:text-xs font-medium text-neutral-500 uppercase tracking-wider truncate">Active Riders</div>
+            <div className="text-base sm:text-2xl font-bold text-neutral-900 mt-0.5">{stats.uniqueRiders}</div>
           </div>
         </div>
       </div>
 
       {/* Main Order Card */}
-      <div className="bg-white rounded-2xl shadow-sm border border-neutral-200 overflow-hidden">
-        <div className="bg-[var(--primary-dark)] text-white px-5 sm:px-6 py-3.5 flex items-center justify-between">
+      <div className="bg-white rounded-xl sm:rounded-2xl shadow-sm border border-neutral-200 overflow-hidden">
+        <div className="bg-[var(--primary-dark)] text-white px-4 sm:px-6 py-2.5 sm:py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -373,18 +373,18 @@ export default function SellerOutForDeliveryOrders() {
             </svg>
             <h2 className="text-base sm:text-lg font-semibold">Orders Out For Delivery</h2>
           </div>
-          <span className="text-xs bg-white/20 text-white px-3 py-1 rounded-full font-medium">
+          <span className="text-xs bg-white/20 text-white px-2.5 py-0.5 rounded-full font-medium">
             {processedOrders.length} {processedOrders.length === 1 ? 'Order' : 'Orders'}
           </span>
         </div>
 
         {/* Filter Toolbar */}
-        <div className="p-5 border-b border-neutral-100 bg-neutral-50/50">
-          <div className="flex flex-col xl:flex-row gap-4 items-end xl:items-center justify-between">
-            <div className="flex flex-col md:flex-row gap-4 w-full xl:w-auto">
-              <div className="w-full md:w-auto">
+        <div className="p-3.5 sm:p-5 border-b border-neutral-100 bg-neutral-50/50">
+          <div className="flex flex-col xl:flex-row gap-3 sm:gap-4 items-stretch xl:items-center justify-between">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full xl:w-auto">
+              <div className="w-full">
                 <label className="text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-1.5 block">Date Range</label>
-                <div className="flex items-center gap-2 bg-white border border-neutral-300 rounded-xl px-3 py-2 w-full md:w-64 focus-within:ring-2 focus-within:ring-[var(--primary-color)]/20 focus-within:border-[var(--primary-color)] transition-all">
+                <div className="flex items-center gap-2 bg-white border border-neutral-300 rounded-lg sm:rounded-xl px-3 py-2 w-full focus-within:ring-2 focus-within:ring-[var(--primary-color)]/20 focus-within:border-[var(--primary-color)] transition-all">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" className="text-neutral-400">
                     <path d="M8 7V3M16 7V3M7 11H17M5 21H19C20.1046 21 21 20.1046 21 19V7C21 5.89543 20.1046 5 19 5H5C3.89543 5 3 5.89543 3 7V19C3 20.1046 3.89543 21 5 21Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                   </svg>
@@ -392,7 +392,7 @@ export default function SellerOutForDeliveryOrders() {
                     type="text"
                     value={dateRange}
                     onChange={(e) => { setDateRange(e.target.value); setCurrentPage(1); }}
-                    className="flex-1 text-sm bg-transparent focus:outline-none text-neutral-700 placeholder:text-neutral-400"
+                    className="flex-1 text-sm bg-transparent focus:outline-none text-neutral-700 placeholder:text-neutral-400 min-w-0"
                     placeholder="MM/DD/YYYY - MM/DD/YYYY"
                   />
                   {dateRange && (
@@ -404,7 +404,7 @@ export default function SellerOutForDeliveryOrders() {
                   )}
                 </div>
               </div>
-              <div className="w-full md:w-28">
+              <div className="w-full sm:w-28">
                 <label className="text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-1.5 block">Show Entries</label>
                 <ThemedDropdown
                   options={['10', '25', '50', '100']}
@@ -414,15 +414,15 @@ export default function SellerOutForDeliveryOrders() {
               </div>
             </div>
 
-            <div className="flex flex-col md:flex-row gap-4 w-full xl:w-auto">
-              <div className="w-full md:w-72">
+            <div className="flex flex-col sm:flex-row gap-3 w-full xl:w-auto">
+              <div className="w-full sm:w-72">
                 <label className="text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-1.5 block">Search</label>
                 <div className="relative">
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
-                    className="w-full pl-10 pr-4 py-2 bg-white border border-neutral-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)]/20 focus:border-[var(--primary-color)] transition-all placeholder:text-neutral-400 shadow-sm"
+                    className="w-full pl-10 pr-4 py-2 bg-white border border-neutral-300 rounded-lg sm:rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)]/20 focus:border-[var(--primary-color)] transition-all placeholder:text-neutral-400 shadow-sm"
                     placeholder="Search by order ID, customer, rider..."
                   />
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400">
@@ -431,10 +431,10 @@ export default function SellerOutForDeliveryOrders() {
                   </svg>
                 </div>
               </div>
-              <div className="w-full md:w-auto self-end">
+              <div className="w-full sm:w-auto self-end">
                 <button
                   onClick={handleExport}
-                  className="w-full md:w-auto flex items-center justify-center gap-2 bg-[var(--primary-dark)] hover:bg-[var(--primary-darker)] text-white px-4 py-2 rounded-xl text-sm font-medium transition-all shadow-sm hover:shadow active:scale-95"
+                  className="w-full sm:w-auto flex items-center justify-center gap-2 bg-[var(--primary-dark)] hover:bg-[var(--primary-darker)] text-white px-4 py-2 rounded-lg sm:rounded-xl text-sm font-medium transition-all shadow-sm hover:shadow active:scale-95"
                 >
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" strokeLinecap="round" strokeLinejoin="round"/>
@@ -454,9 +454,74 @@ export default function SellerOutForDeliveryOrders() {
           </div>
         )}
 
-        {/* Table View */}
+        {/* Mobile Cards View (md:hidden) */}
         {!loading && (
-          <div className="overflow-x-auto">
+          <div className="md:hidden divide-y divide-neutral-100">
+            {paginatedOrders.length === 0 ? (
+              <div className="p-8 text-center text-neutral-500">
+                <p className="font-medium">No out for delivery orders found</p>
+                <p className="text-xs text-neutral-400 mt-1">Try adjusting your search criteria or date filter</p>
+              </div>
+            ) : (
+              paginatedOrders.map((order) => (
+                <div
+                  key={order.id || order.orderId}
+                  onClick={() => navigate(`/seller/orders/${order.id}`)}
+                  className="p-3.5 hover:bg-neutral-50 transition-colors cursor-pointer active:bg-neutral-100"
+                >
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <span className="font-mono font-bold text-xs text-[var(--primary-darker)] bg-[var(--primary-alpha-10)] px-2 py-0.5 rounded border border-[var(--primary-alpha-20)]">
+                      #{order.orderId}
+                    </span>
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                      <span className="w-1.5 h-1.5 rounded-full mr-1 bg-amber-500 animate-ping"></span>
+                      Out For Delivery
+                    </span>
+                  </div>
+
+                  <div className="text-xs text-neutral-700 mb-1.5">
+                    <span className="font-semibold text-neutral-900">{order.customerName || 'Customer'}</span>
+                    {order.customerPhone && (
+                      <span className="text-neutral-500 ml-1.5">({order.customerPhone})</span>
+                    )}
+                  </div>
+
+                  {order.deliveryBoyName ? (
+                    <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-indigo-50 border border-indigo-100 text-indigo-900 text-[11px] font-medium mb-2">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-indigo-600">
+                        <rect x="1" y="3" width="15" height="13" rx="2" />
+                        <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+                        <circle cx="5.5" cy="18.5" r="2.5" />
+                        <circle cx="18.5" cy="18.5" r="2.5" />
+                      </svg>
+                      <span>{order.deliveryBoyName}</span>
+                    </div>
+                  ) : (
+                    <div className="text-neutral-400 text-xs italic mb-2">Rider unassigned</div>
+                  )}
+
+                  <div className="flex items-center justify-between text-xs text-neutral-500 mb-2">
+                    <span>Ordered: {order.orderDate}</span>
+                    <span>Delivery: {order.deliveryDate}</span>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-2 border-t border-neutral-100">
+                    <span className="text-sm font-bold text-neutral-900">
+                      ₹{Number(order.amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </span>
+                    <span className="text-xs font-semibold text-[var(--primary-dark)] flex items-center gap-1">
+                      View details ›
+                    </span>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+
+        {/* Desktop Table View (hidden md:block) */}
+        {!loading && (
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full min-w-[900px]">
               <thead className="bg-neutral-50/90 border-b border-neutral-200">
                 <tr>
@@ -636,11 +701,12 @@ export default function SellerOutForDeliveryOrders() {
         )}
 
         {/* Pagination Footer */}
-        <div className="px-6 py-4 border-t border-neutral-200 bg-neutral-50 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="text-sm text-neutral-500">
+        <div className="px-4 sm:px-6 py-3 sm:py-4 border-t border-neutral-200 bg-neutral-50 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
+          <div className="text-xs sm:text-sm text-neutral-500 text-center sm:text-left">
             Showing <span className="font-semibold text-neutral-900">{processedOrders.length === 0 ? 0 : startIndex + 1}</span> to <span className="font-semibold text-neutral-900">{Math.min(endIndex, processedOrders.length)}</span> of <span className="font-semibold text-neutral-900">{processedOrders.length}</span> entries
           </div>
           <div className="flex items-center gap-2">
+            <span className="sm:hidden text-xs text-neutral-600 font-medium mr-1">Page {currentPage} of {totalPages}</span>
             <button
               onClick={handlePreviousPage}
               disabled={currentPage === 1}

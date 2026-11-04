@@ -560,38 +560,38 @@ const SellerPOSReport = () => {
     }
 
     return (
-        <div className="p-4 sm:p-6 space-y-6 bg-gray-50 min-h-screen">
+        <div className="p-3 sm:p-6 space-y-4 sm:space-y-6 bg-gray-50 min-h-screen">
             {/* Header Section */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 bg-white p-3.5 sm:p-6 rounded-xl sm:rounded-2xl shadow-sm border border-gray-100">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-800">POS Sales Report</h1>
-                    <p className="text-gray-500 text-sm mt-1">Track daily point-of-sale activities and stock movements</p>
+                    <h1 className="text-xl sm:text-2xl font-bold text-gray-800">POS Sales Report</h1>
+                    <p className="text-gray-500 text-xs sm:text-sm mt-0.5 sm:mt-1">Track daily point-of-sale activities and stock movements</p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
                     <button
                       onClick={() => setShowFilterModal(true)}
-                      className="px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-xl font-semibold hover:bg-gray-50 transition-colors flex items-center gap-2 shadow-sm"
+                      className="flex-1 sm:flex-initial px-3 sm:px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-xl font-semibold hover:bg-gray-50 transition-colors flex items-center justify-center gap-1.5 text-xs sm:text-sm shadow-sm"
                     >
                          <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" /></svg>
-                         {selectedPeriod}
+                         <span>{selectedPeriod}</span>
                     </button>
                     {activeTab === "orders" && (
                         <button
                           onClick={handleDeleteSelectedOrders}
                           disabled={selectedOrderIds.size === 0}
-                          className="px-4 py-2 bg-rose-600 text-white rounded-xl font-semibold hover:bg-rose-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="px-3 sm:px-4 py-2 bg-rose-600 text-white rounded-xl font-semibold hover:bg-rose-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-xs sm:text-sm"
                         >
                             Delete{selectedOrderIds.size > 0 ? ` (${selectedOrderIds.size})` : ""}
                         </button>
                     )}
                     <button
                       onClick={() => fetchData(dateRange.start || undefined, dateRange.end || undefined)}
-                      className="px-4 py-2 bg-[var(--primary-color)]/10 text-[var(--primary-color)] rounded-xl font-semibold hover:bg-[var(--primary-color)]/20 transition-colors flex items-center gap-2"
+                      className="px-3 sm:px-4 py-2 bg-[var(--primary-color)]/10 text-[var(--primary-color)] rounded-xl font-semibold hover:bg-[var(--primary-color)]/20 transition-colors flex items-center justify-center gap-1.5 text-xs sm:text-sm"
                     >
                         <svg className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
                         </svg>
-                        Refresh
+                        <span>Refresh</span>
                     </button>
                 </div>
             </div>
@@ -684,32 +684,32 @@ const SellerPOSReport = () => {
             )}
 
             {/* Summary Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-6">
                 <ReportCard
                     title="Today's Sales"
                     value={`₹${(reportData?.summary?.totalSales || 0).toLocaleString()}`}
-                    icon={<FiTrendingUp className="w-6 h-6" />}
+                    icon={<FiTrendingUp className="w-5 h-5 sm:w-6 sm:h-6" />}
                     color="bg-[var(--primary-color)]"
                     desc="Total POS revenue today"
                 />
                 <ReportCard
                     title="Cash Sales"
                     value={`₹${(reportData?.summary?.cashSales || 0).toLocaleString()}`}
-                    icon={<FiDollarSign className="w-6 h-6" />}
+                    icon={<FiDollarSign className="w-5 h-5 sm:w-6 sm:h-6" />}
                     color="bg-[var(--primary-color)]"
                     desc="Physical cash collected"
                 />
                 <ReportCard
                     title="To Collect"
                     value={`₹${(reportData?.summary?.unpaidAmount || 0).toLocaleString()}`}
-                    icon={<FiDollarSign className="w-6 h-6" />}
+                    icon={<FiDollarSign className="w-5 h-5 sm:w-6 sm:h-6" />}
                     color="bg-red-500"
                     desc="Pending online/credit payments"
                 />
                 <ReportCard
                     title="Orders Count"
                     value={reportData?.summary.totalOrders || 0}
-                    icon={<FiShoppingBag className="w-6 h-6" />}
+                    icon={<FiShoppingBag className="w-5 h-5 sm:w-6 sm:h-6" />}
                     color="bg-[var(--primary-color)]"
                     desc="Total tickets generated"
                 />
@@ -721,28 +721,28 @@ const SellerPOSReport = () => {
                 <div className="flex border-b border-gray-100 bg-gray-50/30">
                     <button
                         onClick={() => setActiveTab("orders")}
-                        className={`px-8 py-4 text-sm font-bold transition-all relative ${activeTab === "orders" ? "text-[var(--primary-color)]" : "text-gray-500 hover:text-gray-700"}`}
+                        className={`px-4 sm:px-8 py-3.5 sm:py-4 text-xs sm:text-sm font-bold transition-all relative flex-1 sm:flex-initial text-center ${activeTab === "orders" ? "text-[var(--primary-color)]" : "text-gray-500 hover:text-gray-700"}`}
                     >
                         POS Orders
                         {activeTab === "orders" && <div className="absolute bottom-0 left-0 right-0 h-1 bg-[var(--primary-color)]"></div>}
                     </button>
                     <button
                         onClick={() => setActiveTab("ledger")}
-                        className={`px-8 py-4 text-sm font-bold transition-all relative ${activeTab === "ledger" ? "text-[var(--primary-color)]" : "text-gray-500 hover:text-gray-700"}`}
+                        className={`px-4 sm:px-8 py-3.5 sm:py-4 text-xs sm:text-sm font-bold transition-all relative flex-1 sm:flex-initial text-center ${activeTab === "ledger" ? "text-[var(--primary-color)]" : "text-gray-500 hover:text-gray-700"}`}
                     >
                         Stock Ledger
                         {activeTab === "ledger" && <div className="absolute bottom-0 left-0 right-0 h-1 bg-[var(--primary-color)]"></div>}
                     </button>
                 </div>
 
-                <div className="p-4 border-b border-gray-50 flex flex-col sm:flex-row sm:items-center gap-3">
-                    <div className="relative flex-1 max-w-md">
+                <div className="p-3 sm:p-4 border-b border-gray-50 flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3">
+                    <div className="relative flex-1">
                         <input
                             type="text"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             placeholder={activeTab === "orders" ? "Search orders by number, customer, phone..." : "Search stock ledger by product, SKU, source..."}
-                            className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)]/30 focus:border-[var(--primary-color)]"
+                            className="w-full pl-9 pr-4 py-2 text-sm rounded-xl border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)]/30 focus:border-[var(--primary-color)]"
                         />
                         <svg className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-4.35-4.35m1.85-5.65a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -751,7 +751,7 @@ const SellerPOSReport = () => {
                     {searchTerm && (
                         <button
                             onClick={() => setSearchTerm("")}
-                            className="px-3 py-2 text-xs font-semibold text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+                            className="px-3 py-1.5 text-xs font-semibold text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors self-start sm:self-auto"
                         >
                             Clear
                         </button>
@@ -778,8 +778,101 @@ const SellerPOSReport = () => {
                            ))}
                         </div>
 
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-left">
+                        {/* Mobile Select All Header */}
+                        {filteredOrders.length > 0 && (
+                            <div className="md:hidden px-3.5 py-2 bg-gray-50/80 border-b border-gray-100 flex items-center justify-between text-xs">
+                                <label className="flex items-center gap-2 cursor-pointer font-medium text-gray-700">
+                                    <input
+                                        type="checkbox"
+                                        checked={filteredOrders.length > 0 && filteredOrders.every((o: any) => selectedOrderIds.has(o._id))}
+                                        onChange={(e) => handleSelectAllOrders(e.target.checked, filteredOrders)}
+                                        className="w-4 h-4 text-[var(--primary-color)] rounded border-gray-300 focus:ring-[var(--primary-color)]"
+                                    />
+                                    <span>Select All ({filteredOrders.length})</span>
+                                </label>
+                                {selectedOrderIds.size > 0 && (
+                                    <span className="text-[var(--primary-color)] font-semibold">{selectedOrderIds.size} selected</span>
+                                )}
+                            </div>
+                        )}
+
+                        {/* Mobile Orders Card View */}
+                        <div className="md:hidden divide-y divide-gray-100">
+                            {filteredOrders.length === 0 ? (
+                                <div className="p-8 text-center text-gray-400 italic text-sm">
+                                    {searchTerm ? "No orders match your search" : "No orders found for today"}
+                                </div>
+                            ) : (
+                                filteredOrders.map((order: any) => (
+                                    <div
+                                        key={order._id}
+                                        onClick={() => setSelectedActionOrder(order)}
+                                        className="p-3.5 bg-white active:bg-gray-50 transition-colors flex flex-col gap-2 cursor-pointer"
+                                    >
+                                        <div className="flex items-center justify-between gap-2">
+                                            <div className="flex items-center gap-2 min-w-0" onClick={(e) => e.stopPropagation()}>
+                                                <input
+                                                    type="checkbox"
+                                                    checked={selectedOrderIds.has(order._id)}
+                                                    onChange={() => handleSelectOrder(order._id)}
+                                                    className="w-4 h-4 text-[var(--primary-color)] rounded border-gray-300 focus:ring-[var(--primary-color)]"
+                                                />
+                                                <span className="font-bold text-gray-900 text-sm">#{order.orderNumber}</span>
+                                            </div>
+                                            <div className="text-sm font-black text-gray-900">
+                                                ₹{(order.total || 0).toLocaleString()}
+                                            </div>
+                                        </div>
+
+                                        <div className="flex items-center justify-between gap-2 text-xs">
+                                            <div className="min-w-0">
+                                                <span className="font-semibold text-gray-700 truncate block">
+                                                    {order.customerName || "Walk-in Customer"}
+                                                </span>
+                                                {order.customerPhone && (
+                                                    <span className="text-[11px] text-gray-400">{order.customerPhone}</span>
+                                                )}
+                                            </div>
+                                            <div className="flex items-center gap-1.5 flex-shrink-0">
+                                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${order.paymentMethod === 'Cash' ? 'bg-[var(--primary-color)]/10 text-[var(--primary-color)]' : 'bg-[var(--primary-alpha-20)] text-[var(--primary-darker)]'}`}>
+                                                    {order.paymentMethod}
+                                                </span>
+                                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${order.paymentStatus === 'Paid' ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}`}>
+                                                    {order.paymentStatus}
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <div className="flex items-center justify-between pt-1 border-t border-gray-50 text-[11px] text-gray-400">
+                                            <span>
+                                                {new Date(order.orderDate || order.createdAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                                            </span>
+                                            <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+                                                {(!order.customerName || order.customerName.toLowerCase() === "walk-in customer") && (
+                                                    <button
+                                                        onClick={() => handleDeleteOrder(order._id)}
+                                                        className="text-red-500 hover:text-red-700 p-1 rounded"
+                                                        title="Delete Order"
+                                                    >
+                                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                                            <polyline points="3 6 5 6 21 6"></polyline>
+                                                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                                        </svg>
+                                                    </button>
+                                                )}
+                                                <span className="text-[var(--primary-color)] font-semibold text-[11px] flex items-center gap-0.5" onClick={() => setSelectedActionOrder(order)}>
+                                                    Actions →
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+
+                        {/* Desktop Table View */}
+                        <div className="hidden md:block overflow-x-auto">
+                            <table className="w-full text-left min-w-[750px]">
                                 <thead className="bg-gray-50/50">
                                     <tr>
                                         <th className="px-6 py-4 text-[10px] font-bold text-gray-400 uppercase tracking-wider w-10">
@@ -865,8 +958,64 @@ const SellerPOSReport = () => {
 
                 {activeTab === "ledger" && (
                     <div className="p-0">
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-left">
+                        {/* Mobile Ledger Card View */}
+                        <div className="md:hidden divide-y divide-gray-100">
+                            {filteredLedger.length === 0 ? (
+                                <div className="p-8 text-center text-gray-400 italic text-sm">
+                                    {searchTerm ? "No stock movements match your search" : "No stock movements recorded"}
+                                </div>
+                            ) : (
+                                filteredLedger.map((entry: any) => (
+                                    <div key={entry._id} className="p-3.5 bg-white flex flex-col gap-2">
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-10 h-10 rounded-lg bg-gray-100 flex-shrink-0 overflow-hidden flex items-center justify-center border border-gray-200">
+                                                {entry.product?.mainImage ? (
+                                                    <img src={entry.product.mainImage} className="w-full h-full object-cover" alt="" />
+                                                ) : (
+                                                    <FiBox className="w-5 h-5 text-gray-400" />
+                                                )}
+                                            </div>
+                                            <div className="flex-1 min-w-0">
+                                                <div className="text-sm font-bold text-gray-900 truncate">{entry.product?.productName || "Unknown Product"}</div>
+                                                <div className="text-[10px] text-gray-400">SKU: {entry.sku || "-"}</div>
+                                            </div>
+                                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${entry.type === 'IN' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-red-50 text-red-700 border border-red-200'}`}>
+                                                {entry.type} ({entry.quantity})
+                                            </span>
+                                        </div>
+
+                                        <div className="flex items-center justify-between text-xs pt-1.5 border-t border-gray-50">
+                                            <div className="flex items-center gap-1.5">
+                                                <span className="text-gray-400 text-[11px]">Stock:</span>
+                                                <span className="text-gray-500 font-medium">{entry.previousStock}</span>
+                                                <span className="text-gray-300">→</span>
+                                                <span className="font-bold text-[var(--primary-color)]">{entry.newStock}</span>
+                                            </div>
+                                            <div className="flex items-center gap-2">
+                                                <span className="bg-gray-100 text-gray-600 text-[10px] font-semibold px-2 py-0.5 rounded">
+                                                    {entry.source}
+                                                </span>
+                                                <button
+                                                    onClick={() => setEditingLedgerEntry({ ...entry, updateStock: false })}
+                                                    className="text-[var(--primary-color)] p-1 hover:bg-[var(--primary-alpha-10)] rounded"
+                                                    title="Edit"
+                                                >
+                                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <div className="text-[10px] text-gray-400">
+                                            {new Date(entry.createdAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                                        </div>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+
+                        {/* Desktop Table View */}
+                        <div className="hidden md:block overflow-x-auto">
+                            <table className="w-full text-left min-w-[700px]">
                                 <thead className="bg-gray-50/50">
                                     <tr>
                                         <th className="px-6 py-4 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Product</th>
@@ -1225,15 +1374,15 @@ const SellerPOSReport = () => {
 
 
 const ReportCard = ({ title, value, icon, color, desc }: any) => (
-    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow relative overflow-hidden group">
-        <div className="flex justify-between items-start mb-4">
-            <div className={`p-3 rounded-xl text-white ${color} shadow-lg shadow-gray-200 transition-transform group-hover:scale-110`}>
+    <div className="bg-white p-3 sm:p-5 rounded-xl sm:rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow relative overflow-hidden group">
+        <div className="flex justify-between items-start mb-2 sm:mb-4">
+            <div className={`p-2 sm:p-3 rounded-lg sm:rounded-xl text-white ${color} shadow-sm transition-transform group-hover:scale-105`}>
                 {icon}
             </div>
         </div>
-        <p className="text-gray-400 text-[10px] font-extrabold uppercase tracking-widest mb-1">{title}</p>
-        <div className="text-2xl font-black text-gray-800 tracking-tight">{value}</div>
-        <p className="text-gray-400 text-xs mt-1 font-medium">{desc}</p>
+        <p className="text-gray-400 text-[10px] font-extrabold uppercase tracking-wider mb-0.5 sm:mb-1 truncate">{title}</p>
+        <div className="text-lg sm:text-2xl font-black text-gray-800 tracking-tight leading-tight">{value}</div>
+        <p className="text-gray-400 text-[11px] sm:text-xs mt-0.5 sm:mt-1 font-medium hidden sm:block truncate">{desc}</p>
         <div className="absolute right-[-10px] bottom-[-10px] opacity-[0.03] group-hover:opacity-[0.08] transition-opacity">
             {icon}
         </div>

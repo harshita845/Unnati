@@ -91,12 +91,12 @@ export default function SellerStockTransfers() {
       {t.note && <p className="mt-2 text-xs italic text-gray-500">Note: {t.note}</p>}
       {t.responseNote && <p className="mt-1 text-xs italic text-gray-500">Your reason: {t.responseNote}</p>}
       {t.status === "Pending" ? (
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-3 flex flex-col sm:flex-row gap-2">
           <button
             type="button"
             disabled={busy === t._id}
             onClick={() => answer(t, "accept")}
-            className="flex items-center gap-1.5 rounded-lg bg-[var(--primary-dark)] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+            className="flex items-center justify-center gap-1.5 rounded-lg bg-[var(--primary-dark)] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white disabled:opacity-50 active:scale-95 transition-all w-full sm:w-auto"
           >
             {busy === t._id ? <Loader2 size={15} className="animate-spin" /> : <CheckCircle2 size={15} />} Accept {t.totalQuantity} unit{t.totalQuantity === 1 ? "" : "s"}
           </button>
@@ -104,7 +104,7 @@ export default function SellerStockTransfers() {
             type="button"
             disabled={busy === t._id}
             onClick={() => answer(t, "reject")}
-            className="flex items-center gap-1.5 rounded-lg border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 disabled:opacity-50"
+            className="flex items-center justify-center gap-1.5 rounded-lg border border-red-300 px-4 py-2.5 text-xs sm:text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50 active:scale-95 transition-all w-full sm:w-auto"
           >
             <XCircle size={15} /> Reject
           </button>
