@@ -1,5 +1,5 @@
 import { useParams, Link, useSearchParams, useNavigate } from "react-router-dom";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Button from "../../components/ui/button";
 import { useOrders } from "../../hooks/useOrders";
@@ -659,6 +659,22 @@ export default function OrderDetail() {
   const [sellerLocations, setSellerLocations] = useState<any[]>([]);
   const [loadingSellerLocations, setLoadingSellerLocations] = useState(false);
 
+  // Calculate realistic quick commerce ETA based on order lifecycle stage
+  const orderEta = useMemo(() => {
+    const isEnRoute = ['Picked up', 'Out for Delivery'].includes(order?.status);
+    if (isEnRoute) {
+      if (routeInfo?.durationValue) return Math.ceil(routeInfo.durationValue / 60);
+      if (eta > 0) return eta;
+      return 8;
+    }
+    // If order is still being prepared/packed, standard delivery window from createdAt
+    if (order?.createdAt) {
+      const elapsedMins = Math.floor((Date.now() - new Date(order.createdAt).getTime()) / 60000);
+      return Math.max(8, 15 - elapsedMins);
+    }
+    return 12;
+  }, [order?.status, order?.createdAt, routeInfo?.durationValue, eta]);
+
   // Fetch order if not in context
   useEffect(() => {
     const loadOrder = async () => {
@@ -895,8 +911,9 @@ export default function OrderDetail() {
         });
       }
     } catch (err: any) {
-      console.error("Pay now error:", err);
-      showToast(err?.response?.data?.message || err.message || "Failed to process payment", "error");
+      const errorMsg = err?.response?.data?.message || err?.response?.data?.error || err.message || "Failed to process payment";
+      console.error("Pay now error:", errorMsg, err?.response?.data || err);
+      showToast(errorMsg, "error");
       setIsProcessingPayment(false);
     }
   };
@@ -923,8 +940,14 @@ export default function OrderDetail() {
     }
   };
 
-  const handleRefreshOtp = async () => {
+  const lastOtpRefreshRef = useRef<number>(0);
+  const handleRefreshOtp = useCallback(async () => {
     if (!id || isRefreshing) return;
+    const now = Date.now();
+    if (now - lastOtpRefreshRef.current < 4000) {
+      return; // 4s debounce
+    }
+    lastOtpRefreshRef.current = now;
     setIsRefreshing(true);
     try {
       await refreshDeliveryOtp(id);
@@ -933,13 +956,15 @@ export default function OrderDetail() {
       if (fetchedOrder) {
         setOrder(fetchedOrder);
         setOrderStatus(fetchedOrder.status);
+        showToast("Delivery OTP refreshed successfully", "success");
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("Failed to refresh OTP:", error);
+      showToast(error?.response?.data?.message || "Failed to refresh OTP", "error");
     } finally {
       setIsRefreshing(false);
     }
-  };
+  }, [id, isRefreshing, showToast]);
 
   const handleShare = async () => {
     const shareData = {
@@ -1354,11 +1379,15 @@ export default function OrderDetail() {
             profileImage: order?.deliveryPartner?.profileImage,
             vehicleNumber: order?.deliveryPartner?.vehicleNumber,
           }}
-          eta={routeInfo?.durationValue ? Math.ceil(routeInfo.durationValue / 60) : (eta > 0 ? eta : 1)}
+          orderStatus={order?.status}
+          eta={orderEta}
           distance={routeInfo?.distanceValue !== undefined && routeInfo.distanceValue > 0 ? routeInfo.distanceValue : distance}
           isTracking={!!(isConnected && deliveryLocation)}
           deliveryOtp={order?.deliveryOtp}
           otpExpiryTime={order?.deliveryOtpExpiresAt}
+          paymentMethod={order?.paymentMethod}
+          paymentStatus={order?.paymentStatus}
+          totalAmount={order?.totalAmount || order?.total}
           onRefreshOtp={handleRefreshOtp}
           onCall={() => {
             const phone = order?.deliveryPartner?.phone;
@@ -1369,41 +1398,52 @@ export default function OrderDetail() {
 
       {/* Scrollable Content */}
       <div className="px-4 py-4 space-y-4 pb-24">
-        {/* Payment Pending - Only show if payment is NOT completed */}
+        {/* Payment Summary Card for Customer */}
         {order?.paymentStatus !== 'Paid' && order?.paymentStatus !== 'COMPLETED' && order?.paymentStatus !== 'Success' && (
           <motion.div
-            className="bg-white rounded-xl p-4 shadow-sm border border-amber-100"
+            className="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-neutral-200"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center justify-between pb-3 border-b border-neutral-100">
               <div>
-                <p className="font-semibold text-gray-900 flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
-                  Payment of ₹{order.totalAmount?.toFixed(2) || "0.00"} pending
-                </p>
-                <p className="text-sm text-gray-500 mt-1">
-                  Pay now to confirm your order, or choose Pay on Delivery.
+                <span className="text-[11px] font-black uppercase tracking-wider text-amber-800 flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-amber-500 inline-block" />
+                  {order?.paymentMethod === 'Cash on Delivery' || order?.paymentMethod === 'COD' ? 'Pay on Delivery' : 'Payment Pending'}
+                </span>
+                <p className="text-xs text-neutral-500 mt-0.5">
+                  {order?.paymentMethod === 'Cash on Delivery' || order?.paymentMethod === 'COD'
+                    ? 'Pay with Cash upon arrival or pay online below'
+                    : 'Complete payment for your order'}
                 </p>
               </div>
-              <div className="flex items-center gap-2 flex-wrap">
-                {order?.paymentMethod !== 'Cash on Delivery' && order?.status === 'Pending' && (
-                  <Button
-                    onClick={handleSwitchToCod}
-                    disabled={isSwitchingCod || isProcessingPayment}
-                    className="border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 text-xs sm:text-sm rounded-full px-4 py-2 font-medium"
-                  >
-                    {isSwitchingCod ? "Switching..." : "Pay on Delivery"}
-                  </Button>
-                )}
+              <span className="text-xl font-black text-neutral-900 font-mono">
+                ₹{order.totalAmount?.toFixed(2) || "0.00"}
+              </span>
+            </div>
+
+            <div className="mt-3.5 space-y-3">
+              {(order?.paymentMethod === 'Cash on Delivery' || order?.paymentMethod === 'COD') ? (
+                <div className="p-3 bg-amber-50/70 border border-amber-200/80 rounded-xl flex items-start gap-2.5">
+                  <span className="text-lg leading-none">💵</span>
+                  <div className="text-xs text-amber-950 font-medium">
+                    <p className="font-bold mb-0.5">Cash to Delivery Partner</p>
+                    <p className="text-amber-800 text-[11px] leading-relaxed">
+                      Please keep <span className="font-bold">₹{order.totalAmount?.toFixed(2)}</span> cash ready upon arrival, or tap Pay Online Now below to pay via UPI / Cards / Netbanking.
+                    </p>
+                  </div>
+                </div>
+              ) : null}
+
+              <div className="pt-1">
                 <Button
                   onClick={handlePayNow}
                   disabled={isProcessingPayment || isSwitchingCod}
-                  className="bg-gray-900 hover:bg-gray-800 text-white rounded-full px-6 py-2 text-sm font-semibold flex items-center justify-center min-w-[120px]"
+                  className="w-full bg-neutral-900 hover:bg-neutral-800 text-white rounded-xl py-2.5 text-xs font-bold flex items-center justify-center gap-2 shadow-xs transition-all active:scale-[0.99]"
                 >
                   {isProcessingPayment ? "Processing..." : (
                     <>
-                      Pay now <ChevronRightIcon className="w-4 h-4 ml-1" />
+                      <span>💳</span> Pay Online Now (UPI / Cards / Netbanking) <ChevronRightIcon className="w-4 h-4 ml-1" />
                     </>
                   )}
                 </Button>

@@ -289,20 +289,26 @@ export const getSellerLocationsForOrder = asyncHandler(
 
     // Get seller details including locations
     const sellers = await Seller.find({ _id: { $in: sellerIds } }).select(
-      "storeName address city latitude longitude"
+      "storeName address city latitude longitude location"
     );
 
     // Format seller locations
     const sellerLocations = sellers
-      .filter((seller) => seller.latitude && seller.longitude) // Only include sellers with location data
-      .map((seller) => ({
-        sellerId: seller._id.toString(),
-        storeName: seller.storeName,
-        address: seller.address,
-        city: seller.city,
-        latitude: parseFloat(seller.latitude || "0"),
-        longitude: parseFloat(seller.longitude || "0"),
-      }));
+      .map((seller: any) => {
+        const coords = seller.location?.coordinates;
+        const hasGeo = Array.isArray(coords) && coords.length === 2 && (coords[0] !== 0 || coords[1] !== 0);
+        const lat = hasGeo ? Number(coords[1]) : parseFloat(seller.latitude || "");
+        const lng = hasGeo ? Number(coords[0]) : parseFloat(seller.longitude || "");
+        return {
+          sellerId: seller._id.toString(),
+          storeName: seller.storeName || "Store",
+          address: seller.address || "",
+          city: seller.city || "",
+          latitude: Number.isFinite(lat) ? lat : null,
+          longitude: Number.isFinite(lng) ? lng : null,
+        };
+      })
+      .filter((seller) => seller.latitude !== null && seller.longitude !== null);
 
     return res.status(200).json({
       success: true,

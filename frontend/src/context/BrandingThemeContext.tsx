@@ -202,12 +202,18 @@ export const BrandingThemeProvider: React.FC<{
     }
   }, []);
 
-  // Initial fetch (behind cache if available) and revalidation on tab focus
+  // Initial fetch (behind cache if available) and throttled revalidation on tab focus
+  const lastFocusFetchRef = useRef<number>(Date.now());
   useEffect(() => {
     refreshTheme();
 
     const handleFocus = () => {
-      refreshTheme();
+      // Throttle focus refreshes to at most once every 60 seconds
+      const now = Date.now();
+      if (now - lastFocusFetchRef.current > 60000) {
+        lastFocusFetchRef.current = now;
+        refreshTheme();
+      }
     };
     window.addEventListener("focus", handleFocus);
     return () => {
@@ -306,12 +312,6 @@ export const BrandingThemeProvider: React.FC<{
     };
   }, []);
 
-  // Refresh on tab focus
-  useEffect(() => {
-    const handleFocus = () => refreshTheme();
-    window.addEventListener("focus", handleFocus);
-    return () => window.removeEventListener("focus", handleFocus);
-  }, [refreshTheme]);
 
   const value = useMemo(
     () => ({

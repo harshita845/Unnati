@@ -11,13 +11,43 @@ const cashfreeHeaders = () => ({
 });
 
 export const createRazorpayOrder = async (amount: number, receipt: string, orderId: string) => {
-  const auth = Buffer.from(`${process.env.RAZORPAY_KEY_ID}:${process.env.RAZORPAY_KEY_SECRET}`).toString("base64");
-  const response = await axios.post(
-    "https://api.razorpay.com/v1/orders",
-    { amount: Math.round(amount * 100), currency: "INR", receipt, notes: { order_id: orderId } },
-    { headers: { Authorization: `Basic ${auth}` } }
-  );
-  return response.data as { id: string };
+  const keyId = (process.env.RAZORPAY_KEY_ID || "").trim();
+  const keySecret = (process.env.RAZORPAY_KEY_SECRET || "").trim();
+
+  if (!keyId || !keySecret) {
+    throw new Error("Razorpay credentials are not configured in environment");
+  }
+
+  const amt = Number(amount);
+  if (!Number.isFinite(amt) || amt <= 0) {
+    throw new Error(`Invalid order amount: ${amount}`);
+  }
+
+  const safeReceipt = String(receipt || orderId || `ORD_${Date.now()}`)
+    .replace(/[^a-zA-Z0-9_-]/g, "")
+    .slice(0, 40);
+  const auth = Buffer.from(`${keyId}:${keySecret}`).toString("base64");
+
+  try {
+    const response = await axios.post(
+      "https://api.razorpay.com/v1/orders",
+      {
+        amount: Math.round(amt * 100),
+        currency: "INR",
+        receipt: safeReceipt,
+        notes: { order_id: String(orderId) },
+      },
+      {
+        headers: { Authorization: `Basic ${auth}` },
+        timeout: 10000,
+      }
+    );
+    return response.data as { id: string };
+  } catch (err: any) {
+    const errorDetails = err.response?.data?.error?.description || err.response?.data?.message || err.message;
+    console.error("Razorpay order creation failed:", err.response?.data || err.message);
+    throw new Error(`Razorpay gateway error: ${errorDetails}`);
+  }
 };
 
 export const createCashfreeOrder = async (params: {

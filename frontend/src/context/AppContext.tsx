@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import api from '../services/api/config';
 import { coalesce } from '../utils/coalesce';
 
@@ -67,13 +67,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    const fetchConfig = useCallback(async () => {
+    const lastFocusRef = useRef<number>(Date.now());
+
+    const fetchConfig = useCallback(async (isInitial = false) => {
         try {
-            setLoading(true);
-            const response = await coalesce('public-config', () => api.get(`/customer/config/public?t=${Date.now()}`));
+            if (isInitial) {
+                setLoading(true);
+            }
+            const response = await coalesce('public-config', () => api.get('/customer/config/public'));
             if (response.data.success) {
                 const newConfig = response.data.data;
-                setConfig(newConfig);
+                setConfig((prev) => {
+                    if (!prev) return newConfig;
+                    if (JSON.stringify(prev) === JSON.stringify(newConfig)) return prev;
+                    return newConfig;
+                });
 
                 // Update favicon dynamically
                 if (newConfig.appFavicon) {
@@ -102,18 +110,32 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }, []);
 
     useEffect(() => {
-        fetchConfig();
+        fetchConfig(true);
 
-        const handleUpdate = () => {
-            fetchConfig();
+        const handleUpdate = (e: any) => {
+            // Only re-fetch config if explicitly 'all' or 'config'/'settings'
+            const type = e?.detail?.type;
+            if (!type || type === 'all' || type === 'settings' || type === 'config') {
+                fetchConfig(false);
+            }
+        };
+
+        const handleFocus = () => {
+            const now = Date.now();
+            if (now - lastFocusRef.current > 120000) {
+                lastFocusRef.current = now;
+                fetchConfig(false);
+            }
         };
 
         window.addEventListener('unnati_content_updated', handleUpdate);
-        window.addEventListener('focus', handleUpdate);
+        window.addEventListener('unnati_config_updated', handleUpdate);
+        window.addEventListener('focus', handleFocus);
 
         return () => {
             window.removeEventListener('unnati_content_updated', handleUpdate);
-            window.removeEventListener('focus', handleUpdate);
+            window.removeEventListener('unnati_config_updated', handleUpdate);
+            window.removeEventListener('focus', handleFocus);
         };
     }, [fetchConfig]);
 

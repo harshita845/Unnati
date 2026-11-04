@@ -187,17 +187,23 @@ function broadcastCacheEvent(data: any) {
   }
 }
 
-/**
- * Universal helper to invalidate caches and broadcast updates across components and tabs
- */
-export const notifyContentSync = (
-  type: 'categories' | 'products' | 'banners' | 'promo' | 'home' | 'deals' | 'all' = 'all',
-  broadcastCrossTab: boolean = true
-) => {
+// Batch debouncing for content sync to prevent burst event storms
+const pendingSyncTypes = new Set<string>();
+let syncDebounceTimer: ReturnType<typeof setTimeout> | null = null;
+
+function executeContentSync(types: string[], broadcastCrossTab: boolean) {
   if (typeof window === 'undefined') return;
 
+  const hasAll = types.includes('all');
+  const hasCategories = hasAll || types.includes('categories');
+  const hasProducts = hasAll || types.includes('products');
+  const hasBanners = hasAll || types.includes('banners');
+  const hasDeals = hasAll || types.includes('deals');
+  const hasPromo = hasAll || types.includes('promo');
+  const hasHome = hasAll || types.includes('home');
+
   // 1. Invalidate in-memory caches
-  if (type === 'categories' || type === 'all') {
+  if (hasCategories) {
     apiCache.delete('customer-categories-list');
     apiCache.delete('customer-categories-tree');
     apiCache.delete('customer-categories-list-false');
@@ -207,50 +213,77 @@ export const notifyContentSync = (
     apiCache.invalidatePattern(/header-categor/, false);
     apiCache.invalidatePattern(/home-content/, false);
   }
-  if (type === 'products' || type === 'all') {
+  if (hasProducts) {
     apiCache.invalidatePattern(/product/, false);
     apiCache.invalidatePattern(/search/, false);
     apiCache.invalidatePattern(/home-content/, false);
   }
-  if (type === 'banners' || type === 'promo' || type === 'deals' || type === 'home' || type === 'all') {
+  if (hasBanners || hasPromo || hasDeals || hasHome) {
     apiCache.invalidatePattern(/home-content/, false);
     apiCache.invalidatePattern(/promo/, false);
   }
 
-  // 2. Dispatch custom events locally in current window
-  const detail = { type, timestamp: Date.now() };
+  // 2. Dispatch custom events locally in current window once per batch
+  const effectiveType = hasAll ? 'all' : types.length === 1 ? types[0] : 'all';
+  const detail = { type: effectiveType, types, timestamp: Date.now() };
+
   window.dispatchEvent(new CustomEvent('unnati_content_updated', { detail }));
-  if (type === 'categories' || type === 'all') {
+
+  if (hasCategories) {
     window.dispatchEvent(new CustomEvent('unnati_categories_updated', { detail }));
     window.dispatchEvent(new CustomEvent('header_categories_updated', { detail }));
     window.dispatchEvent(new CustomEvent('unnati_cache_invalidated', { detail: { type: 'clear', pattern: 'categor' } }));
   }
-  if (type === 'products' || type === 'all') {
+  if (hasProducts) {
     window.dispatchEvent(new CustomEvent('productUpdated', { detail }));
   }
-  if (type === 'banners' || type === 'all') {
+  if (hasBanners) {
     window.dispatchEvent(new CustomEvent('unnati_banners_updated', { detail }));
   }
-  if (type === 'deals' || type === 'all') {
+  if (hasDeals) {
     window.dispatchEvent(new CustomEvent('unnati_deals_updated', { detail }));
   }
-  if (type === 'promo' || type === 'all') {
+  if (hasPromo) {
     window.dispatchEvent(new CustomEvent('unnati_promo_updated', { detail }));
   }
-  if (type === 'home' || type === 'all') {
+  if (hasHome) {
     window.dispatchEvent(new CustomEvent('unnati_home_updated', { detail }));
   }
 
   // 3. Post to BroadcastChannel and localStorage for other tabs
   if (broadcastCrossTab) {
     try {
-      cacheChannel?.postMessage({ type: 'content_updated', contentType: type, timestamp: Date.now() });
+      cacheChannel?.postMessage({ type: 'content_updated', contentType: effectiveType, timestamp: Date.now() });
     } catch {}
 
     try {
-      localStorage.setItem('unnati_content_bust', JSON.stringify({ type, _ts: Date.now() }));
+      localStorage.setItem('unnati_content_bust', JSON.stringify({ type: effectiveType, _ts: Date.now() }));
     } catch {}
   }
+}
+
+/**
+ * Universal helper to invalidate caches and broadcast updates across components and tabs
+ * Batches rapid socket/event bursts to prevent UI lag and duplicate re-renders
+ */
+export const notifyContentSync = (
+  type: 'categories' | 'products' | 'banners' | 'promo' | 'home' | 'deals' | 'all' = 'all',
+  broadcastCrossTab: boolean = true
+) => {
+  if (typeof window === 'undefined') return;
+
+  pendingSyncTypes.add(type);
+
+  if (syncDebounceTimer) {
+    clearTimeout(syncDebounceTimer);
+  }
+
+  syncDebounceTimer = setTimeout(() => {
+    const typesToSync = Array.from(pendingSyncTypes);
+    pendingSyncTypes.clear();
+    syncDebounceTimer = null;
+    executeContentSync(typesToSync, broadcastCrossTab);
+  }, 150);
 };
 
 if (typeof window !== 'undefined') {

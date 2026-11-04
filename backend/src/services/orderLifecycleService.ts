@@ -14,7 +14,7 @@ import { clearOrderCache } from "../socket/socketService";
 export const TERMINAL_ORDER_STATUSES = ["Delivered", "Cancelled", "Rejected", "Returned"];
 
 /** Payment method values that mean cash on delivery (older orders stored "Cash"). */
-export const COD_PAYMENT_METHODS = ["COD", "Cash", "cash", "cod"];
+export const COD_PAYMENT_METHODS = ["COD", "Cash", "cash", "cod", "Cash on Delivery", "cash on delivery"];
 
 /** Flat payout credited to the delivery partner per delivered order. */
 export const DELIVERY_PARTNER_PAYOUT = 40;
@@ -96,7 +96,7 @@ export const cancelOrderAndRestoreStock = async (orderId: string, options: Cance
  * The single path to "Delivered": marks the order delivered once, credits the
  * seller(s) via commissions, and pays/records cash for the delivery partner.
  */
-export const markOrderDelivered = async (orderId: string, deliveryBoyId?: string) => {
+export const markOrderDelivered = async (orderId: string, deliveryBoyId?: string, paymentMode?: 'Cash' | 'UPI' | 'Online') => {
   const order = await runInTransaction(async (session) => {
     const current: any = await Order.findById(orderId).session(session);
     if (!current) throw new OrderPlacementError(404, "Order not found");
@@ -107,6 +107,9 @@ export const markOrderDelivered = async (orderId: string, deliveryBoyId?: string
       throw new OrderPlacementError(400, "Order cannot be delivered before the online payment is completed");
     }
 
+    const paymentMethodToSet = paymentMode === 'UPI' ? 'UPI (QR Code)' : (paymentMode === 'Cash' ? 'Cash on Delivery' : current.paymentMethod);
+    const isPhysicalCash = paymentMode === 'Cash' || (paymentMode === undefined && COD_PAYMENT_METHODS.includes(current.paymentMethod));
+
     const updated: any = await Order.findOneAndUpdate(
       { _id: orderId, status: current.status },
       {
@@ -115,6 +118,7 @@ export const markOrderDelivered = async (orderId: string, deliveryBoyId?: string
           deliveredAt: new Date(),
           paymentStatus: "Paid",
           invoiceEnabled: true,
+          ...(paymentMode ? { paymentMethod: paymentMethodToSet } : {}),
           ...(current.deliveryBoy || deliveryBoyId ? { deliveryBoyStatus: "Delivered" } : {}),
           ...(!current.deliveryBoy && deliveryBoyId ? { deliveryBoy: new mongoose.Types.ObjectId(deliveryBoyId) } : {}),
         },
@@ -137,7 +141,7 @@ export const markOrderDelivered = async (orderId: string, deliveryBoyId?: string
         {
           $inc: {
             balance: DELIVERY_PARTNER_PAYOUT,
-            cashCollected: COD_PAYMENT_METHODS.includes(updated.paymentMethod) ? updated.total : 0,
+            cashCollected: isPhysicalCash ? updated.total : 0,
           },
         },
         { session: session || undefined }
@@ -156,33 +160,39 @@ export const markOrderDelivered = async (orderId: string, deliveryBoyId?: string
  * Returns { order, alreadyConfirmed } — safe to call twice for the same payment.
  */
 export const confirmOnlinePayment = async (orderId: string, paymentId: string) => {
-  const updated: any = await Order.findOneAndUpdate(
-    { _id: orderId, status: "Pending", paymentStatus: { $ne: "Paid" } },
-    {
-      $set: { status: "Received", paymentStatus: "Paid", paymentId },
-      $unset: { paymentExpiresAt: 1 },
-    },
-    { new: true }
-  );
-
-  if (updated) {
-    await Customer.updateOne({ _id: updated.customer }, { $inc: { totalOrders: 1, totalSpent: updated.total } });
-    return { order: updated, alreadyConfirmed: false };
-  }
-
   const existing: any = await Order.findById(orderId);
   if (!existing) throw new OrderPlacementError(404, "Order not found");
   if (existing.paymentStatus === "Paid") return { order: existing, alreadyConfirmed: true };
 
-  // Paid after the payment window closed and stock was released: keep a record for refund.
+  // If order was cancelled, returned, or rejected: record payment for refund
+  if (["Cancelled", "Returned", "Rejected"].includes(existing.status)) {
+    existing.paymentStatus = "Paid";
+    existing.paymentId = paymentId;
+    existing.adminNotes = `${existing.adminNotes || ""}\nPayment ${paymentId} received after order was ${existing.status}. Refund required.`.trim();
+    await existing.save();
+    throw new OrderPlacementError(
+      409,
+      "Your payment was received after the order was cancelled or returned. It will be refunded."
+    );
+  }
+
+  // Active or Pending order: mark as paid
+  const isPending = existing.status === "Pending";
   existing.paymentStatus = "Paid";
+  existing.paymentMethod = "Online";
   existing.paymentId = paymentId;
-  existing.adminNotes = `${existing.adminNotes || ""}\nPayment ${paymentId} received after order was ${existing.status}. Refund required.`.trim();
+  existing.paymentExpiresAt = undefined;
+  if (isPending) {
+    existing.status = "Received";
+  }
   await existing.save();
-  throw new OrderPlacementError(
-    409,
-    "Your payment was received after the order expired. It will be refunded. Please place the order again."
-  );
+
+  if (isPending) {
+    await Customer.updateOne({ _id: existing.customer }, { $inc: { totalOrders: 1, totalSpent: existing.total } });
+  }
+
+  clearOrderCache(String(orderId));
+  return { order: existing, alreadyConfirmed: false };
 };
 
 /** Cancel unpaid online orders whose payment window has passed and release their stock. */

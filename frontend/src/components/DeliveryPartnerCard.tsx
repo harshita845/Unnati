@@ -13,11 +13,16 @@ interface DeliveryPartnerCardProps {
     eta: number
     distance: number
     isTracking: boolean
+    orderStatus?: string
     deliveryOtp?: string
     otpExpiryTime?: string | Date
+    paymentMethod?: string
+    paymentStatus?: string
+    totalAmount?: number
     onCall?: () => void
     onMessage?: () => void
     onRefreshOtp?: () => void
+    onPayOnline?: () => void
 }
 
 export default function DeliveryPartnerCard({
@@ -25,15 +30,33 @@ export default function DeliveryPartnerCard({
     eta,
     distance,
     isTracking,
+    orderStatus,
     deliveryOtp,
     otpExpiryTime,
+    paymentMethod,
+    paymentStatus,
+    totalAmount,
     onCall,
-    onRefreshOtp
+    onRefreshOtp,
+    onPayOnline
 }: DeliveryPartnerCardProps) {
-    const [timeLeft, setTimeLeft] = useState<number>(0)
+    const isCod = useMemo(() => {
+        if (!paymentMethod) return false
+        const pm = paymentMethod.toLowerCase()
+        const isCash = pm.includes('cod') || pm.includes('cash')
+        const isPaid = paymentStatus === 'Paid' || paymentStatus === 'COMPLETED' || paymentStatus === 'Success'
+        return isCash && !isPaid
+    }, [paymentMethod, paymentStatus])
+    const [timeLeft, setTimeLeft] = useState<number>(() => {
+        if (!otpExpiryTime) return 15 * 60
+        const expiry = new Date(otpExpiryTime).getTime()
+        const now = Date.now()
+        return Math.max(0, Math.floor((expiry - now) / 1000))
+    })
     const [isCopied, setIsCopied] = useState(false)
+    const [isRequestingOtp, setIsRequestingOtp] = useState(false)
 
-    // Calculate initial time left and start countdown
+    // Calculate time left and countdown safely
     useEffect(() => {
         if (!otpExpiryTime) {
             setTimeLeft(15 * 60)
@@ -42,7 +65,7 @@ export default function DeliveryPartnerCard({
 
         const calculateTimeLeft = () => {
             const expiry = new Date(otpExpiryTime).getTime()
-            const now = new Date().getTime()
+            const now = Date.now()
             const diff = Math.max(0, Math.floor((expiry - now) / 1000))
             setTimeLeft(diff)
         }
@@ -52,12 +75,15 @@ export default function DeliveryPartnerCard({
         return () => clearInterval(timer)
     }, [otpExpiryTime])
 
-    // Auto-refresh OTP when timer hits zero
-    useEffect(() => {
-        if (timeLeft === 0 && deliveryOtp && onRefreshOtp) {
-            onRefreshOtp()
+    const handleRefreshClick = useCallback(async () => {
+        if (!onRefreshOtp || isRequestingOtp) return
+        setIsRequestingOtp(true)
+        try {
+            await onRefreshOtp()
+        } finally {
+            setTimeout(() => setIsRequestingOtp(false), 2000)
         }
-    }, [timeLeft, deliveryOtp, onRefreshOtp])
+    }, [onRefreshOtp, isRequestingOtp])
 
     const handleCopyOtp = useCallback(async () => {
         if (!deliveryOtp) return
@@ -91,12 +117,24 @@ export default function DeliveryPartnerCard({
         return { main: raw, area: '' }
     }, [partner?.name])
 
+    const isOutForDelivery = orderStatus === 'Out for Delivery' || orderStatus === 'Picked up'
+    const isDelivered = orderStatus === 'Delivered'
+    const isPreparing = !isOutForDelivery && !isDelivered
+
     // Distance formatting (Blinkit / Zepto style)
     const distanceInfo = useMemo(() => {
+        if (isPreparing) {
+            return {
+                value: 'At Store',
+                unit: '',
+                isDoorstep: false,
+                full: 'Packing at store'
+            }
+        }
         if (!distance || distance <= 0) {
             return { value: '0', unit: 'm', isDoorstep: false, full: 'Nearby' }
         }
-        if (distance < 50) {
+        if (distance < 50 && isOutForDelivery) {
             return { value: 'At Door', unit: '', isDoorstep: true, full: 'At your doorstep' }
         }
         if (distance < 1000) {
@@ -105,38 +143,61 @@ export default function DeliveryPartnerCard({
         }
         const km = (distance / 1000).toFixed(1)
         return { value: km, unit: 'km', isDoorstep: false, full: `${km} km away` }
-    }, [distance])
+    }, [distance, isPreparing, isOutForDelivery])
 
     // ETA formatting
     const etaInfo = useMemo(() => {
+        if (isPreparing) {
+            const prepMins = eta && eta >= 5 ? Math.round(eta) : 12
+            return {
+                value: `${prepMins}`,
+                unit: 'mins',
+                headline: 'Order being prepared',
+                subtitle: partner?.name ? 'Delivery partner assigned • Reaching store' : 'Store is packing fresh items for you',
+                badgeText: `⚡ In ~${prepMins} mins`
+            }
+        }
+
         const safeMins = Math.max(1, Math.round(eta || 1))
         if (distanceInfo.isDoorstep) {
-            return { value: '< 1', unit: 'min', headline: 'Arriving right now!' }
+            return {
+                value: '< 1',
+                unit: 'min',
+                headline: 'Arriving at doorstep',
+                subtitle: 'Partner is at your address',
+                badgeText: '⚡ Doorstep'
+            }
         }
+
         if (safeMins < 60) {
             return {
                 value: `${safeMins}`,
                 unit: safeMins === 1 ? 'min' : 'mins',
-                headline: `Arriving in ${safeMins} ${safeMins === 1 ? 'min' : 'mins'}`
+                headline: `Arriving in ${safeMins} ${safeMins === 1 ? 'min' : 'mins'}`,
+                subtitle: `${distanceInfo.full} • Live GPS tracking`,
+                badgeText: '🛵 On the way'
             }
         }
+
         const hours = Math.floor(safeMins / 60)
         const mins = safeMins % 60
         return {
             value: `${hours}h ${mins}`,
             unit: 'm',
-            headline: `Arriving in ${hours} hr ${mins} mins`
+            headline: `Arriving in ${hours} hr ${mins} mins`,
+            subtitle: `${distanceInfo.full} • Live GPS tracking`,
+            badgeText: '🛵 On the way'
         }
-    }, [eta, distanceInfo.isDoorstep])
+    }, [eta, isPreparing, distanceInfo.isDoorstep, distanceInfo.full, partner?.name])
 
-    // Progress percentage: 100% when close, minimum 15%
+    // Progress percentage: 100% when close, minimum 26%
     const progressPercent = useMemo(() => {
+        if (isPreparing) return 26
         if (distanceInfo.isDoorstep) return 96
-        if (!distance || distance <= 0) return 85
-        // Scale smoothly: > 3km ~ 20%, 1km ~ 50%, 200m ~ 80%, <50m ~ 96%
-        const pct = Math.max(18, Math.min(94, 100 - (distance / 35)))
+        if (!distance || distance <= 0) return 60
+        const pct = Math.max(35, Math.min(94, 100 - (distance / 40)))
         return Math.round(pct)
-    }, [distance, distanceInfo.isDoorstep])
+    }, [isPreparing, distance, distanceInfo.isDoorstep])
 
     const otpDigits = deliveryOtp ? String(deliveryOtp).trim().split('') : []
 
@@ -153,30 +214,28 @@ export default function DeliveryPartnerCard({
                 <div className="absolute -top-8 -right-8 w-32 h-32 bg-white/10 rounded-full blur-xl pointer-events-none" />
                 <div className="absolute -bottom-6 -left-6 w-24 h-24 bg-teal-400/15 rounded-full blur-lg pointer-events-none" />
 
-                <div className="flex items-center justify-between gap-3 relative z-10">
-                    <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex items-center justify-between gap-2.5 relative z-10">
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
                         {/* Live Pulsing Dot */}
                         <span className="relative flex h-3 w-3 shrink-0">
                             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-80" />
                             <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-400 border border-white/60 shadow-xs" />
                         </span>
 
-                        <div className="min-w-0">
-                            <h2 className="text-base sm:text-lg font-black tracking-tight leading-tight truncate">
-                                {distanceInfo.isDoorstep ? 'Arriving at your doorstep' : etaInfo.headline}
+                        <div className="min-w-0 flex-1">
+                            <h2 className="text-sm sm:text-base font-black tracking-tight leading-snug line-clamp-1">
+                                {etaInfo.headline}
                             </h2>
-                            <p className="text-[11px] text-emerald-100 font-medium truncate mt-0.5">
-                                {distanceInfo.isDoorstep
-                                    ? 'Partner has reached your location'
-                                    : `${distanceInfo.full} • Live GPS tracking active`}
+                            <p className="text-[11px] text-emerald-100 font-medium leading-tight mt-0.5 line-clamp-1">
+                                {etaInfo.subtitle}
                             </p>
                         </div>
                     </div>
 
                     {/* On Time / Live Badge */}
                     <div className="shrink-0 bg-white/20 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/25 flex items-center gap-1.5 shadow-xs">
-                        <span className="text-[11px] font-bold tracking-wide">
-                            {distanceInfo.isDoorstep ? '⚡ Doorstep' : '🛵 On the way'}
+                        <span className="text-[11px] font-bold tracking-wide whitespace-nowrap">
+                            {etaInfo.badgeText}
                         </span>
                     </div>
                 </div>
@@ -278,20 +337,22 @@ export default function DeliveryPartnerCard({
                             </div>
                             <div className="min-w-0">
                                 <span className="text-[11px] font-semibold text-neutral-400 block leading-tight">
-                                    Est. Time
+                                    {isPreparing ? 'Est. Delivery' : 'Est. Time'}
                                 </span>
                                 <div className="flex items-baseline gap-1 mt-0.5">
                                     <span className="text-xl sm:text-2xl font-black text-neutral-900 tracking-tight">
                                         {etaInfo.value}
                                     </span>
-                                    <span className="text-xs font-bold text-neutral-500">
-                                        {etaInfo.unit}
-                                    </span>
+                                    {etaInfo.unit && (
+                                        <span className="text-xs font-bold text-neutral-500">
+                                            {etaInfo.unit}
+                                        </span>
+                                    )}
                                 </div>
                             </div>
                         </div>
 
-                        {/* Distance Card */}
+                        {/* Distance / Status Card */}
                         <div className="bg-white rounded-2xl p-3 border border-neutral-100 shadow-[0_2px_8px_rgba(0,0,0,0.03)] flex items-center gap-3">
                             <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0 border border-sky-100/80">
                                 <svg
@@ -310,17 +371,21 @@ export default function DeliveryPartnerCard({
                             </div>
                             <div className="min-w-0">
                                 <span className="text-[11px] font-semibold text-neutral-400 block leading-tight">
-                                    Distance
+                                    {isPreparing ? 'Order Status' : 'Distance'}
                                 </span>
                                 <div className="flex items-baseline gap-1 mt-0.5">
                                     <span className="text-xl sm:text-2xl font-black text-neutral-900 tracking-tight">
                                         {distanceInfo.value}
                                     </span>
-                                    {distanceInfo.unit && (
+                                    {distanceInfo.unit ? (
                                         <span className="text-xs font-bold text-neutral-500">
                                             {distanceInfo.unit}
                                         </span>
-                                    )}
+                                    ) : isPreparing ? (
+                                        <span className="text-xs font-bold text-emerald-600">
+                                            Packing
+                                        </span>
+                                    ) : null}
                                 </div>
                             </div>
                         </div>
@@ -331,10 +396,10 @@ export default function DeliveryPartnerCard({
                         <div className="flex items-center justify-between text-[11px] font-bold text-neutral-600 mb-2">
                             <span className="flex items-center gap-1.5 text-emerald-700">
                                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping inline-block" />
-                                Live en route
+                                {isPreparing ? 'Store preparing' : 'Live en route'}
                             </span>
                             <span className="text-neutral-500 font-semibold">
-                                {distanceInfo.full}
+                                {isPreparing ? 'Items being packed' : distanceInfo.full}
                             </span>
                         </div>
 
@@ -359,9 +424,9 @@ export default function DeliveryPartnerCard({
 
                         {/* Milestone Footnotes */}
                         <div className="flex items-center justify-between text-[10px] text-neutral-400 font-semibold mt-2.5 px-0.5">
-                            <span>Packed & Dispatched</span>
-                            <span className="text-emerald-700 font-bold">On the way</span>
-                            <span>Doorstep</span>
+                            <span className={isPreparing ? "text-emerald-700 font-bold" : ""}>Packed & Dispatched</span>
+                            <span className={isOutForDelivery && !distanceInfo.isDoorstep ? "text-emerald-700 font-bold" : ""}>On the way</span>
+                            <span className={isOutForDelivery && distanceInfo.isDoorstep ? "text-emerald-700 font-bold" : ""}>Doorstep</span>
                         </div>
                     </div>
                 </div>
@@ -397,7 +462,9 @@ export default function DeliveryPartnerCard({
                         {/* Timer Badge */}
                         <div
                             className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold font-mono tracking-tight border ${
-                                timeLeft < 60
+                                timeLeft <= 0
+                                    ? 'bg-rose-100 border-rose-300 text-rose-800'
+                                    : timeLeft < 60
                                     ? 'bg-rose-50 border-rose-200 text-rose-700 animate-pulse'
                                     : 'bg-white border-neutral-200 text-neutral-700'
                             }`}
@@ -411,14 +478,28 @@ export default function DeliveryPartnerCard({
                                 strokeWidth="2.5"
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
-                                className={timeLeft < 60 ? 'text-rose-500' : 'text-neutral-500'}
+                                className={timeLeft <= 0 ? 'text-rose-700' : timeLeft < 60 ? 'text-rose-500' : 'text-neutral-500'}
                             >
                                 <circle cx="12" cy="12" r="10" />
                                 <polyline points="12 6 12 12 16 14" />
                             </svg>
-                            <span>{formatTime(timeLeft)}</span>
+                            <span>{timeLeft <= 0 ? 'Expired' : formatTime(timeLeft)}</span>
                         </div>
                     </div>
+
+                    {/* Pay on Delivery Reminder for Customer (Cash to Rider) */}
+                    {isCod && (
+                        <div className="mb-2.5 px-3 py-2.5 bg-amber-500/10 border border-amber-300/80 rounded-xl flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                                <span className="text-base">💵</span>
+                                <div>
+                                    <span className="text-[11px] font-black uppercase tracking-wider text-amber-950 block leading-tight">Pay on Delivery</span>
+                                    <span className="text-[10px] text-amber-800 font-medium leading-tight">Keep ₹{totalAmount?.toFixed(2)} cash ready for delivery partner</span>
+                                </div>
+                            </div>
+                            <span className="text-sm font-black text-amber-950 font-mono ml-2">₹{totalAmount?.toFixed(2)}</span>
+                        </div>
+                    )}
 
                     {/* Blinkit-Style OTP Container */}
                     <div className="bg-white rounded-2xl p-3 border border-amber-200/90 shadow-xs space-y-2.5">
@@ -500,26 +581,32 @@ export default function DeliveryPartnerCard({
                             {/* Refresh Button */}
                             {onRefreshOtp && (
                                 <motion.button
-                                    onClick={onRefreshOtp}
-                                    className="ml-2 w-8 h-8 rounded-lg bg-white hover:bg-neutral-50 text-neutral-600 hover:text-neutral-900 border border-neutral-200 flex items-center justify-center transition-all active:scale-95 shadow-xs cursor-pointer shrink-0"
-                                    whileTap={{ rotate: 180 }}
-                                    transition={{ duration: 0.3 }}
-                                    title="Request new OTP"
+                                    onClick={handleRefreshClick}
+                                    disabled={isRequestingOtp}
+                                    className={`ml-2 px-2.5 h-8 rounded-lg text-xs font-bold border flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer shrink-0 ${
+                                        timeLeft <= 0
+                                            ? 'bg-amber-500 hover:bg-amber-600 text-white border-amber-600 animate-bounce'
+                                            : 'bg-white hover:bg-neutral-50 text-neutral-700 border-neutral-200'
+                                    } ${isRequestingOtp ? 'opacity-60 cursor-not-allowed' : 'active:scale-95'}`}
+                                    title={timeLeft <= 0 ? "OTP Expired. Tap to generate new OTP" : "Request new OTP"}
                                     aria-label="Request new OTP"
                                 >
-                                    <svg
-                                        width="14"
-                                        height="14"
+                                    <motion.svg
+                                        width="13"
+                                        height="13"
                                         viewBox="0 0 24 24"
                                         fill="none"
                                         stroke="currentColor"
-                                        strokeWidth="2.3"
+                                        strokeWidth="2.4"
                                         strokeLinecap="round"
                                         strokeLinejoin="round"
+                                        animate={isRequestingOtp ? { rotate: 360 } : { rotate: 0 }}
+                                        transition={isRequestingOtp ? { repeat: Infinity, duration: 0.8, ease: "linear" } : { duration: 0.2 }}
                                     >
                                         <path d="M23 4v6h-6" />
                                         <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
-                                    </svg>
+                                    </motion.svg>
+                                    <span className="text-[11px] font-semibold">{timeLeft <= 0 ? 'Refresh' : ''}</span>
                                 </motion.button>
                             )}
                         </div>

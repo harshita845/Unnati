@@ -72,6 +72,14 @@ const Icons = {
             <polygon points="3 11 22 2 13 21 11 13 3 11" />
         </svg>
     ),
+    QrCode: ({ size = 24, className = "" }) => (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+            <rect x="3" y="3" width="7" height="7" />
+            <rect x="14" y="3" width="7" height="7" />
+            <rect x="14" y="14" width="7" height="7" />
+            <rect x="3" y="14" width="7" height="7" />
+        </svg>
+    ),
     Store: ({ size = 24, className = "" }) => (
         <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
             <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
@@ -124,6 +132,7 @@ export default function DeliveryOrderDetail() {
     const [actionBusy, setActionBusy] = useState(false);
     const [pickupNotice, setPickupNotice] = useState<string | null>(null);
     const [copiedOrderId, setCopiedOrderId] = useState(false);
+    const [cashCollectedConfirmed, setCashCollectedConfirmed] = useState(false);
 
     const handleCopyOrderId = () => {
         if (!order?.orderId) return;
@@ -231,14 +240,22 @@ export default function DeliveryOrderDetail() {
             alert('Please enter OTP');
             return;
         }
+        const isOrderPaid = order?.paymentStatus === 'Paid' || order?.paymentStatus === 'COMPLETED' || order?.paymentStatus === 'Success';
+        const requiresPayment = !isOrderPaid;
+
+        if (requiresPayment && !cashCollectedConfirmed) {
+            alert(`Please collect ₹${order?.totalAmount ?? order?.total} in cash from the customer and tap "Confirm Cash Collected" before entering OTP.`);
+            return;
+        }
         try {
             setOtpVerifying(true);
-            const result = await verifyDeliveryOtp(id, otpValue);
+            const result = await verifyDeliveryOtp(id, otpValue, requiresPayment ? true : undefined, requiresPayment ? 'Cash' : undefined);
             setPickupNotice(null);
             alert(result.message || 'OTP verified successfully. Order marked as delivered.');
             await fetchOrder(); // Refresh order data
             setShowOtpInput(false);
             setOtpValue('');
+            setCashCollectedConfirmed(false);
         } catch (err: any) {
             const message = err.response?.data?.message || err.message || 'Failed to verify OTP';
             if (/expired|No delivery OTP/i.test(message)) {
@@ -464,6 +481,8 @@ export default function DeliveryOrderDetail() {
     const collecting = order.assignedToMe && !terminal && !waitingForStores && remainingStores.length > 0;
     const readyToStart = order.assignedToMe && order.status === 'Picked up';
     const outForDelivery = order.assignedToMe && order.status === 'Out for Delivery';
+    const isPaid = order.paymentStatus === 'Paid' || order.paymentStatus === 'COMPLETED' || order.paymentStatus === 'Success';
+    const isPaymentRequired = !isPaid;
 
     // Progress shown to the rider: accepted -> collected from every store -> out for delivery -> delivered
     const steps = [
@@ -546,6 +565,24 @@ export default function DeliveryOrderDetail() {
                     <Icons.CheckCircle size={18} className="shrink-0 mt-0.5" />
                     <span className="flex-1">{pickupNotice}</span>
                     <button onClick={() => setPickupNotice(null)} className="text-emerald-700 text-xs font-semibold hover:underline">OK</button>
+                </div>
+            )}
+
+            {/* Cash on Delivery Notice for Rider - NO QR CODE */}
+            {isPaymentRequired && !terminal && (
+                <div className="p-4 pb-0 max-w-lg mx-auto">
+                    <div className="bg-amber-50 rounded-2xl p-4 border-2 border-amber-300 shadow-sm flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-full bg-amber-200/90 flex items-center justify-center text-xl shrink-0">
+                                💵
+                            </div>
+                            <div>
+                                <span className="text-xs font-black uppercase tracking-wider text-amber-900 block">Collect Cash on Delivery</span>
+                                <span className="text-xs text-amber-800 font-medium">Customer will pay cash upon arrival</span>
+                            </div>
+                        </div>
+                        <span className="text-lg font-black text-amber-950 font-mono shrink-0">₹{order.totalAmount}</span>
+                    </div>
                 </div>
             )}
 
@@ -740,63 +777,108 @@ export default function DeliveryOrderDetail() {
 
             {/* OTP Input Section Modal */}
             {showOtpInput && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-                    <div className="bg-white rounded-3xl p-6 shadow-2xl border border-neutral-100 w-full max-w-sm flex flex-col items-center text-center animate-in zoom-in-95 duration-200">
-                        {/* Lock / OTP Icon */}
-                        <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-[var(--primary-dark)] flex items-center justify-center mb-4 border border-emerald-100 shadow-inner">
-                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                            </svg>
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
+                    <div className="bg-white rounded-3xl shadow-2xl border border-neutral-100 w-full max-w-sm max-h-[min(92dvh,720px)] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
+                        {/* Scrollable Content Body */}
+                        <div className="overflow-y-auto px-5 pt-5 pb-3 flex-1 flex flex-col items-center text-center w-full">
+                            {/* Header with Close Icon */}
+                            <div className="w-full flex items-center justify-between mb-2">
+                                <div className="w-10 h-10 rounded-xl bg-emerald-50 text-[var(--primary-dark)] flex items-center justify-center border border-emerald-100 shadow-inner">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                                        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                    </svg>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setShowOtpInput(false);
+                                        setOtpValue('');
+                                        setCashCollectedConfirmed(false);
+                                    }}
+                                    className="w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-500 flex items-center justify-center text-lg font-bold transition-colors"
+                                    title="Close"
+                                >
+                                    ✕
+                                </button>
+                            </div>
+
+                            <h3 className="text-lg font-bold text-neutral-900 mb-0.5">Enter Delivery OTP</h3>
+                            <p className="text-[11px] text-neutral-500 mb-3 leading-relaxed">
+                                Ask the customer for the 6-digit verification code shown in their app to confirm delivery.
+                            </p>
+
+                            {/* Doorstep Payment Check & Prompt for Delivery Partner */}
+                            {isPaymentRequired && (
+                                <div className="w-full mb-3 p-3 bg-amber-50 border-2 border-amber-300 rounded-2xl text-left space-y-2">
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-xs font-black text-amber-900 uppercase tracking-wider flex items-center gap-1.5">
+                                            <span>💵</span> Cash to Collect
+                                        </span>
+                                        <span className="text-base font-black text-amber-950 font-mono">₹{order.totalAmount}</span>
+                                    </div>
+                                    <p className="text-[11px] text-amber-800 font-medium leading-tight">
+                                        Collect physical cash from the customer before entering the delivery OTP:
+                                    </p>
+                                    <button
+                                        type="button"
+                                        onClick={() => setCashCollectedConfirmed(!cashCollectedConfirmed)}
+                                        className={`w-full py-2.5 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition-all active:scale-95 ${
+                                            cashCollectedConfirmed
+                                                ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                                                : 'bg-white text-neutral-800 border-amber-300 hover:bg-amber-100/60'
+                                        }`}
+                                    >
+                                        <span>{cashCollectedConfirmed ? `✓ Cash of ₹${order.totalAmount} Collected` : `Confirm Cash of ₹${order.totalAmount} Collected`}</span>
+                                    </button>
+                                </div>
+                            )}
+
+                            <div className="w-full mb-2">
+                                <input
+                                    type="text"
+                                    inputMode="numeric"
+                                    pattern="[0-9]*"
+                                    value={otpValue}
+                                    onChange={(e) => setOtpValue(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                                    placeholder="------"
+                                    className="w-full px-4 py-3 border-2 border-neutral-200 rounded-2xl text-2xl font-bold font-mono text-center tracking-[0.5em] text-neutral-900 focus:outline-none focus:border-[var(--primary-dark)] focus:ring-4 focus:ring-emerald-500/10 transition-all bg-neutral-50/50"
+                                    maxLength={6}
+                                    autoFocus
+                                />
+                            </div>
+
+                            <div className="text-xs text-neutral-500 mb-1 flex items-center justify-center gap-1.5">
+                                <span>Didn't get code?</span>
+                                <button
+                                    type="button"
+                                    onClick={handleSendOtp}
+                                    disabled={otpSending}
+                                    className="font-bold text-[var(--primary-dark)] hover:underline disabled:opacity-50"
+                                >
+                                    {otpSending ? 'Sending…' : 'Resend OTP'}
+                                </button>
+                            </div>
                         </div>
 
-                        <h3 className="text-xl font-bold text-neutral-900 mb-1">Enter Delivery OTP</h3>
-                        <p className="text-xs text-neutral-500 mb-5 leading-relaxed">
-                            Ask the customer for the 6-digit verification code shown in their app to confirm delivery.
-                        </p>
-
-                        <div className="w-full mb-3">
-                            <input
-                                type="text"
-                                inputMode="numeric"
-                                pattern="[0-9]*"
-                                value={otpValue}
-                                onChange={(e) => setOtpValue(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                                placeholder="------"
-                                className="w-full px-4 py-3.5 border-2 border-neutral-200 rounded-2xl text-2xl font-bold font-mono text-center tracking-[0.5em] text-neutral-900 focus:outline-none focus:border-[var(--primary-dark)] focus:ring-4 focus:ring-emerald-500/10 transition-all bg-neutral-50/50"
-                                maxLength={6}
-                                autoFocus
-                            />
-                        </div>
-
-                        <div className="text-xs text-neutral-500 mb-6 flex items-center justify-center gap-1.5">
-                            <span>Didn't get code?</span>
-                            <button
-                                type="button"
-                                onClick={handleSendOtp}
-                                disabled={otpSending}
-                                className="font-bold text-[var(--primary-dark)] hover:underline disabled:opacity-50"
-                            >
-                                {otpSending ? 'Sending…' : 'Resend OTP'}
-                            </button>
-                        </div>
-
-                        <div className="flex gap-3 w-full">
+                        {/* Pinned Action Buttons Container - Always Visible above bottom nav */}
+                        <div className="p-3.5 sm:p-4 bg-white border-t border-neutral-100 flex gap-3 w-full shrink-0">
                             <button
                                 type="button"
                                 onClick={() => {
                                     setShowOtpInput(false);
                                     setOtpValue('');
+                                    setCashCollectedConfirmed(false);
                                 }}
-                                className="flex-1 py-3.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-700 font-bold text-sm transition-colors active:scale-95"
+                                className="flex-1 py-3 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-700 font-bold text-sm transition-colors active:scale-95"
                             >
                                 Cancel
                             </button>
                             <button
                                 type="button"
                                 onClick={handleVerifyOtp}
-                                className="flex-1 py-3.5 rounded-xl bg-[var(--primary-dark)] hover:bg-[var(--primary-darker)] text-white font-bold text-sm transition-all shadow-md shadow-emerald-900/20 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none"
-                                disabled={otpVerifying || otpValue.length !== 6}
+                                className="flex-1 py-3 rounded-xl bg-[var(--primary-dark)] hover:bg-[var(--primary-darker)] text-white font-bold text-sm transition-all shadow-md shadow-emerald-900/20 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none"
+                                disabled={otpVerifying || otpValue.length !== 6 || (isPaymentRequired && !cashCollectedConfirmed)}
                             >
                                 {otpVerifying ? 'Verifying...' : 'Verify OTP'}
                             </button>
@@ -859,10 +941,13 @@ export default function DeliveryOrderDetail() {
                             </button>
                         ) : outForDelivery ? (
                             <button
-                                onClick={() => setShowOtpInput(true)}
+                                onClick={() => {
+                                    setCashCollectedConfirmed(false);
+                                    setShowOtpInput(true);
+                                }}
                                 className="w-full py-3.5 px-4 rounded-xl bg-[var(--primary-dark)] hover:bg-[var(--primary-darker)] text-white font-bold text-sm sm:text-base shadow-md active:scale-[0.98] text-center whitespace-normal break-words transition-all"
                             >
-                                Enter delivery OTP
+                                {isPaymentRequired ? `Collect ₹${order?.totalAmount ?? order?.total} & Enter OTP` : 'Enter delivery OTP'}
                             </button>
                         ) : null}
                     </div>
@@ -878,6 +963,8 @@ export default function DeliveryOrderDetail() {
                     manualPlaceholder="Or type this store's 6-digit pickup code"
                 />
             )}
+
+
         </div>
     );
 }

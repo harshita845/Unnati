@@ -285,6 +285,9 @@ export const getOrderDetails = asyncHandler(async (req: Request, res: Response) 
         });
     }
 
+    const isPaid = order.paymentStatus === 'Paid' || order.paymentStatus === 'COMPLETED' || order.paymentStatus === 'Success';
+    const isPaymentRequired = !isPaid;
+
     const formattedOrder = {
         id: order._id,
         orderId: order.orderNumber,
@@ -297,6 +300,10 @@ export const getOrderDetails = asyncHandler(async (req: Request, res: Response) 
         status: order.status,
         items: mapOrderItems(order.items), // Real populated items
         totalAmount: order.total,
+        paymentMethod: order.paymentMethod,
+        paymentStatus: order.paymentStatus,
+        isCod: isPaymentRequired,
+        cashToCollect: isPaymentRequired ? order.total : 0,
         createdAt: order.createdAt,
         distance: null
     };
@@ -633,7 +640,7 @@ export const sendDeliveryOtp = asyncHandler(async (req: Request, res: Response) 
  */
 export const verifyDeliveryOtpController = asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
-    const { otp } = req.body;
+    const { otp, paymentMode, cashCollected } = req.body;
     const deliveryId = req.user?.userId;
 
     if (!otp) {
@@ -643,6 +650,15 @@ export const verifyDeliveryOtpController = asyncHandler(async (req: Request, res
     const order = await Order.findById(id);
     if (!order) {
         return res.status(404).json({ success: false, message: "Order not found" });
+    }
+
+    const isPaid = order.paymentStatus === 'Paid' || order.paymentStatus === 'COMPLETED' || order.paymentStatus === 'Success';
+    const isPaymentRequired = !isPaid;
+    if (isPaymentRequired && cashCollected !== true && !paymentMode) {
+        return res.status(400).json({
+            success: false,
+            message: `Please collect payment of ₹${order.total.toFixed(2)} (via Cash or UPI QR Code) from the customer and confirm collection before completing delivery.`
+        });
     }
 
     if (order.deliveryBoy && order.deliveryBoy.toString() !== deliveryId) {
@@ -655,8 +671,9 @@ export const verifyDeliveryOtpController = asyncHandler(async (req: Request, res
 
     try {
         const result = await verifyDeliveryOtp(id, otp);
+        const resolvedMode: 'Cash' | 'UPI' = paymentMode === 'UPI' ? 'UPI' : 'Cash';
         // Single settlement path: seller commissions, delivery payout, COD cash
-        const updatedOrder: any = await markOrderDelivered(id, deliveryId);
+        const updatedOrder: any = await markOrderDelivered(id, deliveryId, isPaymentRequired ? resolvedMode : undefined);
         await Order.updateOne({ _id: id }, { $set: { deliveryOtpVerified: true } });
 
         const io = (req.app as any).get("io") || getSocketIO();

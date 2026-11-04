@@ -22,6 +22,7 @@ interface TrackingCallbacks {
     onOtpUpdate?: (data: { deliveryOtp: string; expiresAt?: string | Date }) => void
     onPartnerAccepted?: (partner: any) => void
     onLocationUpdate?: (location: { lat: number; lng: number }, eta: number, distance: number) => void
+    onPaymentUpdate?: (data: { paymentStatus: string; paymentMethod?: string }) => void
 }
 
 interface TrackingData {
@@ -152,8 +153,15 @@ export const useDeliveryTracking = (
                 ...prev,
                 orderStatus: 'Delivered',
                 status: 'delivered',
+                deliveryLocation: null,
+                deliveryOtp: undefined,
             }))
             callbacksRef.current?.onStatusUpdate?.('Delivered')
+        })
+
+        socket.on('order-payment-updated', (data: any) => {
+            console.log('💳 Order payment updated via socket:', data)
+            callbacksRef.current?.onPaymentUpdate?.(data)
         })
 
         socket.on('location-update', (update: LocationUpdate) => {
@@ -175,18 +183,23 @@ export const useDeliveryTracking = (
                 timestamp = new Date();
             }
 
-            setTrackingData(prev => ({
-                ...prev,
-                deliveryLocation: {
-                    lat: update.location.latitude,
-                    lng: update.location.longitude,
-                },
-                eta: update.eta,
-                distance: update.distance,
-                status: update.status,
-                lastUpdate: timestamp,
-                error: null,
-            }))
+            setTrackingData(prev => {
+                if (prev.orderStatus === 'Delivered' || prev.status === 'delivered') {
+                    return prev
+                }
+                return {
+                    ...prev,
+                    deliveryLocation: {
+                        lat: update.location.latitude,
+                        lng: update.location.longitude,
+                    },
+                    eta: update.eta,
+                    distance: update.distance,
+                    status: update.status,
+                    lastUpdate: timestamp,
+                    error: null,
+                }
+            })
 
             callbacksRef.current?.onLocationUpdate?.(
                 { lat: update.location.latitude, lng: update.location.longitude },

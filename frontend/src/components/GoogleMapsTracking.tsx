@@ -1,4 +1,4 @@
-import { useCallback, useRef, useEffect, useState } from 'react'
+import { useCallback, useRef, useEffect, useState, useMemo } from 'react'
 // @ts-ignore - @react-google-maps/api types may not be available
 // MarkerF/PolylineF: the plain Marker/Polyline don't render under React 18 StrictMode
 import { GoogleMap, useJsApiLoader, MarkerF, PolylineF } from '@react-google-maps/api'
@@ -96,8 +96,20 @@ export default function GoogleMapsTracking({
     }, [lastUpdate]);
 
     // Sync routeInfo with parent
+    const lastEmittedRouteInfo = useRef<any>(null);
     useEffect(() => {
-        if (onRouteInfoUpdate) {
+        if (!onRouteInfoUpdate) return;
+        const prev = lastEmittedRouteInfo.current;
+        const hasChanged = (!prev && routeInfo) ||
+            (prev && !routeInfo) ||
+            (prev && routeInfo && (
+                prev.distance !== routeInfo.distance ||
+                prev.duration !== routeInfo.duration ||
+                prev.distanceValue !== routeInfo.distanceValue ||
+                prev.durationValue !== routeInfo.durationValue
+            ));
+        if (hasChanged) {
+            lastEmittedRouteInfo.current = routeInfo;
             onRouteInfoUpdate(routeInfo);
         }
     }, [routeInfo, onRouteInfoUpdate]);
@@ -109,7 +121,7 @@ export default function GoogleMapsTracking({
     })
 
     // Helper to validate coordinates (filters out Null Island / 0,0 and invalid points)
-    const isValidLoc = (loc?: { lat?: number; lng?: number } | null): boolean => {
+    const isValidLoc = (loc?: { lat?: number; lng?: number; name?: string } | null): loc is Location => {
         if (!loc) return false;
         const lat = Number(loc.lat);
         const lng = Number(loc.lng);
@@ -117,78 +129,81 @@ export default function GoogleMapsTracking({
     };
 
     // Combine storeLocation with sellerLocations, filtering valid coordinates
-    const allSellers = (storeLocation ? [storeLocation, ...sellerLocations] : sellerLocations).filter(isValidLoc);
-    const validCustomer = isValidLoc(customerLocation) ? customerLocation : null;
-    const validDelivery = isValidLoc(deliveryLocation) ? deliveryLocation : null;
-    const validRouteOrigin = isValidLoc(routeOrigin) ? routeOrigin : null;
-    const validRouteDest = isValidLoc(routeDestination) ? routeDestination : null;
+    const sellerLocationsJson = JSON.stringify(sellerLocations);
+    const allSellers = useMemo(() => {
+        return (storeLocation ? [storeLocation, ...sellerLocations] : sellerLocations).filter(isValidLoc);
+    }, [storeLocation?.lat, storeLocation?.lng, sellerLocationsJson]);
+
+    const validCustomer = useMemo(() => isValidLoc(customerLocation) ? customerLocation : null, [customerLocation?.lat, customerLocation?.lng]);
+    const validDelivery = useMemo(() => isValidLoc(deliveryLocation) ? deliveryLocation : null, [deliveryLocation?.lat, deliveryLocation?.lng]);
+    const validRouteOrigin = useMemo(() => isValidLoc(routeOrigin) ? routeOrigin : null, [routeOrigin?.lat, routeOrigin?.lng]);
+    const validRouteDest = useMemo(() => isValidLoc(routeDestination) ? routeDestination : null, [routeDestination?.lat, routeDestination?.lng]);
 
     // Only used for the first frame before any real location is known: centre of India, zoomed out by the map
-    const defaultCenter = { lat: 22.9734, lng: 78.6569 };
+    const defaultCenter = useMemo(() => ({ lat: 22.9734, lng: 78.6569 }), []);
 
     // Center will be updated dynamically based on valid locations
     const center = validDelivery || (allSellers.length > 0 ? allSellers[0] : (validCustomer || defaultCenter));
 
     // Combined path for fallback polyline
-    const path = [
+    const path = useMemo(() => [
         ...allSellers,
         ...(validDelivery ? [validDelivery] : []),
         ...(validCustomer ? [validCustomer] : [])
-    ];
+    ], [allSellers, validDelivery, validCustomer]);
 
-    // Auto-center and fit bounds when location or route changes
+    // Auto-center and fit bounds once initially, then preserve viewport unless explicitly recentered
     useEffect(() => {
         if (!isLoaded || !mapRef.current || userHasInteracted || !window.google?.maps) return;
+        if (hasInitialBoundsFitted.current) return; // Prevent continuous viewport recalculation during live animation
 
         const bounds = new window.google.maps.LatLngBounds();
         let hasPoints = false;
 
-        // Add valid delivery location
+        // Include delivery location
         if (validDelivery) {
             bounds.extend(validDelivery);
             hasPoints = true;
         }
 
-        // Add valid route points if visible
-        if (showRoute && validRouteOrigin && validRouteDest) {
-            bounds.extend(validRouteOrigin);
-            bounds.extend(validRouteDest);
-            routeWaypoints.filter(isValidLoc).forEach(wp => bounds.extend(wp));
+        // Include customer location
+        if (validCustomer) {
+            bounds.extend(validCustomer);
             hasPoints = true;
-        } else {
-            // Add valid seller and customer locations
-            allSellers.forEach(s => {
-                bounds.extend(s);
-                hasPoints = true;
-            });
-            if (validCustomer) {
-                bounds.extend(validCustomer);
-                hasPoints = true;
-            }
         }
+
+        // Include all sellers/stores
+        allSellers.forEach(s => {
+            bounds.extend(s);
+            hasPoints = true;
+        });
+
+        // Include waypoints if any
+        routeWaypoints.filter(isValidLoc).forEach(wp => {
+            bounds.extend(wp);
+            hasPoints = true;
+        });
 
         if (hasPoints) {
             if (mapRef.current._setProgrammaticChange) {
                 mapRef.current._setProgrammaticChange(true);
             }
 
-            // If in full screen or focusing on delivery boy
-            if (validDelivery && (isFullScreen || !showRoute)) {
-                mapRef.current.panTo(validDelivery);
-                if (!hasInitialBoundsFitted.current || isFullScreen) {
-                    mapRef.current.setZoom(isFullScreen ? 17 : 15);
-                    hasInitialBoundsFitted.current = true;
+            mapRef.current.fitBounds(bounds, {
+                top: 55,
+                bottom: 55,
+                left: 55,
+                right: 55
+            });
+
+            // Prevent over-zooming when points are very close (< 100m)
+            const listener = window.google.maps.event.addListenerOnce(mapRef.current, 'idle', () => {
+                if (mapRef.current && mapRef.current.getZoom() > 16) {
+                    mapRef.current.setZoom(16);
                 }
-            } else {
-                // Fit to include everything (route + locations)
-                mapRef.current.fitBounds(bounds, {
-                    top: 50,
-                    bottom: 50,
-                    left: 50,
-                    right: 50
-                });
-                hasInitialBoundsFitted.current = true;
-            }
+            });
+
+            hasInitialBoundsFitted.current = true;
 
             if (mapRef.current._setProgrammaticChange) {
                 setTimeout(() => mapRef.current._setProgrammaticChange(false), 500);
@@ -202,25 +217,25 @@ export default function GoogleMapsTracking({
     const handleRecenter = () => {
         setUserHasInteracted(false);
         hasInitialBoundsFitted.current = false;
-        if (mapRef.current) {
-            if (deliveryLocation && (isFullScreen || !showRoute)) {
-                mapRef.current.panTo(deliveryLocation);
-                mapRef.current.setZoom(isFullScreen ? 17 : 15);
+        if (mapRef.current && window.google?.maps) {
+            const bounds = new window.google.maps.LatLngBounds();
+            let count = 0;
+            if (validDelivery) { bounds.extend(validDelivery); count++; }
+            if (validCustomer) { bounds.extend(validCustomer); count++; }
+            allSellers.forEach(s => { bounds.extend(s); count++; });
+            routeWaypoints.filter(isValidLoc).forEach(wp => { bounds.extend(wp); count++; });
+
+            if (count > 0) {
+                mapRef.current.fitBounds(bounds, { top: 55, bottom: 55, left: 55, right: 55 });
+                const listener = window.google.maps.event.addListenerOnce(mapRef.current, 'idle', () => {
+                    if (mapRef.current && mapRef.current.getZoom() > 16) {
+                        mapRef.current.setZoom(16);
+                    }
+                });
                 hasInitialBoundsFitted.current = true;
             } else {
-                const bounds = new window.google.maps.LatLngBounds();
-                if (deliveryLocation) bounds.extend(deliveryLocation);
-                if (showRoute && routeOrigin && routeDestination) {
-                    bounds.extend(routeOrigin);
-                    bounds.extend(routeDestination);
-                    routeWaypoints.forEach(wp => bounds.extend(wp));
-                } else {
-                    if (storeLocation) bounds.extend(storeLocation);
-                    sellerLocations.forEach(s => bounds.extend(s));
-                    bounds.extend(customerLocation);
-                }
-                mapRef.current.fitBounds(bounds, { top: 50, bottom: 50, left: 50, right: 50 });
-                hasInitialBoundsFitted.current = true;
+                mapRef.current.panTo(defaultCenter);
+                mapRef.current.setZoom(14);
             }
         }
     };
@@ -328,10 +343,6 @@ export default function GoogleMapsTracking({
                 destination: destination,
                 waypoints: googleWaypoints,
                 travelMode: window.google.maps.TravelMode.DRIVING,
-                drivingOptions: {
-                    departureTime: new Date(),
-                    trafficModel: 'bestguess'
-                },
                 optimizeWaypoints: true,
             },
             (result: any, status: any) => {
@@ -587,40 +598,32 @@ export default function GoogleMapsTracking({
                     ]
                 }}
             >
-                {/* Customer Marker */}
+                {/* Customer Marker: Clear Home Pin */}
                 <MarkerF
                     position={customerLocation}
-                    icon={showRoute && routeDestination?.lat === customerLocation.lat ? {
-                        path: window.google?.maps?.SymbolPath?.CIRCLE || 0,
-                        scale: 10,
-                        fillColor: '#3b82f6',
-                        fillOpacity: 1,
-                        strokeWeight: 3,
-                        strokeColor: '#ffffff',
-                    } : {
-                        url: `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><text x="8" y="32" font-size="32">📍</text></svg>')}`,
-                        scaledSize: window.google?.maps?.Size ? new window.google.maps.Size(40, 40) : undefined
+                    icon={{
+                        url: `data:image/svg+xml,${encodeURIComponent(
+                            '<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44"><path d="M22 2C13.7 2 7 8.7 7 17c0 10.5 13 24 14.2 25.2.4.4 1.1.4 1.5 0C24 41 37 27.5 37 17c0-8.3-6.7-15-15-15z" fill="#EF4444" stroke="#ffffff" stroke-width="2"/><circle cx="22" cy="17" r="8" fill="#ffffff"/><path d="M19 19v-4l3-2.5 3 2.5v4h-2v-2.5h-2v2.5z" fill="#EF4444"/></svg>'
+                        )}`,
+                        scaledSize: window.google?.maps?.Size ? new window.google.maps.Size(42, 42) : undefined,
+                        anchor: window.google?.maps?.Point ? new window.google.maps.Point(21, 42) : undefined
                     } as any}
-                    title="Delivery Address"
+                    title="Delivery Address (Your Home)"
                 />
 
-                {/* Seller Markers */}
+                {/* Seller Store Markers */}
                 {allSellers.map((seller, index) => (
                     <MarkerF
                         key={`seller-${index}`}
                         position={seller}
-                        icon={showRoute && routeDestination?.lat === seller.lat ? {
-                            path: window.google?.maps?.SymbolPath?.CIRCLE || 0,
-                            scale: 10,
-                            fillColor: '#236B34',
-                            fillOpacity: 1,
-                            strokeWeight: 3,
-                            strokeColor: '#ffffff',
-                        } : {
-                            url: `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><text x="8" y="32" font-size="32">🏪</text></svg>')}`,
-                            scaledSize: window.google?.maps?.Size ? new window.google.maps.Size(40, 40) : undefined
+                        icon={{
+                            url: `data:image/svg+xml,${encodeURIComponent(
+                                '<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44"><path d="M22 2C13.7 2 7 8.7 7 17c0 10.5 13 24 14.2 25.2.4.4 1.1.4 1.5 0C24 41 37 27.5 37 17c0-8.3-6.7-15-15-15z" fill="#15803D" stroke="#ffffff" stroke-width="2"/><circle cx="22" cy="17" r="8" fill="#ffffff"/><text x="22" y="21" font-size="11" text-anchor="middle">🏪</text></svg>'
+                            )}`,
+                            scaledSize: window.google?.maps?.Size ? new window.google.maps.Size(42, 42) : undefined,
+                            anchor: window.google?.maps?.Point ? new window.google.maps.Point(21, 42) : undefined
                         } as any}
-                        title={seller.name || "Seller Shop"}
+                        title={seller.name || "Seller Store"}
                     />
                 ))}
 

@@ -421,7 +421,7 @@ export const verifyOnlinePayment = async (req: Request, res: Response) => {
         }
 
         let verifiedPaymentId: string | null = null;
-        if (order.paymentGateway === 'Razorpay' || order.paymentMethod === 'Razorpay') {
+        if (order.paymentGateway === 'Razorpay' || order.paymentMethod === 'Razorpay' || razorpaySignature) {
             if (razorpayOrderId === order.gatewayOrderId && isValidRazorpaySignature(order.gatewayOrderId, paymentId, razorpaySignature)) {
                 verifiedPaymentId = paymentId;
             }
@@ -434,7 +434,30 @@ export const verifyOnlinePayment = async (req: Request, res: Response) => {
         }
 
         const { order: paidOrder, alreadyConfirmed } = await confirmOnlinePayment(String(order._id), verifiedPaymentId);
-        if (!alreadyConfirmed) await notifyNewOrder(req, paidOrder._id);
+        if (!alreadyConfirmed && paidOrder.status === 'Received') await notifyNewOrder(req, paidOrder._id);
+
+        const io = (req.app as any).get("io") || getSocketIO();
+        if (io) {
+            io.to(`order-${orderId}`).emit('order-payment-updated', {
+                orderId,
+                paymentStatus: 'Paid',
+                paymentMethod: 'Online',
+            });
+            io.to(`order-${orderId}`).emit('orderUpdated', {
+                orderId,
+                status: paidOrder.status,
+                order: paidOrder,
+            });
+            if (paidOrder.deliveryBoy) {
+                io.to(`delivery-${paidOrder.deliveryBoy}`).emit('orderUpdated', {
+                    orderId,
+                    status: paidOrder.status,
+                    order: paidOrder,
+                });
+            }
+            io.to("admin-notifications").emit("orderUpdated", { orderId, status: paidOrder.status, order: paidOrder });
+            notifySellersOfOrderUpdate(io, paidOrder, 'STATUS_UPDATE');
+        }
 
         return res.status(200).json({ success: true, message: "Payment verified", data: paidOrder });
     } catch (error: any) {
@@ -466,12 +489,21 @@ export const retryOrderPayment = async (req: Request, res: Response) => {
         const { id } = req.params;
         const userId = req.user!.userId;
 
-        const order: any = await Order.findOne({ _id: id, customer: userId });
+        if (!id || !mongoose.isValidObjectId(id)) {
+            return res.status(400).json({ success: false, message: "Invalid order ID" });
+        }
+
+        // Lookup order by ID and verify customer ownership (supporting ObjectId & string comparison)
+        const order: any = await Order.findById(id);
         if (!order) {
             return res.status(404).json({ success: false, message: "Order not found" });
         }
 
-        if (order.paymentStatus === "Paid") {
+        if (String(order.customer) !== String(userId)) {
+            return res.status(403).json({ success: false, message: "You are not authorized to pay for this order" });
+        }
+
+        if (order.paymentStatus === "Paid" || order.paymentStatus === "COMPLETED" || order.paymentStatus === "Success") {
             return res.status(200).json({ success: true, message: "Order is already paid", alreadyPaid: true });
         }
 
@@ -479,13 +511,24 @@ export const retryOrderPayment = async (req: Request, res: Response) => {
             return res.status(400).json({ success: false, message: `Cannot pay for a ${order.status.toLowerCase()} order` });
         }
 
+        const orderAmount = Number(order.total ?? order.totalAmount ?? 0);
+        if (orderAmount <= 0) {
+            return res.status(400).json({ success: false, message: "Order has invalid amount" });
+        }
+
         const customer = await Customer.findById(userId).select('name email phone');
         const orderId = String(order._id);
 
-        const method = order.paymentGateway || order.paymentMethod || 'Razorpay';
-        if (method === 'Razorpay' || method === 'Online') {
-            const razorpayOrder = await createRazorpayOrder(order.total, order.orderNumber, orderId);
-            await Order.updateOne({ _id: order._id }, { $set: { gatewayOrderId: razorpayOrder.id } });
+        const hasRazorpay = !!(process.env.RAZORPAY_KEY_ID || "").trim() && !!(process.env.RAZORPAY_KEY_SECRET || "").trim();
+        const hasCashfree = !!process.env.CASHFREE_APP_ID && !!process.env.CASHFREE_SECRET_KEY;
+
+        // Prefer Razorpay if configured; use Cashfree only if explicitly configured
+        const gateway = hasRazorpay ? 'Razorpay' : (hasCashfree ? 'Cashfree' : 'Razorpay');
+
+        if (gateway === 'Razorpay') {
+            const receipt = String(order.orderNumber || orderId).slice(0, 40);
+            const razorpayOrder = await createRazorpayOrder(orderAmount, receipt, orderId);
+            await Order.updateOne({ _id: order._id }, { $set: { gatewayOrderId: razorpayOrder.id, paymentGateway: 'Razorpay' } });
 
             return res.status(200).json({
                 success: true,
@@ -493,8 +536,8 @@ export const retryOrderPayment = async (req: Request, res: Response) => {
                     gateway: 'Razorpay',
                     orderId: order._id,
                     razorpayOrderId: razorpayOrder.id,
-                    amount: order.total,
-                    key: process.env.RAZORPAY_KEY_ID,
+                    amount: orderAmount,
+                    key: (process.env.RAZORPAY_KEY_ID || '').trim(),
                     customer: {
                         name: customer?.name || order.customerName || "",
                         email: customer?.email || order.customerEmail || "",
@@ -504,30 +547,37 @@ export const retryOrderPayment = async (req: Request, res: Response) => {
             });
         }
 
-        const cashfreeOrder = await createCashfreeOrder({
-            amount: order.total,
-            orderId,
-            customerId: String(userId),
-            email: customer?.email || order.customerEmail || "",
-            phone: customer?.phone || order.customerPhone || "",
-        });
-        await Order.updateOne({ _id: order._id }, { $set: { gatewayOrderId: cashfreeOrder.cfOrderId } });
+        if (gateway === 'Cashfree') {
+            const cashfreeOrder = await createCashfreeOrder({
+                amount: orderAmount,
+                orderId,
+                customerId: String(userId),
+                email: customer?.email || order.customerEmail || "",
+                phone: customer?.phone || order.customerPhone || "",
+            });
+            await Order.updateOne({ _id: order._id }, { $set: { gatewayOrderId: cashfreeOrder.cfOrderId, paymentGateway: 'Cashfree' } });
 
-        return res.status(200).json({
-            success: true,
-            data: {
-                gateway: 'Cashfree',
-                orderId: order._id,
-                paymentSessionId: cashfreeOrder.paymentSessionId,
-                amount: order.total,
-                isSandbox: process.env.CASHFREE_MODE !== 'production'
-            }
+            return res.status(200).json({
+                success: true,
+                data: {
+                    gateway: 'Cashfree',
+                    orderId: order._id,
+                    paymentSessionId: cashfreeOrder.paymentSessionId,
+                    amount: orderAmount,
+                    isSandbox: process.env.CASHFREE_MODE !== 'production'
+                }
+            });
+        }
+
+        return res.status(503).json({
+            success: false,
+            message: "Online payment gateway is not configured"
         });
     } catch (error: any) {
         console.error("Error retrying order payment:", error);
         return res.status(500).json({
             success: false,
-            message: "Failed to initiate payment for this order",
+            message: error.message || "Failed to initiate payment for this order",
             error: error.message
         });
     }

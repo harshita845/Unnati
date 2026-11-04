@@ -120,9 +120,9 @@ export const sendDeliveryOtp = async (id: string) => {
     }
 };
 
-export const verifyDeliveryOtp = async (id: string, otp: string) => {
+export const verifyDeliveryOtp = async (id: string, otp: string, cashCollected?: boolean, paymentMode?: 'Cash' | 'UPI') => {
     try {
-        const response = await api.post(`${BASE_URL}/orders/${id}/verify-delivery-otp`, { otp });
+        const response = await api.post(`${BASE_URL}/orders/${id}/verify-delivery-otp`, { otp, cashCollected, paymentMode });
         return response.data;
     } catch (error) {
         throw handleApiError(error);
