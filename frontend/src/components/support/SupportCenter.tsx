@@ -44,7 +44,8 @@ export default function SupportCenter({
 }) {
   const [params, setParams] = useSearchParams();
   const openId = params.get("ticket");
-  const creating = params.get("new") === "1";
+  const orderParam = params.get("orderId") || params.get("orderRef") || "";
+  const creating = params.get("new") === "1" || (!!orderParam && !openId);
 
   const [tab, setTab] = useState("All");
   const [list, setList] = useState<TicketList | null>(null);
@@ -56,6 +57,8 @@ export default function SupportCenter({
     const p = new URLSearchParams(params);
     p.delete("ticket");
     p.delete("new");
+    p.delete("orderId");
+    p.delete("orderRef");
     if (next.ticket) p.set("ticket", next.ticket);
     if (next.new) p.set("new", "1");
     setParams(p);
@@ -98,7 +101,7 @@ export default function SupportCenter({
   }, [openId, loadTicket]);
 
   if (creating) {
-    return <NewTicketForm accent={accent} showPriority={showPriority} onCancel={() => go({})} onCreated={(t) => go({ ticket: t._id })} />;
+    return <NewTicketForm accent={accent} showPriority={showPriority} initialOrderRef={orderParam} onCancel={() => go({})} onCreated={(t) => go({ ticket: t._id })} />;
   }
 
   if (openId) {
@@ -232,18 +235,20 @@ export default function SupportCenter({
 function NewTicketForm({
   accent,
   showPriority,
+  initialOrderRef = "",
   onCancel,
   onCreated,
 }: {
   accent: string;
   showPriority: boolean;
+  initialOrderRef?: string;
   onCancel: () => void;
   onCreated: (t: Ticket) => void;
 }) {
-  const [subject, setSubject] = useState("");
+  const [subject, setSubject] = useState(initialOrderRef ? `Issue with order ${initialOrderRef}` : "");
   const [category, setCategory] = useState<string>("Order");
   const [priority, setPriority] = useState<TicketPriority>("Medium");
-  const [orderRef, setOrderRef] = useState("");
+  const [orderRef, setOrderRef] = useState(initialOrderRef);
   const [message, setMessage] = useState("");
   const [images, setImages] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);

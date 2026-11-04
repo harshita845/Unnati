@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Suspense, lazy, startTransition } from "react";
 import { MotionConfig } from "framer-motion";
 import { CartProvider } from "./context/CartContext";
@@ -709,6 +709,7 @@ function App() {
                             <Route path="/about-us" element={<AboutUs />} />
                             <Route path="/faq" element={<FAQ />} />
                             <Route path="/support" element={<Support />} />
+                            <Route path="/help" element={<Support />} />
                             <Route path="/wishlist" element={<Wishlist />} />
                             <Route path="/categories" element={<Categories />} />
                             <Route path="/category/:id" element={<Category />} />
@@ -736,6 +737,7 @@ function App() {
                             <Route path="/deal-of-the-day" element={<DealOfTheDayPage />} />
                             <Route path="/lowest-prices-ever" element={<LowestPricesEverPage />} />
                             <Route path="/new-arrivals" element={<NewArrivalsPage />} />
+                            <Route path="*" element={<Navigate to="/" replace />} />
                           </Routes>
                         </Suspense>
                       </AppLayout>
