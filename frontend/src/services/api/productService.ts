@@ -29,11 +29,21 @@ export interface ProductVariation {
   wholesalePrice?: number;
   tieredPrices?: { minQty: number; price: number }[];
   image?: string;
+  isDualInventory?: boolean;
+  standardRollSize?: number;
+  rollSizeUnit?: string;
+  sealedStock?: number;
+  openRollBalance?: number;
 }
 
 export interface Product {
   _id: string;
   productName: string;
+  isDualInventory?: boolean;
+  standardRollSize?: number;
+  rollSizeUnit?: string;
+  sealedStock?: number;
+  openRollBalance?: number;
   seller: string | any; // Updated to allow populated object
   headerCategoryId?: string | any; // Updated to allow populated object
   category?: string | any; // Updated to allow populated object

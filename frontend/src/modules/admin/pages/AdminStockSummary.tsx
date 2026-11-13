@@ -579,7 +579,14 @@ const AdminStockSummary = () => {
                             className="w-20 px-2 py-1 text-sm border border-gray-200 rounded focus:border-pink-500 focus:ring-1 focus:ring-pink-500 outline-none font-bold text-[var(--primary-darker)]"
                           />
                         ) : (
-                          <span className="text-sm font-bold text-[var(--primary-darker)]">{item.quantity}</span>
+                          <div>
+                            <span className="text-sm font-bold text-[var(--primary-darker)]">{item.quantity}</span>
+                            {item.isDualInventory && (
+                              <div className="text-[10px] text-gray-500 whitespace-nowrap mt-0.5">
+                                {item.sealedStock || 0} Rolls + {item.openRollBalance || 0} {item.rollSizeUnit || item.uom}
+                              </div>
+                            )}
+                          </div>
                         )}
                       </td>
                       <td className="px-3 py-3">

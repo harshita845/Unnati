@@ -685,15 +685,157 @@ export default function VariantCard({
               />
             </FormField>
           )}
-          <FormField label="Stock" required>
+          <FormField
+            label={variant.isDualInventory ? `Total Stock (${variant.rollSizeUnit || "Units"})` : "Stock"}
+            required
+            hint={variant.isDualInventory ? "Auto-computed from Rolls × Roll Size + Loose" : undefined}
+          >
             <input
               type="number"
-              className={inputClass}
+              className={`${inputClass} ${variant.isDualInventory ? "bg-slate-100 font-semibold text-slate-700 cursor-not-allowed" : ""}`}
               value={variant.stock}
-              onChange={(e) => patch({ stock: e.target.value })}
+              readOnly={Boolean(variant.isDualInventory)}
+              onChange={(e) => {
+                if (!variant.isDualInventory) {
+                  patch({ stock: e.target.value });
+                }
+              }}
               placeholder="0"
             />
           </FormField>
+        </div>
+
+        {/* Dual-Level (Roll + Loose) Inventory Toggle & Breakdown */}
+        <div className="rounded-xl border border-violet-200 bg-violet-50/50 p-4 space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-semibold text-slate-800">
+                  Dual-Level Inventory (Roll + Loose)
+                </span>
+                <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-semibold text-violet-700">
+                  Hardware / Electrical
+                </span>
+              </div>
+              <p className="text-xs text-slate-500">
+                Track full sealed rolls &amp; loose cut length (feet, meters, yards) with auto-unbundling at checkout.
+              </p>
+            </div>
+            <label className="relative inline-flex items-center cursor-pointer shrink-0">
+              <input
+                type="checkbox"
+                className="sr-only peer"
+                checked={Boolean(variant.isDualInventory)}
+                onChange={(e) => {
+                  const enabled = e.target.checked;
+                  const rollSize = Number(variant.standardRollSize) || 90;
+                  const sealed = Number(variant.sealedStock) || 0;
+                  const loose = Number(variant.openRollBalance) || 0;
+                  patch({
+                    isDualInventory: enabled,
+                    standardRollSize: variant.standardRollSize || "90",
+                    rollSizeUnit: variant.rollSizeUnit || "Feet",
+                    stock: enabled ? String(sealed * rollSize + loose) : variant.stock,
+                  });
+                }}
+              />
+              <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-violet-600"></div>
+            </label>
+          </div>
+
+          {variant.isDualInventory && (
+            <div className="pt-2 border-t border-violet-200/70 space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <FormField label="Roll Length / Size" required hint="Length per sealed roll">
+                  <input
+                    type="number"
+                    min="1"
+                    className={inputClass}
+                    value={variant.standardRollSize || ""}
+                    placeholder="e.g. 90"
+                    onChange={(e) => {
+                      const rollSize = Number(e.target.value) || 0;
+                      const sealed = Number(variant.sealedStock) || 0;
+                      const loose = Number(variant.openRollBalance) || 0;
+                      patch({
+                        standardRollSize: e.target.value,
+                        stock: String(sealed * rollSize + loose),
+                      });
+                    }}
+                  />
+                </FormField>
+
+                <FormField label="Measurement Unit" required>
+                  <select
+                    className={selectClass}
+                    value={variant.rollSizeUnit || "Feet"}
+                    onChange={(e) => patch({ rollSizeUnit: e.target.value })}
+                  >
+                    <option value="Feet">Feet (ft)</option>
+                    <option value="Meters">Meters (m)</option>
+                    <option value="Yards">Yards (yd)</option>
+                    <option value="Inches">Inches (in)</option>
+                    <option value="Centimeters">Centimeters (cm)</option>
+                  </select>
+                </FormField>
+
+                <FormField label="Sealed Rolls in Stock" required hint="Full unopened rolls">
+                  <input
+                    type="number"
+                    min="0"
+                    className={inputClass}
+                    value={variant.sealedStock ?? ""}
+                    placeholder="0"
+                    onChange={(e) => {
+                      const sealed = Number(e.target.value) || 0;
+                      const rollSize = Number(variant.standardRollSize) || 1;
+                      const loose = Number(variant.openRollBalance) || 0;
+                      patch({
+                        sealedStock: e.target.value,
+                        stock: String(sealed * rollSize + loose),
+                      });
+                    }}
+                  />
+                </FormField>
+
+                <FormField label="Open Roll Balance" required hint="Loose length left in opened roll">
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    className={inputClass}
+                    value={variant.openRollBalance ?? ""}
+                    placeholder="0"
+                    onChange={(e) => {
+                      const loose = Number(e.target.value) || 0;
+                      const sealed = Number(variant.sealedStock) || 0;
+                      const rollSize = Number(variant.standardRollSize) || 1;
+                      patch({
+                        openRollBalance: e.target.value,
+                        stock: String(sealed * rollSize + loose),
+                      });
+                    }}
+                  />
+                </FormField>
+              </div>
+
+              {/* Calculated Stock Summary Callout */}
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white p-3 border border-violet-200">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-xs font-semibold text-violet-900">Live Breakdown:</span>
+                  <span className="inline-flex items-center rounded-md bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">
+                    📦 {Number(variant.sealedStock) || 0} Sealed Rolls
+                  </span>
+                  <span className="inline-flex items-center rounded-md bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">
+                    ✂️ {Number(variant.openRollBalance) || 0} {variant.rollSizeUnit || "Feet"} Loose
+                  </span>
+                </div>
+                <div className="text-xs font-bold text-emerald-700">
+                  Total Sellable: {(Number(variant.sealedStock) || 0) * (Number(variant.standardRollSize) || 0) + (Number(variant.openRollBalance) || 0)} {variant.rollSizeUnit || "Feet"}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         {isFieldEnabled("basic", "item_code") && (

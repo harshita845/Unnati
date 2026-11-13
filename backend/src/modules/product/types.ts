@@ -22,6 +22,12 @@ export interface ProductVariant {
   galleryImages?: string[];
   /** @deprecated use mainImage */
   image?: string;
+  // Dual-Level (Roll + Loose) Inventory
+  isDualInventory?: boolean;
+  standardRollSize?: number;
+  rollSizeUnit?: string;
+  sealedStock?: number;
+  openRollBalance?: number;
 }
 
 export interface ProductListingComputed {

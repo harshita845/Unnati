@@ -240,7 +240,7 @@ export const createPOSOrder = asyncHandler(
                        String(product._id),
                        variantId,
                        soldQty,
-                       { session }
+                       { session, referenceId: String(order._id), sellerId: String(sellerId) }
                    );
 
                    if (decremented) {

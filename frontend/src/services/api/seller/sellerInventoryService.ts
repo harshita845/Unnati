@@ -29,6 +29,11 @@ export interface StockSummaryData {
   brand: string;
   expiryDate: string;
   imageUrl: string;
+  isDualInventory?: boolean;
+  standardRollSize?: number;
+  rollSizeUnit?: string;
+  sealedStock?: number;
+  openRollBalance?: number;
 }
 
 export interface GetStockSummaryParams {

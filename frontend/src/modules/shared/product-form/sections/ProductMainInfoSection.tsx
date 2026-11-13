@@ -8,6 +8,7 @@ import { getShops, Shop } from "../../../../services/api/productService";
 import { compressVideo } from "../../../../utils/videoCompressor";
 import { uploadVideo } from "../../../../services/api/uploadService";
 import { getStorageLocationHierarchy } from "../../../../services/api/storageLocationService";
+import { getSellers } from "../../../../services/api/admin/adminSellerService";
 
 const DEFAULT_STORAGE_LOCATIONS: Record<string, Record<string, Record<string, string[]>>> = {
   "Mumbai": {
@@ -66,7 +67,21 @@ export default function ProductMainInfoSection({
   const [brands, setBrands] = useState<Brand[]>([]);
   const [loadingBrands, setLoadingBrands] = useState(true);
   const [shops, setShops] = useState<Shop[]>([]);
+  const [sellers, setSellers] = useState<any[]>([]);
+  const [loadingSellers, setLoadingSellers] = useState(false);
   const [storageLocations, setStorageLocations] = useState<Record<string, Record<string, Record<string, string[]>>>>(DEFAULT_STORAGE_LOCATIONS);
+
+  useEffect(() => {
+    if (showSellerPicker) {
+      setLoadingSellers(true);
+      getSellers()
+        .then((res: any) => {
+          if (res?.data) setSellers(res.data);
+        })
+        .catch((err) => console.error("Error fetching sellers:", err))
+        .finally(() => setLoadingSellers(false));
+    }
+  }, [showSellerPicker]);
 
   useEffect(() => {
     let isMounted = true;
@@ -357,13 +372,20 @@ export default function ProductMainInfoSection({
             {yesNoSelect(mainInfo.isEnquiryOnly, (v) => onChange({ isEnquiryOnly: v }))}
           </FormField>
           {showSellerPicker && (
-            <FormField label="Seller ID">
-              <input
-                className={inputClass}
+            <FormField label="Assigned Store / Seller" hint="Select which store owns and sells this product">
+              <select
+                className={selectClass}
                 value={mainInfo.seller}
                 onChange={(e) => onChange({ seller: e.target.value })}
-                placeholder="Seller ObjectId"
-              />
+                disabled={loadingSellers}
+              >
+                <option value="">-- Admin Store (Default) --</option>
+                {sellers.map((s) => (
+                  <option key={s._id} value={s._id}>
+                    {s.storeName || s.sellerName} ({s.city || s.email || s.phone || "Seller"})
+                  </option>
+                ))}
+              </select>
             </FormField>
           )}
         </div>

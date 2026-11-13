@@ -6,10 +6,11 @@ export interface IStockLedger extends Document {
   sku: string;
   quantity: number;
   type: "IN" | "OUT";
-  source: "POS" | "RETURN" | "EXCHANGE" | "MANUAL" | "RESTOCK" | "POS_CANCEL" | "ORDER_EDIT_RESTORE" | "ORDER_EDIT_DEDUCT" | "ORDER_DELETE" | "POS_DELETE" | "LOSS" | "DAMAGE" | "ADJUSTMENT" | "TRANSFER" | "REPACK";
+  source: "POS" | "RETURN" | "EXCHANGE" | "MANUAL" | "RESTOCK" | "POS_CANCEL" | "ORDER_EDIT_RESTORE" | "ORDER_EDIT_DEDUCT" | "ORDER_DELETE" | "POS_DELETE" | "LOSS" | "DAMAGE" | "ADJUSTMENT" | "TRANSFER" | "REPACK" | "AUTO_UNBUNDLE";
   referenceId?: mongoose.Types.ObjectId; // Order ID or special marker
   previousStock: number;
   newStock: number;
+  notes?: string;
   admin?: mongoose.Types.ObjectId;
   seller?: mongoose.Types.ObjectId;
   createdAt: Date;
@@ -57,7 +58,9 @@ const StockLedgerSchema = new Schema<IStockLedger>(
         "ADJUSTMENT",
         "TRANSFER",
         // bulk stock repacked into smaller packs (an internal movement, not a sale or purchase)
-        "REPACK"
+        "REPACK",
+        // sealed roll auto-opened to fulfil a loose-length sale
+        "AUTO_UNBUNDLE"
       ],
       required: true,
     },
@@ -71,6 +74,10 @@ const StockLedgerSchema = new Schema<IStockLedger>(
     newStock: {
       type: Number,
       required: true,
+    },
+    notes: {
+      type: String,
+      trim: true,
     },
     admin: {
       type: Schema.Types.ObjectId,

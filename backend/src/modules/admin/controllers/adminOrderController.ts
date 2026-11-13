@@ -835,7 +835,7 @@ export const updateOrderItems = asyncHandler(
             String(product._id),
             resolvedVariantId,
             quantity,
-            { session }
+            { session, referenceId: String(order._id) }
           );
 
           if (decremented) {
@@ -1792,7 +1792,7 @@ export const createPOSOrder = asyncHandler(
 
                const variant = findVariantById(variants, variantId)!;
                const prevStock = await getVariantStock(productId, variantId);
-               const decremented = await decrementVariantStock(productId, variantId, soldQty);
+               const decremented = await decrementVariantStock(productId, variantId, soldQty, { referenceId: String(order._id) });
                if (!decremented) {
                    console.warn(`POS stock decrement failed for ${productId}/${variantId}`);
                    continue;

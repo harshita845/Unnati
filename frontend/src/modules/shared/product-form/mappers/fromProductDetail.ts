@@ -34,6 +34,11 @@ export function fromProductDetail(product: any): ProductFormState {
             ? []
             : productGallery.filter((u) => u !== productMain),
           status: v.status || "Available",
+          isDualInventory: Boolean(v.isDualInventory),
+          standardRollSize: String(v.standardRollSize ?? ""),
+          rollSizeUnit: v.rollSizeUnit || "Feet",
+          sealedStock: String(v.sealedStock ?? "0"),
+          openRollBalance: String(v.openRollBalance ?? "0"),
         }))
       : [{ ...defaultVariant(), mainImage: productMain, galleryImages: productGallery.filter((u) => u !== productMain) }];
 

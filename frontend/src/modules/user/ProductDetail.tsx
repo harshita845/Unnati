@@ -1120,9 +1120,16 @@ export default function ProductDetail() {
               {/* Stock indicator */}
               <div>
                 {variantStock !== undefined && variantStock !== null && (
-                  <p className={`text-base font-bold ${isVariantAvailable ? 'text-green-600' : 'text-red-500'}`}>
-                    {isVariantAvailable ? '✓ In Stock' : '✗ Out of Stock'}
-                  </p>
+                  <div className="flex items-center gap-2">
+                    <p className={`text-base font-bold ${isVariantAvailable ? 'text-green-600' : 'text-red-500'}`}>
+                      {isVariantAvailable ? '✓ In Stock' : '✗ Out of Stock'}
+                    </p>
+                    {Boolean(selectedVariant?.isDualInventory) && variantStock > 0 && (
+                      <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200">
+                        {variantStock} {selectedVariant?.rollSizeUnit || "Feet"} available
+                      </span>
+                    )}
+                  </div>
                 )}
               </div>
             </div>

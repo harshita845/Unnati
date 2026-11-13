@@ -23,7 +23,17 @@ export interface Product {
         name?: string;
         value?: string;
         stock?: number;
+        isDualInventory?: boolean;
+        standardRollSize?: number;
+        rollSizeUnit?: string;
+        sealedStock?: number;
+        openRollBalance?: number;
     }>;
+    isDualInventory?: boolean;
+    standardRollSize?: number;
+    rollSizeUnit?: string;
+    sealedStock?: number;
+    openRollBalance?: number;
     category?: { _id: string; name: string } | string;
     // Add other fields as needed
 }

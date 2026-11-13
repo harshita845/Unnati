@@ -34,10 +34,15 @@ const UNITS: Record<string, { dimension: PackDimension; factor: number }> = {
   m: { dimension: "length", factor: 1000 }, mtr: { dimension: "length", factor: 1000 }, mtrs: { dimension: "length", factor: 1000 },
   metre: { dimension: "length", factor: 1000 }, metres: { dimension: "length", factor: 1000 },
   meter: { dimension: "length", factor: 1000 }, meters: { dimension: "length", factor: 1000 },
-  ft: { dimension: "length", factor: 304.8 }, feet: { dimension: "length", factor: 304.8 },
+  km: { dimension: "length", factor: 1000000 }, kilometer: { dimension: "length", factor: 1000000 }, kilometre: { dimension: "length", factor: 1000000 },
+  in: { dimension: "length", factor: 25.4 }, inch: { dimension: "length", factor: 25.4 }, inches: { dimension: "length", factor: 25.4 },
+  ft: { dimension: "length", factor: 304.8 }, feet: { dimension: "length", factor: 304.8 }, foot: { dimension: "length", factor: 304.8 },
+  yd: { dimension: "length", factor: 914.4 }, yard: { dimension: "length", factor: 914.4 }, yards: { dimension: "length", factor: 914.4 },
   pc: { dimension: "count", factor: 1 }, pcs: { dimension: "count", factor: 1 }, piece: { dimension: "count", factor: 1 },
   pieces: { dimension: "count", factor: 1 }, nos: { dimension: "count", factor: 1 }, unit: { dimension: "count", factor: 1 },
-  units: { dimension: "count", factor: 1 }, dozen: { dimension: "count", factor: 12 },
+  units: { dimension: "count", factor: 1 }, roll: { dimension: "count", factor: 1 }, rolls: { dimension: "count", factor: 1 },
+  coil: { dimension: "count", factor: 1 }, coils: { dimension: "count", factor: 1 }, bundle: { dimension: "count", factor: 1 },
+  box: { dimension: "count", factor: 1 }, boxes: { dimension: "count", factor: 1 }, dozen: { dimension: "count", factor: 12 },
 };
 
 export const parsePackQuantity = (label?: string | null): PackQuantity | null => {

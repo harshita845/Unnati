@@ -15,6 +15,11 @@ export interface ProductVariantForm {
   galleryImages: string[];
   status: "Available" | "Sold out" | "In stock";
   attributes?: Record<string, string>;
+  isDualInventory?: boolean;
+  standardRollSize?: string;
+  rollSizeUnit?: string;
+  sealedStock?: string;
+  openRollBalance?: string;
 }
 
 export interface ProductMainInfoForm {
@@ -87,6 +92,11 @@ export const defaultVariant = (): ProductVariantForm => ({
   galleryImages: [],
   status: "Available",
   attributes: {},
+  isDualInventory: false,
+  standardRollSize: "",
+  rollSizeUnit: "Feet",
+  sealedStock: "0",
+  openRollBalance: "0",
 });
 
 export const defaultMainInfo = (overrides?: Partial<ProductMainInfoForm>): ProductMainInfoForm => ({
@@ -206,5 +216,10 @@ export interface CreateProductPayload {
     galleryImages?: string[];
     status?: string;
     attributes?: Record<string, string>;
+    isDualInventory?: boolean;
+    standardRollSize?: number;
+    rollSizeUnit?: string;
+    sealedStock?: number;
+    openRollBalance?: number;
   }>;
 }

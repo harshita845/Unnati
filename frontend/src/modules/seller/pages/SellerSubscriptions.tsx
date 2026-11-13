@@ -442,7 +442,51 @@ export default function SellerSubscriptions() {
       {/* History */}
       <div className="bg-white rounded-lg shadow-sm border border-neutral-200 overflow-hidden">
         <div className="bg-[var(--primary-dark)] text-white px-5 py-3"><h2 className="font-semibold">History</h2></div>
-        <div className="overflow-x-auto">
+        
+        {/* Mobile History Cards */}
+        <div className="md:hidden divide-y divide-neutral-100">
+          {data.history.length === 0 ? (
+            <p className="p-5 text-center text-sm text-neutral-500">No subscriptions yet</p>
+          ) : (
+            data.history.map((s) => (
+              <div key={s._id} className="p-4 space-y-2 hover:bg-neutral-50/50 transition-colors">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h4 className="font-semibold text-sm text-neutral-900">{s.planSnapshot.name}</h4>
+                    <p className="text-xs text-neutral-500 mt-0.5">{s.categories.map((c) => c.name).join(", ")}</p>
+                  </div>
+                  {s.display ? (
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium whitespace-nowrap ${displayCls[s.display.key] || ""}`}>
+                      {s.display.label}
+                    </span>
+                  ) : (
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-neutral-100 text-neutral-700">
+                      {s.isTrial && s.status === "Active" ? "Free trial" : s.status}
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-between pt-1 border-t border-neutral-100 text-xs">
+                  <span className="text-neutral-500">{formatDateIN(s.startDate)} – {formatDateIN(s.endDate)}</span>
+                  <span className="font-bold text-neutral-900">
+                    {s.payment?.totalAmount ? formatINR(s.payment.totalAmount) : "—"}
+                  </span>
+                </div>
+
+                {s.payment?.paidAt && s.payment.method !== "Trial" && s.payment.totalAmount > 0 && (
+                  <div className="text-right pt-1">
+                    <button onClick={() => downloadInvoice(s)} className="text-xs font-semibold text-[var(--primary-color)] hover:underline">
+                      Download {s.billType === "receipt" ? "Receipt" : "GST Invoice"}
+                    </button>
+                  </div>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop History Table */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="min-w-full text-sm">
             <thead className="bg-neutral-50 text-xs uppercase text-neutral-500">
               <tr>{["Plan", "Categories", "Period", "Status", "Amount", ""].map((h) => <th key={h} className="px-4 py-3 text-left font-medium">{h}</th>)}</tr>

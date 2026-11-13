@@ -1,4 +1,4 @@
-import api from "../config";
+ import api from "../config";
 import { ApiResponse } from "../admin/types";
 
 export interface SellerBillSettingsPayload {

@@ -15,7 +15,7 @@ export default function AdminAddProduct() {
       config={{
         role: "admin",
         defaultPublish: "Yes",
-        showSellerPicker: false,
+        showSellerPicker: true,
         createProduct: createProductAdmin,
         updateProduct: updateProductAdmin,
         getProduct: getProductAdmin,

@@ -13,6 +13,7 @@ import {
 import { getBrands } from "../modules/admin/controllers/adminProductController";
 import { searchProductImage } from "../modules/seller/controllers/sellerToolsController";
 import { authenticate, requireUserType, checkEnabled } from "../middleware/auth";
+import { updateDualInventory, getDualInventory } from "../modules/seller/controllers/dualInventoryController";
 
 const router = Router();
 
@@ -53,5 +54,9 @@ router.patch("/bulk-stock-update", bulkUpdateStock);
 
 // Update product status (publish, popular, dealOfDay)
 router.patch("/:id/status", updateProductStatus);
+
+// Dual-inventory (Roll + Loose) configuration
+router.get("/:id/variations/:variationId/dual-inventory", getDualInventory);
+router.patch("/:id/variations/:variationId/dual-inventory", updateDualInventory);
 
 export default router;

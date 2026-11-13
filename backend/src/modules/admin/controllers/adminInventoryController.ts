@@ -208,7 +208,12 @@ export const getStockSummary = asyncHandler(
             cess: 0,
             brand: product.brand?.name || "No Brand",
             expiryDate: "",
-            imageUrl: product.mainImage || ""
+            imageUrl: product.mainImage || "",
+            isDualInventory: Boolean(v.isDualInventory),
+            standardRollSize: Number(v.standardRollSize) || 0,
+            rollSizeUnit: v.rollSizeUnit || "",
+            sealedStock: Number(v.sealedStock) || 0,
+            openRollBalance: Number(v.openRollBalance) || 0,
           });
         });
       } else {

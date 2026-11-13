@@ -80,7 +80,11 @@ const UNIT_BASE: Record<string, [PackContentDim, number]> = {
   kg: ["mass", 1000], kgs: ["mass", 1000], quintal: ["mass", 100000], qtl: ["mass", 100000], ton: ["mass", 1000000], tonne: ["mass", 1000000],
   ml: ["volume", 1], l: ["volume", 1000], ltr: ["volume", 1000], litre: ["volume", 1000], liter: ["volume", 1000],
   mm: ["length", 1], cm: ["length", 10], m: ["length", 1000], mtr: ["length", 1000], metre: ["length", 1000], meter: ["length", 1000],
-  pc: ["count", 1], pcs: ["count", 1], piece: ["count", 1], pieces: ["count", 1], nos: ["count", 1], dozen: ["count", 12],
+  km: ["length", 1000000], in: ["length", 25.4], inch: ["length", 25.4], inches: ["length", 25.4],
+  ft: ["length", 304.8], feet: ["length", 304.8], foot: ["length", 304.8],
+  yd: ["length", 914.4], yard: ["length", 914.4], yards: ["length", 914.4],
+  pc: ["count", 1], pcs: ["count", 1], piece: ["count", 1], pieces: ["count", 1], nos: ["count", 1], unit: ["count", 1], units: ["count", 1],
+  roll: ["count", 1], rolls: ["count", 1], coil: ["count", 1], coils: ["count", 1], bundle: ["count", 1], box: ["count", 1], dozen: ["count", 12],
 };
 type PackContentDim = "mass" | "volume" | "length" | "count";
 const readSize = (text: string) => {
@@ -548,12 +552,18 @@ export default function RepackingWorkspace({ scope }: { scope: RepackScope }) {
         <div className="rounded-lg border border-dashed border-[var(--primary-dark)]/40 bg-emerald-50/40 p-3">
           <div className="text-sm font-semibold text-gray-900">Make a new size of {source.productName}</div>
           <p className="text-xs text-gray-500">
-            For a size you don't sell yet, e.g. 500 g packs from the {source.variant.label} stock. It's added to this product with 0 stock; the repack fills it.
+            For a size you don't sell yet, e.g. 10 m, 50 ft, or 500 g packs from the {source.variant.label} stock. It's added to this product with 0 stock; the repack fills it.
           </p>
           <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
             <label className="text-xs font-semibold text-gray-600">
               Pack size
-              <input className={field} value={newSize} maxLength={40} placeholder='e.g. "500 g"' onChange={(e) => setNewSize(e.target.value)} />
+              <input
+                className={field}
+                value={newSize}
+                maxLength={40}
+                placeholder='e.g. "10 m", "50 ft", "500 g", "1 L"'
+                onChange={(e) => setNewSize(e.target.value)}
+              />
             </label>
             <label className="text-xs font-semibold text-gray-600">
               Selling price (₹)
@@ -579,6 +589,13 @@ export default function RepackingWorkspace({ scope }: { scope: RepackScope }) {
             >
               {creatingSize ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />} Create & add
             </button>
+          </div>
+          <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] text-gray-500">
+            <span className="font-semibold text-gray-600">Universal Units:</span>
+            <span className="rounded bg-white/90 px-1.5 py-0.5 border border-emerald-200 text-emerald-800 font-medium">Length: m, cm, mm, ft, in</span>
+            <span className="rounded bg-white/90 px-1.5 py-0.5 border border-blue-200 text-blue-800 font-medium">Weight: kg, g, mg</span>
+            <span className="rounded bg-white/90 px-1.5 py-0.5 border border-purple-200 text-purple-800 font-medium">Volume: L, ml</span>
+            <span className="rounded bg-white/90 px-1.5 py-0.5 border border-amber-200 text-amber-800 font-medium">Count: pcs, roll, box</span>
           </div>
         </div>
 

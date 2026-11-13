@@ -59,6 +59,12 @@ export interface IProduct extends Document {
     image?: string;
     tieredPrices?: { minQty: number; price: number }[];
     attributes?: Record<string, string>;
+    // Dual-Level (Roll + Loose) Inventory
+    isDualInventory?: boolean;
+    standardRollSize?: number;
+    rollSizeUnit?: string;
+    sealedStock?: number;
+    openRollBalance?: number;
   }>;
 
   publish: boolean;
@@ -252,6 +258,12 @@ export interface IProduct extends Document {
             of: String,
             default: {},
           },
+          // Dual-Level (Roll + Loose) Inventory
+          isDualInventory: { type: Boolean, default: false },
+          standardRollSize: { type: Number, default: 0 },
+          rollSizeUnit: { type: String, trim: true, default: '' },
+          sealedStock: { type: Number, default: 0 },
+          openRollBalance: { type: Number, default: 0 },
         },
       ],
       validate: {

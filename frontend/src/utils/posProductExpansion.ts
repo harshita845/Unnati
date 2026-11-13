@@ -40,6 +40,11 @@ export function expandProductsForPOS(products: any[]): any[] {
           barcode: variation.barcode || product.barcode,
           isVariation: true,
           variationId: variantId,
+          isDualInventory: Boolean(variation.isDualInventory),
+          standardRollSize: Number(variation.standardRollSize) || 0,
+          rollSizeUnit: variation.rollSizeUnit || "",
+          sealedStock: Number(variation.sealedStock) || 0,
+          openRollBalance: Number(variation.openRollBalance) || 0,
           wholesalePrice: Number(
             variation.wholesalePrice || product.wholesalePrice || 0
           ),

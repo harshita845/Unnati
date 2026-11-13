@@ -4360,9 +4360,23 @@ const AdminPOSOrders = () => {
                                              </div>
                                              <div className="flex justify-between items-center">
                                                  <div className="flex items-center gap-3 text-xs text-gray-500">
-                                                     <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${product.stock > 0 ? 'bg-[var(--primary-alpha-10)] text-[var(--primary-darker)] border border-teal-100' : 'bg-red-50 text-red-700 border border-red-100'}`}>
-                                                         {product.stock > 0 ? `Stock: ${product.stock}` : 'Out of Stock'}
-                                                     </span>
+                                                     {product.isDualInventory ? (
+                                                         <div className="flex flex-wrap items-center gap-1.5">
+                                                             <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                                                                 📦 {product.sealedStock || 0} Rolls
+                                                             </span>
+                                                             <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                                                 ✂️ {product.openRollBalance || 0} {product.rollSizeUnit || "Ft"}
+                                                             </span>
+                                                             <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                                 Total: {product.stock} {product.rollSizeUnit || "Ft"}
+                                                             </span>
+                                                         </div>
+                                                     ) : (
+                                                         <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${product.stock > 0 ? 'bg-[var(--primary-alpha-10)] text-[var(--primary-darker)] border border-teal-100' : 'bg-red-50 text-red-700 border border-red-100'}`}>
+                                                             {product.stock > 0 ? `Stock: ${product.stock}` : 'Out of Stock'}
+                                                         </span>
+                                                     )}
                                                      {product.sku && <span className="hidden sm:inline bg-gray-100 px-1.5 py-0.5 rounded text-gray-600">SKU: {product.sku}</span>}
                                                      {orderType === 'Wholesale' && product.wholesalePrice && <span className="text-xs text-[var(--primary-dark)] font-medium">Wholesale</span>}
                                                  </div>

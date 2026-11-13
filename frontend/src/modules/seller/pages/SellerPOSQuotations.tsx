@@ -692,20 +692,20 @@ const SellerPOSQuotations: React.FC = () => {
   return (
     <div className="p-4 sm:p-6 space-y-6 bg-neutral-50 min-h-screen">
       {/* Header Section */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-neutral-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-neutral-200">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <button onClick={() => navigate('/seller/pos/orders')} className="p-1.5 hover:bg-neutral-100 rounded-full transition-colors md:hidden">
               <svg className="w-5 h-5 text-neutral-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 19l-7-7 7-7" /></svg>
             </button>
-            <h1 className="text-2xl font-bold text-neutral-900 tracking-tight">POS Quotations</h1>
+            <h1 className="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">POS Quotations</h1>
           </div>
-          <p className="text-neutral-500 text-sm">Create, share, and convert price estimates into completed POS sales bills</p>
+          <p className="text-neutral-500 text-xs sm:text-sm">Create, share, and convert price estimates into completed POS sales bills</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 w-full sm:w-auto">
           <button
             onClick={() => navigate('/seller/pos/orders?mode=new_quotation')}
-            className="px-5 py-2.5 bg-[var(--primary-dark)] hover:bg-[var(--primary-darker)] text-white rounded-xl font-bold transition-all shadow-sm flex items-center gap-2 active:scale-95"
+            className="w-full sm:w-auto justify-center px-4 sm:px-5 py-2.5 bg-[var(--primary-dark)] hover:bg-[var(--primary-darker)] text-white rounded-xl text-sm font-bold transition-all shadow-sm flex items-center gap-2 active:scale-95"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>
             <span>New Quotation</span>
@@ -714,10 +714,10 @@ const SellerPOSQuotations: React.FC = () => {
       </div>
 
       {/* KPI Stats Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white p-5 rounded-2xl border border-neutral-200 shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center flex-shrink-0 border border-purple-100">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-4">
+        <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-sm flex items-center gap-3 sm:gap-4">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0 border border-purple-100">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
               <polyline points="14 2 14 8 20 8"></polyline>
               <line x1="16" y1="13" x2="8" y2="13"></line>
@@ -725,34 +725,34 @@ const SellerPOSQuotations: React.FC = () => {
               <polyline points="10 9 9 9 8 9"></polyline>
             </svg>
           </div>
-          <div>
-            <div className="text-xs font-medium text-neutral-500 uppercase tracking-wider">Total Quotations</div>
-            <div className="text-2xl font-bold text-neutral-900 mt-0.5">{stats.totalCount}</div>
+          <div className="min-w-0">
+            <div className="text-[10px] sm:text-xs font-medium text-neutral-500 uppercase tracking-wider truncate">Total Quotes</div>
+            <div className="text-lg sm:text-2xl font-bold text-neutral-900 mt-0.5">{stats.totalCount}</div>
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-neutral-200 shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0 border border-emerald-100">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-sm flex items-center gap-3 sm:gap-4">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-100">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
             </svg>
           </div>
-          <div>
-            <div className="text-xs font-medium text-neutral-500 uppercase tracking-wider">Total Quoted Value</div>
-            <div className="text-2xl font-bold text-neutral-900 mt-0.5">₹{stats.totalValue.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</div>
+          <div className="min-w-0">
+            <div className="text-[10px] sm:text-xs font-medium text-neutral-500 uppercase tracking-wider truncate">Quoted Value</div>
+            <div className="text-base sm:text-2xl font-bold text-neutral-900 mt-0.5 truncate">₹{stats.totalValue.toLocaleString('en-IN', { minimumFractionDigits: 0 })}</div>
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-neutral-200 shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0 border border-blue-100">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-sm flex items-center gap-3 sm:gap-4 col-span-2 sm:col-span-1">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-100">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="12" cy="12" r="10"></circle>
               <polyline points="12 6 12 12 16 14"></polyline>
             </svg>
           </div>
-          <div>
-            <div className="text-xs font-medium text-neutral-500 uppercase tracking-wider">Avg Quote Value</div>
-            <div className="text-2xl font-bold text-neutral-900 mt-0.5">₹{stats.avgValue.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+          <div className="min-w-0">
+            <div className="text-[10px] sm:text-xs font-medium text-neutral-500 uppercase tracking-wider truncate">Avg Quote</div>
+            <div className="text-base sm:text-2xl font-bold text-neutral-900 mt-0.5 truncate">₹{stats.avgValue.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</div>
           </div>
         </div>
       </div>

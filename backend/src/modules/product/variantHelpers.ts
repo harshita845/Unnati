@@ -51,6 +51,15 @@ export function normalizeVariant(v: any): ProductVariant {
   if (v.tieredPrices?.length) cleaned.tieredPrices = v.tieredPrices;
   if (v.sku && String(v.sku).trim()) cleaned.sku = String(v.sku).trim();
   if (v.rackNumber) cleaned.rackNumber = String(v.rackNumber).trim();
+  if (v.isDualInventory != null) cleaned.isDualInventory = Boolean(v.isDualInventory);
+  if (v.standardRollSize != null) cleaned.standardRollSize = Number(v.standardRollSize) || 0;
+  if (v.rollSizeUnit) cleaned.rollSizeUnit = String(v.rollSizeUnit).trim();
+  if (v.sealedStock != null) cleaned.sealedStock = Number(v.sealedStock) || 0;
+  if (v.openRollBalance != null) cleaned.openRollBalance = Number(v.openRollBalance) || 0;
+
+  if (cleaned.isDualInventory) {
+    cleaned.stock = (cleaned.sealedStock || 0) * (cleaned.standardRollSize || 1) + (cleaned.openRollBalance || 0);
+  }
 
   if (!cleaned.discPrice || cleaned.discPrice === 0) {
     cleaned.discPrice = cleaned.price;
@@ -283,6 +292,11 @@ export function variantToMongooseSubdoc(v: ProductVariant): Record<string, unkno
   if (v.tieredPrices?.length) doc.tieredPrices = v.tieredPrices;
   if (v.sku) doc.sku = v.sku;
   if (v.rackNumber) doc.rackNumber = v.rackNumber;
+  if (v.isDualInventory != null) doc.isDualInventory = Boolean(v.isDualInventory);
+  if (v.standardRollSize != null) doc.standardRollSize = Number(v.standardRollSize) || 0;
+  if (v.rollSizeUnit) doc.rollSizeUnit = v.rollSizeUnit;
+  if (v.sealedStock != null) doc.sealedStock = Number(v.sealedStock) || 0;
+  if (v.openRollBalance != null) doc.openRollBalance = Number(v.openRollBalance) || 0;
   if (v.mainImage) {
     doc.mainImage = v.mainImage;
     doc.image = v.mainImage;

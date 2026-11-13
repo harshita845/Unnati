@@ -69,6 +69,10 @@ export function toCreatePayload(state: ProductFormState): CreateProductPayload {
       const formMrp = Number(v.compareAtPrice) || Number(v.price) || 0;
       const formPrice = Number(v.price) || 0;
       const formOffer = v.discPrice ? Number(v.discPrice) : undefined;
+      const computedStock = v.isDualInventory
+        ? (Number(v.sealedStock || 0) * (Number(v.standardRollSize) || 1) + Number(v.openRollBalance || 0))
+        : (Number(v.stock) || 0);
+
       return {
         _id: v._id,
         variationType: v.variationType.trim() || "Standard",
@@ -78,13 +82,18 @@ export function toCreatePayload(state: ProductFormState): CreateProductPayload {
         discPrice: formOffer,
         wholesalePrice: v.wholesalePrice ? Number(v.wholesalePrice) : undefined,
         purchasePrice: v.purchasePrice ? Number(v.purchasePrice) : undefined,
-        stock: Number(v.stock) || 0,
+        stock: computedStock,
         sku: v.sku || undefined,
         barcode: v.barcode,
         rackNumber: v.rackNumber || undefined,
         mainImage: v.mainImage || undefined,
         galleryImages: v.galleryImages,
         status: v.status,
+        isDualInventory: Boolean(v.isDualInventory),
+        standardRollSize: v.isDualInventory ? Number(v.standardRollSize) || 0 : undefined,
+        rollSizeUnit: v.isDualInventory ? (v.rollSizeUnit || "Feet") : undefined,
+        sealedStock: v.isDualInventory ? Number(v.sealedStock) || 0 : undefined,
+        openRollBalance: v.isDualInventory ? Number(v.openRollBalance) || 0 : undefined,
       };
     }),
   };
