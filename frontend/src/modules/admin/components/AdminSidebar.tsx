@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { getReturnRequests as getAdminReturnRequests } from "../../../services/api/admin/adminOrderService";
+import { RETURN_REQUESTS_CHANGED_EVENT } from "../../../utils/requestEvents";
 import { useNavigate, useLocation } from "react-router-dom";
 import { canStaffAccessPath, getStaffSession } from "../../../utils/staffSession";
 
@@ -1700,7 +1702,50 @@ const orderedMenuSections: MenuSection[] = (() => {
   const newStaffIndex = next.findIndex((s) => s.title === "Staff Section");
   next.splice(newStaffIndex === -1 ? next.length : newStaffIndex, 0, productSection);
   return next;
-})();
+})().slice();
+
+// Customer requests need quick attention: show them right after the POS section instead of
+// near the bottom of a long menu (they were only findable by searching the sidebar)
+{
+  const reqIndex = orderedMenuSections.findIndex((s) => s.title === "Requests");
+  if (reqIndex > 0) {
+    const [requests] = orderedMenuSections.splice(reqIndex, 1);
+    const posIndex = orderedMenuSections.findIndex((s) => s.title === "POS SECTION");
+    orderedMenuSections.splice(posIndex === -1 ? 0 : posIndex + 1, 0, requests);
+  }
+}
+
+/** Pending return / replacement requests, keyed by their menu path; refreshed when a new one arrives */
+function usePendingRequestCounts(): Record<string, number> {
+  const [counts, setCounts] = useState<Record<string, number>>({});
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const [ret, rep]: any[] = await Promise.all([
+          getAdminReturnRequests({ requestType: "Return", status: "Pending", limit: 1 } as any),
+          getAdminReturnRequests({ requestType: "Replacement", status: "Pending", limit: 1 } as any),
+        ]);
+        if (cancelled) return;
+        setCounts({
+          "/admin/return-requests": Number(ret?.pagination?.total) || 0,
+          "/admin/replace-requests": Number(rep?.pagination?.total) || 0,
+        });
+      } catch {
+        // staff without access, or offline: no badge
+      }
+    };
+    void load();
+    const timer = setInterval(load, 60_000);
+    window.addEventListener(RETURN_REQUESTS_CHANGED_EVENT, load);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+      window.removeEventListener(RETURN_REQUESTS_CHANGED_EVENT, load);
+    };
+  }, []);
+  return counts;
+}
 
 export default function AdminSidebar({ onClose }: AdminSidebarProps) {
   const navigate = useNavigate();
@@ -1708,6 +1753,7 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps) {
   const [expandedMenus, setExpandedMenus] = useState<Set<string>>(new Set());
   const [collapsedMenus, setCollapsedMenus] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState("");
+  const pendingRequestCounts = usePendingRequestCounts();
   const staffSession = getStaffSession("admin");
   const isStaffMode = !!staffSession;
 
@@ -1978,6 +2024,14 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps) {
                         {item.badge && (
                           <span className="px-2 py-0.5 rounded text-[10px] font-bold text-white ml-auto" style={{ backgroundColor: '#6DBB2D' }}>
                             {item.badge}
+                          </span>
+                        )}
+                        {!!pendingRequestCounts[item.path] && (
+                          <span
+                            className="min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold text-white ml-auto bg-red-500 flex items-center justify-center"
+                            title={`${pendingRequestCounts[item.path]} waiting for review`}
+                          >
+                            {pendingRequestCounts[item.path]}
                           </span>
                         )}
                       </div>

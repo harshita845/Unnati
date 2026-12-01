@@ -128,6 +128,16 @@ export default function SellerProductList() {
   const [productSyncTick, setProductSyncTick] = useState(0);
 
   useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 768) {
+        setViewMode('cards');
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  useEffect(() => {
     const handleSync = () => {
       setProductSyncTick(t => t + 1);
     };
@@ -1219,19 +1229,16 @@ export default function SellerProductList() {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               {/* Search + Show */}
               <div className="flex items-center gap-2 w-full sm:w-auto">
-                <div className="relative flex-1 sm:w-60">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 text-xs font-semibold">
-                    Search:
-                  </span>
+                <div className="relative flex-1 sm:w-64">
                   <input
                     type="text"
-                    className="pl-16 pr-9 py-2 bg-neutral-50 border border-neutral-300 rounded-lg text-xs sm:text-sm focus:ring-1 focus:ring-[var(--primary-color)] w-full"
+                    className="w-full !pl-3.5 !pr-10 py-2 bg-neutral-50 border border-neutral-300 rounded-lg text-xs sm:text-sm focus:ring-1 focus:ring-[var(--primary-color)] focus:outline-none placeholder:text-neutral-400"
                     value={searchTerm}
                     onChange={(e) => {
                       setSearchTerm(e.target.value);
                       setCurrentPage(1);
                     }}
-                    placeholder="name, sku, barcode..."
+                    placeholder="Search name, SKU, barcode..."
                   />
                   <button
                     onClick={() => {

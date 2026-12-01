@@ -22,6 +22,7 @@ export interface Order {
   customerName?: string;
   customerPhone?: string;
   deliveryBoyName?: string;
+  createdAt?: string;
 }
 
 export interface ReportOrder {

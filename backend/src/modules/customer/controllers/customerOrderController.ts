@@ -2,20 +2,23 @@ import { Request, Response } from "express";
 import Order from "../../../models/Order";
 import OrderItem from "../../../models/OrderItem";
 import Return from "../../../models/Return";
+import DeliveryAssignment from "../../../models/DeliveryAssignment";
 import Customer from "../../../models/Customer";
 import Product from "../../../models/Product";
 import AppSettings from "../../../models/AppSettings";
 import mongoose from "mongoose";
 import { notifySellersOfOrderUpdate } from "../../../services/sellerNotificationService";
 import { notifyAdminsOfNewOrder } from "../../../services/adminNotificationService";
+import { sendBroadcastNotification } from "../../../services/notificationService";
 import { generateDeliveryOtp } from "../../../services/deliveryOtpService";
 import { Server as SocketIOServer } from "socket.io";
-import { getSocketIO } from "../../../socket/socketService";
+import { getSocketIO, clearOrderCache } from "../../../socket/socketService";
 import { OrderPlacementError, placeOrder, quoteOrder, runInTransaction } from "../../../services/orderPlacementService";
 import { cancelOrderAndRestoreStock, confirmOnlinePayment } from "../../../services/orderLifecycleService";
 import {
   createCashfreeOrder,
   createRazorpayOrder,
+  getAvailableGateways,
   getCashfreePaidReference,
   isValidRazorpaySignature,
 } from "../../../services/paymentGatewayService";
@@ -212,6 +215,10 @@ export const refreshDeliveryOtp = async (req: Request, res: Response) => {
         if (['Delivered', 'Cancelled', 'Rejected', 'Returned'].includes(order.status)) {
             return res.status(400).json({ success: false, message: `Order is already ${order.status}` });
         }
+        // A delivery OTP is only issued once the rider has the package
+        if (!['Picked up', 'Shipped', 'Out for Delivery'].includes(order.status)) {
+            return res.status(400).json({ success: false, message: "Your delivery code will be ready once the delivery partner has collected your order." });
+        }
 
         // Generate and send new OTP
         const result = await generateDeliveryOtp(id, order.customerPhone);
@@ -341,6 +348,18 @@ export const updateOrderNotes = async (req: Request, res: Response) => {
 export const initiateOnlineOrder = async (req: Request, res: Response) => {
     let order: any;
     let customer: any;
+
+    // Don't reserve stock for a gateway this server can't charge through (missing API keys)
+    const wanted = String(req.body?.paymentMethod || "").toLowerCase();
+    const gateways = getAvailableGateways();
+    if ((wanted === "cashfree" && !gateways.cashfree) || (wanted === "razorpay" && !gateways.razorpay)) {
+        console.error(`Payment gateway "${req.body?.paymentMethod}" is not configured: set its API keys in backend .env`);
+        return res.status(503).json({
+            success: false,
+            message: `${wanted === "cashfree" ? "Cashfree" : "Online payment"} is not available right now. Please choose another payment method.`,
+        });
+    }
+
     try {
         ({ order, customer } = await runInTransaction((session) =>
             placeOrder({ userId: req.user!.userId, body: req.body, online: true }, session)
@@ -604,18 +623,33 @@ export const switchToCod = async (req: Request, res: Response) => {
             return res.status(400).json({ success: false, message: `Cannot change payment method for a ${order.status.toLowerCase()} order` });
         }
 
-        order.status = "Received";
-        order.paymentMethod = "Cash on Delivery";
-        order.paymentStatus = "Pending";
-        order.paymentExpiresAt = undefined;
-        await order.save();
+        if (order.status !== "Pending") {
+            return res.status(400).json({ success: false, message: "Only an order awaiting payment can be switched to Cash on Delivery" });
+        }
 
-        await notifyNewOrder(req, order._id);
+        // Atomic: the payment-expiry sweeper or a late payment confirmation may be racing this request
+        const switched: any = await Order.findOneAndUpdate(
+            { _id: order._id, customer: userId, status: "Pending", paymentStatus: { $ne: "Paid" } },
+            {
+                $set: { status: "Received", paymentMethod: "Cash on Delivery", paymentStatus: "Pending" },
+                $unset: { paymentExpiresAt: 1 },
+            },
+            { new: true }
+        );
+        if (!switched) {
+            return res.status(409).json({ success: false, message: "This order can no longer be switched to Cash on Delivery" });
+        }
+
+        // Counted now, like any COD order (online orders are only counted once paid)
+        await Customer.updateOne({ _id: switched.customer }, { $inc: { totalOrders: 1, totalSpent: switched.total } });
+        clearOrderCache(String(switched._id));
+
+        await notifyNewOrder(req, switched._id);
 
         return res.status(200).json({
             success: true,
             message: "Switched to Cash on Delivery successfully",
-            data: order
+            data: switched
         });
     } catch (error: any) {
         console.error("Error switching to COD:", error);
@@ -624,6 +658,45 @@ export const switchToCod = async (req: Request, res: Response) => {
             message: "Failed to switch to Cash on Delivery",
             error: error.message
         });
+    }
+};
+
+const notifyReturnRequested = async (
+    req: Request,
+    info: {
+        returnId: string; requestType: string; orderId: string; orderNumber: string; productName: string;
+        quantity: number; reason: string; sellerId: string; customerName?: string;
+    }
+) => {
+    const isReplacement = info.requestType === "Replacement";
+    const title = isReplacement ? "New replacement request" : "New return request";
+    const message = `${info.customerName || "A customer"} requested a ${isReplacement ? "replacement" : "return"} of ${info.quantity} × ${info.productName} (order #${info.orderNumber}). Reason: ${info.reason}`;
+    try {
+        await sendBroadcastNotification("Admin", title, message, {
+            type: "Order",
+            link: isReplacement ? "/admin/replace-requests" : "/admin/return-requests",
+            actionLabel: "View request",
+            priority: "High",
+        });
+    } catch (error) {
+        console.error("Return request: admin notification failed", error);
+    }
+    try {
+        const io = (req.app as any).get("io") || getSocketIO();
+        if (io && info.sellerId) {
+            io.to(`seller-${info.sellerId}`).emit("seller-notification", {
+                type: "RETURN_REQUEST",
+                requestType: info.requestType,
+                returnId: info.returnId,
+                orderId: info.orderId,
+                orderNumber: info.orderNumber,
+                message,
+                items: [{ productName: info.productName, quantity: info.quantity }],
+                timestamp: new Date(),
+            });
+        }
+    } catch (error) {
+        console.error("Return request: store notification failed", error);
     }
 };
 
@@ -714,12 +787,29 @@ export const requestReturnOrReplace = async (req: Request, res: Response) => {
             requestType,
             reason,
             description,
-            images: images || [],
+            // Up to 5 uploaded photos (https links from the upload endpoint)
+            images: (Array.isArray(images) ? images : [])
+                .filter((u: unknown) => typeof u === "string" && /^https:\/\//.test(u))
+                .slice(0, 5),
             quantity: requestedQuantity,
             status: "Pending"
         });
 
         await returnRequest.save();
+
+        // Tell the admin panel and the store straight away. Requests used to be saved silently, so
+        // nobody knew one had come in unless they happened to open (and reload) the requests list.
+        void notifyReturnRequested(req, {
+            returnId: String(returnRequest._id),
+            requestType,
+            orderId: String(order._id),
+            orderNumber: order.orderNumber,
+            productName: orderItem.productName,
+            quantity: requestedQuantity,
+            reason,
+            sellerId: orderItem.seller ? String(orderItem.seller) : "",
+            customerName: order.customerName,
+        });
 
         return res.status(201).json({
             success: true,
@@ -752,4 +842,61 @@ export const getOrderQuote = async (req: Request, res: Response) => {
     console.error("Order quote failed:", error);
     return res.status(500).json({ success: false, message: "Could not work out the total" });
   }
+};
+
+/**
+ * GET /customer/orders/:id/returns — the customer's return / replacement requests for one order,
+ * with where each one is, who is coming, and the pickup code to give that rider.
+ */
+export const getOrderReturnRequests = async (req: Request, res: Response) => {
+    try {
+        const userId = req.user!.userId;
+        const { id } = req.params;
+        if (!mongoose.isValidObjectId(id)) return res.status(400).json({ success: false, message: "Invalid order id" });
+
+        const returns: any[] = await Return.find({ order: id, customer: userId })
+            .populate("orderItem", "productName productImage")
+            .populate("assignedRider", "name mobile")
+            .sort({ createdAt: -1 })
+            .lean();
+
+        const assignments: any[] = returns.length
+            ? await DeliveryAssignment.find({ returnRequest: { $in: returns.map((r) => r._id) } })
+                .select("returnRequest status")
+                .lean()
+            : [];
+        const riderStatus = new Map(assignments.map((a) => [String(a.returnRequest), a.status]));
+
+        const data = returns.map((r) => {
+            const taskStatus = riderStatus.get(String(r._id)) || null;
+            // The pickup code only matters until the item is collected
+            const awaitingPickup = ["Approved", "Processing"].includes(r.status);
+            const riderAccepted = taskStatus === "Accepted" || taskStatus === "Picked Up" || taskStatus === "Delivered";
+            return {
+                id: String(r._id),
+                orderItemId: String(r.orderItem?._id || r.orderItem),
+                requestType: r.requestType,
+                status: r.status,
+                productName: r.orderItem?.productName || "Item",
+                productImage: r.orderItem?.productImage,
+                quantity: r.quantity,
+                reason: r.reason,
+                description: r.description,
+                images: r.images || [],
+                rejectionReason: r.rejectionReason,
+                refundAmount: r.refundAmount,
+                pickupOtp: awaitingPickup ? r.pickupOtp : undefined,
+                riderTaskStatus: taskStatus,
+                rider: riderAccepted && r.assignedRider ? { name: r.assignedRider.name, phone: r.assignedRider.mobile } : null,
+                createdAt: r.createdAt,
+                processedAt: r.processedAt,
+                pickupCompleted: r.pickupCompleted,
+                settledAt: r.settledAt,
+            };
+        });
+        return res.status(200).json({ success: true, data });
+    } catch (error: any) {
+        console.error("Error loading return requests:", error);
+        return res.status(500).json({ success: false, message: "Failed to load return requests" });
+    }
 };

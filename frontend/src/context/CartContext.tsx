@@ -62,7 +62,20 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const pendingOperationsRef = useRef<Set<string>>(new Set());
 
   const { isAuthenticated, user } = useAuth();
-  const { location } = useLocation();
+  const { location, isLocationLoading } = useLocation();
+
+  // The server only returns cart items from stores that deliver to the shopper's location, and
+  // returns none when it isn't told the location. So the cart must not be fetched until the
+  // location is known (otherwise an empty reply wipes a full cart), and must be fetched again
+  // when the location changes. Rounded to ~100 m so small GPS jitter doesn't refetch.
+  const hasCoords = Number.isFinite(location?.latitude) && Number.isFinite(location?.longitude);
+  const locationKey = hasCoords
+    ? `${Number(location!.latitude).toFixed(3)},${Number(location!.longitude).toFixed(3)}`
+    : '';
+  const locationRef = useRef(location);
+  locationRef.current = location;
+  // Only the newest cart request may write state (an older, slower reply must not overwrite it)
+  const fetchSeqRef = useRef(0);
 
   // Mirror of `items` always pointing at the latest value. Used by the
   // auth-transition effect below so it can read the cart contents at the
@@ -97,6 +110,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
       return;
     }
     if (isAuthenticated) {
+      if (!locationKey) {
+        // Location not known yet: keep showing the saved cart and wait. If finding the location
+        // has finished without a result, stop the spinner (the saved cart stays on screen).
+        setLoading(isLocationLoading);
+        return;
+      }
       const guestItems = (itemsRef.current || []).filter(
         (i) => i?.product && !i.id && !i.isFreeGift
       );
@@ -111,23 +130,31 @@ export function CartProvider({ children }: { children: ReactNode }) {
       hasMergedGuestCartRef.current = false;
       setLoading(false);
     }
+  }, [isAuthenticated, locationKey, isLocationLoading]);
+
+  useEffect(() => {
+    if (isCustomerDisplayPath() || detectModuleFromPath() !== 'user') return;
     fetchFreeGiftRules();
   }, [isAuthenticated]);
 
   const fetchCart = async () => {
+    const loc = locationRef.current;
+    // Without a location the server answers with an empty cart; don't let that replace the real one
+    if (!Number.isFinite(loc?.latitude) || !Number.isFinite(loc?.longitude)) return;
+    const seq = ++fetchSeqRef.current;
     setLoading(true);
     try {
       const res = await getCart({
-        latitude: location?.latitude,
-        longitude: location?.longitude
+        latitude: loc!.latitude,
+        longitude: loc!.longitude
       });
-      if (res.success && res.data) {
+      if (seq === fetchSeqRef.current && res.success && res.data) {
         setItems(mapApiItemsToState(res.data.items));
       }
     } catch (e) {
       console.error("Failed to fetch cart", e);
     } finally {
-      setLoading(false);
+      if (seq === fetchSeqRef.current) setLoading(false);
     }
   };
 

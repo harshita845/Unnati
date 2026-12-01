@@ -13,6 +13,7 @@ import { ORDER_STAGE, recordAllStoresProgress, transitionOrderStatus } from "../
 import { notifyDeliveryBoysOfNewOrder } from "../../../services/orderNotificationService";
 import Return from "../../../models/Return";
 import { completeReturnRequest } from "../../../services/returnCompletionService";
+import { onReturnApproved, onReturnRejected } from "../../../services/returnPickupService";
 import { notifySellersOfOrderUpdate } from "../../../services/sellerNotificationService";
 import Product from "../../../models/Product";
 import Customer from "../../../models/Customer";
@@ -1290,6 +1291,7 @@ export const getReturnRequests = asyncHandler(
       Return.find(query)
         .populate("order", "orderNumber")
         .populate("customer", "name email phone")
+        .populate("assignedRider", "name mobile")
         .populate({
           path: "orderItem",
           populate: {
@@ -1326,8 +1328,12 @@ export const getReturnRequests = asyncHandler(
       reason: req.reason,
       requestType: req.requestType,
       images: req.images,
+      description: req.description,
+      rejectionReason: req.rejectionReason,
       status: req.status,
       requestedAt: req.createdAt,
+      riderName: req.assignedRider?.name || "",
+      riderPhone: req.assignedRider?.mobile || "",
       processedAt: req.processedAt,
     }));
 
@@ -1417,31 +1423,33 @@ export const processReturnRequest = asyncHandler(
     }
 
     if (status === "Approved") {
-      const { refundAmount, deliveryBoyId } = req.body;
+      const { refundAmount } = req.body;
       if (refundAmount) updateData.refundAmount = refundAmount;
-
-      if (deliveryBoyId) {
-        // Create or update delivery assignment
-        await DeliveryAssignment.findOneAndUpdate(
-          { returnRequest: id },
-          {
-            order: returnRequest.order,
-            returnRequest: id,
-            deliveryBoy: deliveryBoyId,
-            assignedAt: new Date(),
-            assignedBy: req.user?.userId,
-            status: "Assigned",
-            assignmentType: returnRequest.requestType === "Replacement" ? "Replacement" : "Return",
-          },
-          { upsert: true, new: true }
-        );
-      }
     }
+
+    const previousStatus = returnRequest.status;
+    if (status === "Approved" && !["Pending", "Approved", "Processing"].includes(previousStatus)) {
+      return res.status(400).json({ success: false, message: `This request is already ${previousStatus}` });
+    }
+    if (status === "Rejected" && ["Picked Up", "Completed"].includes(previousStatus)) {
+      return res.status(400).json({ success: false, message: `The item is already ${previousStatus.toLowerCase()}; it can't be rejected now` });
+    }
+    // A rider already accepted: "approve" again only matters when it picks a different rider
+    if (status === "Approved" && previousStatus === "Processing" && !req.body.deliveryBoyId) delete updateData.status;
 
     await Return.findByIdAndUpdate(id, updateData, {
       new: true,
       runValidators: true,
     });
+
+    // Approval offers the pickup to a rider (the one chosen here, else the original rider / nearest
+    // online one) and gives the customer a pickup code. Re-approving with a rider re-assigns it.
+    const { deliveryBoyId } = req.body;
+    if (status === "Approved" && (previousStatus === "Pending" || deliveryBoyId)) {
+      await onReturnApproved(id, { explicitRiderId: deliveryBoyId, assignedBy: req.user?.userId });
+    } else if (status === "Rejected" && previousStatus !== "Rejected") {
+      await onReturnRejected(id);
+    }
 
     // Completing a return has to restore the stock and pay the customer back. Setting the status
     // alone left the request looking finished while the customer was never refunded.

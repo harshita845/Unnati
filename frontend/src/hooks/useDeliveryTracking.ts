@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 // @ts-ignore - socket.io-client types may not be available
 import { io, Socket } from 'socket.io-client'
-import { getSocketBaseURL, isRealtimeAvailable } from '../services/api/config'
+import api, { getSocketBaseURL, isRealtimeAvailable } from '../services/api/config'
 import { getCurrentModuleToken } from '../utils/moduleAuth'
 
 interface LocationUpdate {
@@ -40,12 +40,19 @@ interface TrackingData {
     deliveryPartner?: any
 }
 
+/** When the live socket is unavailable, read the rider's last position this often. */
+const POLL_INTERVAL_MS = 10000
+/** Order states where there is no rider location left to follow. */
+const TRACKING_DONE_STATUSES = ['Delivered', 'Cancelled', 'Rejected', 'Returned', 'delivered', 'cancelled']
+
 const MAX_RECONNECT_ATTEMPTS = 5
 const INITIAL_RECONNECT_DELAY = 2000 // 2 seconds
 
 export const useDeliveryTracking = (
     orderId: string | undefined,
-    callbacks?: TrackingCallbacks
+    callbacks?: TrackingCallbacks,
+    /** The order's status as the page knows it (undefined while the order is still loading). */
+    knownOrderStatus?: string
 ) => {
     const [trackingData, setTrackingData] = useState<TrackingData>({
         deliveryLocation: null,
@@ -289,6 +296,61 @@ export const useDeliveryTracking = (
         disconnectSocket()
         connectSocket()
     }, [connectSocket, disconnectSocket])
+
+    // Fallback when there's no live socket (serverless hosting, blocked websockets, reconnecting):
+    // the rider app still saves its position over HTTP, so read it from the server instead.
+    const isFinished =
+        TRACKING_DONE_STATUSES.includes(String(trackingData.orderStatus || '')) ||
+        TRACKING_DONE_STATUSES.includes(String(knownOrderStatus || ''))
+    // Wait until the page has loaded the order, so a finished order is never polled at all
+    const orderLoaded = !!knownOrderStatus
+    useEffect(() => {
+        // Nothing left to track once the order is delivered, cancelled, rejected or returned
+        if (!orderId || !orderLoaded || trackingData.isConnected || isFinished) return
+        let cancelled = false
+        let timer: ReturnType<typeof setInterval> | undefined
+
+        const poll = async () => {
+            try {
+                const response = await api.get(`/customer/orders/${orderId}/tracking`)
+                const data = response.data?.data
+                if (cancelled) return
+                if (data?.status && TRACKING_DONE_STATUSES.includes(data.status)) {
+                    clearInterval(timer)
+                    setTrackingData(prev => (prev.orderStatus === data.status ? prev : { ...prev, orderStatus: data.status }))
+                    return
+                }
+                const loc = data?.tracking?.currentLocation
+                if (!loc?.latitude || !loc?.longitude) return
+                setTrackingData(prev => {
+                    if (prev.orderStatus === 'Delivered' || prev.status === 'delivered') return prev
+                    return {
+                        ...prev,
+                        deliveryLocation: { lat: loc.latitude, lng: loc.longitude },
+                        eta: data.tracking.eta ?? prev.eta,
+                        distance: data.tracking.distance ?? prev.distance,
+                        status: data.tracking.status || prev.status,
+                        lastUpdate: loc.timestamp ? new Date(loc.timestamp) : new Date(),
+                        orderStatus: data.status || prev.orderStatus,
+                    }
+                })
+                callbacksRef.current?.onLocationUpdate?.(
+                    { lat: loc.latitude, lng: loc.longitude },
+                    data.tracking.eta ?? 0,
+                    data.tracking.distance ?? 0
+                )
+            } catch {
+                // offline or server unreachable: try again on the next tick
+            }
+        }
+
+        timer = setInterval(poll, POLL_INTERVAL_MS)
+        poll()
+        return () => {
+            cancelled = true
+            clearInterval(timer)
+        }
+    }, [orderId, orderLoaded, trackingData.isConnected, isFinished])
 
     useEffect(() => {
         if (!orderId) return

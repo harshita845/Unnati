@@ -36,4 +36,5 @@ export const CLOUDINARY_FOLDERS = {
   DELIVERY_DOCUMENTS: "Unnati Stores/delivery/documents",
   STORES: "Unnati Stores/stores",
   USERS: "Unnati Stores/users",
+  RETURNS: "Unnati Stores/returns",
 } as const;

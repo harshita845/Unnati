@@ -119,6 +119,9 @@ export interface ReturnRequest {
   refundAmount?: number;
   orderNumber?: string;
   requestedAt?: string;
+  /** Rider collecting the item, once the pickup has been offered */
+  riderName?: string;
+  riderPhone?: string;
 }
 
 export interface ProcessReturnRequestData {

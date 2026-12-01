@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { getOrderDetails, updateOrderStatus, sendDeliveryOtp, verifyDeliveryOtp, updateDeliveryLocation, acceptOfferedOrder, verifyStorePickup } from '../../../services/api/delivery/deliveryService';
+import { useDeliveryStatus } from '../context/DeliveryStatusContext';
+import { getOrderDetails, updateOrderStatus, sendDeliveryOtp, verifyDeliveryOtp, acceptOfferedOrder, verifyStorePickup } from '../../../services/api/delivery/deliveryService';
 import deliveryIcon from '@assets/deliveryboy/deliveryIcon.png';
 import GoogleMapsTracking from '../../../components/GoogleMapsTracking';
 import QRScannerModal from '../../../components/QRScannerModal';
@@ -403,10 +404,13 @@ export default function DeliveryOrderDetail() {
     const getSocket = useCallback(() => socketRef.current, []);
 
 
-    // Live location while working on the order. The rider's own map always follows the GPS; the
-    // position reaches the server (customer tracking) over the socket when it's connected, and
-    // over HTTP otherwise (the backend has no socket server on serverless hosting).
-    const lastHttpPushRef = useRef(0);
+    // The rider's own map follows the GPS here. Sending the position to the customer is done
+    // app-wide by DeliveryStatusContext, so it keeps going when the rider leaves this screen.
+    const { refreshActiveDeliveries } = useDeliveryStatus();
+    useEffect(() => {
+        if (order?.assignedToMe) refreshActiveDeliveries();
+    }, [order?.status, order?.assignedToMe, refreshActiveDeliveries]);
+
     useEffect(() => {
         if (!id || !order) return;
         const active = order.assignedToMe && !['Delivered', 'Cancelled', 'Returned', 'Rejected'].includes(order.status);
@@ -420,13 +424,6 @@ export default function DeliveryOrderDetail() {
                     setDeliveryBoyLocation({ lat: latitude, lng: longitude });
                     setLastUpdate(new Date());
                     setLocationError(null);
-                    const socket = socketRef.current;
-                    if (socket && socketConnected) {
-                        socket.emit('update-location', { orderId: id, latitude, longitude });
-                    } else if (Date.now() - lastHttpPushRef.current > 10000) {
-                        lastHttpPushRef.current = Date.now();
-                        updateDeliveryLocation(id, latitude, longitude).catch(() => undefined);
-                    }
                 },
                 (error: GeolocationPositionError) => {
                     if (error.code === error.PERMISSION_DENIED && !locationPermissionDeniedRef.current) {
@@ -445,7 +442,7 @@ export default function DeliveryOrderDetail() {
                 locationIntervalRef.current = null;
             }
         };
-    }, [id, order?.status, order?.assignedToMe, socketConnected]);
+    }, [id, order?.status, order?.assignedToMe]);
 
 
     if (loading) {

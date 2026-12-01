@@ -122,6 +122,7 @@ export const getWithdrawalRequests = asyncHandler(
     const [requests, total] = await Promise.all([
       WithdrawRequest.find(query)
         .populate('sellerId', 'storeName sellerName accountName bankName accountNumber ifsc')
+        .populate('deliveryBoyId', 'name mobile accountName bankName accountNumber ifscCode')
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(parseInt(limit as string)),
@@ -162,12 +163,16 @@ export const updateWithdrawalStatus = asyncHandler(
       return res.status(400).json({ success: false, message: `Request is already ${request.status}` });
     }
 
-    // If rejecting, refund the seller balance
+    // If rejecting, give the held amount back to whoever asked for it
     if (status === 'Rejected') {
-      const seller = await Seller.findById(request.sellerId);
-      if (seller) {
-        seller.balance += request.amount;
-        await seller.save();
+      if ((request as any).deliveryBoyId) {
+        await Delivery.updateOne({ _id: (request as any).deliveryBoyId }, { $inc: { balance: request.amount } });
+      } else {
+        const seller = await Seller.findById(request.sellerId);
+        if (seller) {
+          seller.balance += request.amount;
+          await seller.save();
+        }
       }
 
       // Update transaction status to Failed

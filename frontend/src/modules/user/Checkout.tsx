@@ -345,6 +345,16 @@ export default function Checkout() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quoteKey, isAuthenticated]);
 
+  // Online gateways the server can actually charge through (it reports which have API keys)
+  const gatewayAvailable = (gateway: string) =>
+    gateway === 'Razorpay' ? config.paymentGateways?.razorpay !== false
+      : gateway === 'Cashfree' ? config.paymentGateways?.cashfree !== false
+      : true;
+  useEffect(() => {
+    if (!gatewayAvailable(selectedPaymentMethod)) setSelectedPaymentMethod('Cash');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [config.paymentGateways, selectedPaymentMethod]);
+
   if (cartLoading || ((cart?.items?.length || 0) === 0 && !showOrderSuccess)) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-white">
@@ -1819,7 +1829,7 @@ export default function Checkout() {
                   { id: 'Cash', label: 'Cash on Delivery' },
                   { id: 'Razorpay', label: 'Online Payment' },
                   { id: 'Cashfree', label: 'Cashfree' }
-                ].map((method) => (
+                ].filter((method) => gatewayAvailable(method.id)).map((method) => (
                   <button
                     key={method.id}
                     onClick={() => setSelectedPaymentMethod(method.id)}
@@ -2139,6 +2149,7 @@ export default function Checkout() {
                         </div>
                      ) : (
                         <div className="space-y-2.5">
+                            {gatewayAvailable('Razorpay') && (
                             <button
                               onClick={() => handlePaymentSelection('Razorpay')}
                               className="w-full group flex items-center justify-between p-3 border border-gray-200 rounded-xl hover:border-[var(--customer-primary)] hover:bg-[var(--customer-primary-alpha-10)] transition-all text-left"
@@ -2154,7 +2165,9 @@ export default function Checkout() {
                                 </div>
                                 <span className="text-gray-300 group-hover:text-[var(--customer-primary)]">→</span>
                             </button>
+                            )}
 
+                            {gatewayAvailable('Cashfree') && (
                             <button
                               onClick={() => handlePaymentSelection('Cashfree')}
                               className="w-full group flex items-center justify-between p-3 border border-gray-200 rounded-xl hover:border-purple-500 hover:bg-purple-50 transition-all text-left"
@@ -2170,6 +2183,7 @@ export default function Checkout() {
                                 </div>
                                 <span className="text-gray-300 group-hover:text-purple-500">→</span>
                             </button>
+                            )}
 
                              <button
                               onClick={() => handlePaymentSelection('Cash')}

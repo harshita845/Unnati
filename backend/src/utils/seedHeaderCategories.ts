@@ -7,6 +7,7 @@ const DEFAULT_CATEGORIES = [
         iconName: 'wedding',
         image: '/women.jpg',
         slug: 'wedding',
+        theme: 'wedding',
         status: 'Published',
         order: 1
     },
@@ -16,6 +17,7 @@ const DEFAULT_CATEGORIES = [
         iconName: 'winter',
         image: '/cold.jpg',
         slug: 'winter',
+        theme: 'winter',
         status: 'Published',
         order: 2
     },
@@ -24,6 +26,7 @@ const DEFAULT_CATEGORIES = [
         iconLibrary: 'Custom',
         iconName: 'electronics',
         slug: 'electronics',
+        theme: 'electronics',
         status: 'Published',
         order: 3
     },
@@ -33,6 +36,7 @@ const DEFAULT_CATEGORIES = [
         iconName: 'beauty',
         image: '/personal.jpg',
         slug: 'beauty',
+        theme: 'beauty',
         status: 'Published',
         order: 4
     },
@@ -42,6 +46,7 @@ const DEFAULT_CATEGORIES = [
         iconName: 'grocery',
         image: '/dairy.jpg',
         slug: 'grocery',
+        theme: 'grocery',
         status: 'Published',
         order: 5
     },
@@ -51,6 +56,7 @@ const DEFAULT_CATEGORIES = [
         iconName: 'fashion',
         image: '/shirt1.jpg',
         slug: 'fashion',
+        theme: 'fashion',
         status: 'Published',
         order: 6
     },
@@ -60,6 +66,7 @@ const DEFAULT_CATEGORIES = [
         iconName: 'bucket',
         image: '/bucket.jpg',
         slug: 'household',
+        theme: 'teal',
         status: 'Published',
         order: 7
     },
@@ -68,6 +75,7 @@ const DEFAULT_CATEGORIES = [
         iconLibrary: 'Custom',
         iconName: 'sports',
         slug: 'sports',
+        theme: 'sports',
         status: 'Published',
         order: 8
     }

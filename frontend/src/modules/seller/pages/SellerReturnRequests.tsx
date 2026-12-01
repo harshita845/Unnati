@@ -1,8 +1,10 @@
 import { useState, useEffect, useMemo } from 'react';
+import { useReloadOnReturnRequests } from '../../../utils/requestEvents';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getReturnRequests, ReturnRequest, GetReturnRequestsParams, updateReturnStatus } from '../../../services/api/returnService';
 import ThemedDropdown from '../components/ThemedDropdown';
+import ReturnPickupPanel from '../components/ReturnPickupPanel';
 import { useToast } from '../../../context/ToastContext';
 
 type SortField = 'orderId' | 'customerName' | 'product' | 'quantity' | 'total' | 'date' | 'status';
@@ -13,6 +15,12 @@ interface ExtendedReturnRequest extends ReturnRequest {
   amount?: number;
   returnReason?: string;
   image?: string;
+  description?: string;
+  images?: string[];
+  handoverCode?: string;
+  riderName?: string;
+  riderPhone?: string;
+  rejectionReason?: string;
 }
 
 const DUMMY_RETURN_REQUESTS: ExtendedReturnRequest[] = [
@@ -129,6 +137,9 @@ const DUMMY_RETURN_REQUESTS: ExtendedReturnRequest[] = [
 export default function SellerReturnRequests() {
   const { showToast } = useToast();
   const [requests, setRequests] = useState<ExtendedReturnRequest[]>([]);
+  // Bumped when a customer raises a new request (or the seller returns to the tab) to reload the list
+  const [reloadTick, setReloadTick] = useState(0);
+  useReloadOnReturnRequests(() => setReloadTick((t) => t + 1));
   const [loading, setLoading] = useState(true);
   const [dateRange, setDateRange] = useState('');
   const [status, setStatus] = useState('All Status');
@@ -184,7 +195,7 @@ export default function SellerReturnRequests() {
     };
 
     fetchRequests();
-  }, [dateRange, status, searchQuery, sortField, sortDirection]);
+  }, [dateRange, status, searchQuery, sortField, sortDirection, reloadTick]);
 
   const handleClearDate = () => {
     setDateRange('');
@@ -263,6 +274,15 @@ export default function SellerReturnRequests() {
     return { totalCount, pendingCount, approvedCount, totalAmount };
   }, [processedRequests]);
 
+  // The list reloads when a pickup moves on; keep the open details showing the latest
+  useEffect(() => {
+    setSelectedRequest((prev) => {
+      if (!prev) return prev;
+      const fresh = requests.find((r) => r.id === prev.id);
+      return fresh ? (fresh as ExtendedReturnRequest) : prev;
+    });
+  }, [requests]);
+
   const handleUpdateStatus = async (newStatus: 'Approved' | 'Rejected' | 'Completed') => {
     if (!selectedRequest) return;
     setActionLoading(true);
@@ -277,6 +297,7 @@ export default function SellerReturnRequests() {
       );
       setSelectedRequest(prev => (prev ? { ...prev, status: newStatus } : null));
       showToast(serverWarning || `Return request #${selectedRequest.orderId} marked as ${newStatus}`, serverWarning ? 'info' : 'success');
+      setReloadTick((t) => t + 1);
     } catch (err: any) {
       // Keep the current status — the server did not accept the change
       showToast(err?.response?.data?.message || 'Failed to update status', 'error');
@@ -554,6 +575,11 @@ export default function SellerReturnRequests() {
                       <span>Qty: {request.quantity ?? 1}</span>
                     </div>
 
+                    {request.status === 'Picked Up' && request.handoverCode && (
+                      <div className="text-xs text-blue-800 bg-blue-50 border border-blue-100 rounded-lg p-2 mb-2 font-semibold">
+                        Item on its way — handover code {request.handoverCode}
+                      </div>
+                    )}
                     {request.returnReason && (
                       <div className="text-[11px] text-neutral-600 bg-neutral-50 p-2 rounded-lg mb-2 line-clamp-2 border border-neutral-100">
                         <span className="font-semibold text-neutral-700">Reason:</span> {request.returnReason}
@@ -720,6 +746,9 @@ export default function SellerReturnRequests() {
                           <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${getStatusColor(request.status)}`}>
                             {request.status}
                           </span>
+                          {request.status === 'Picked Up' && request.handoverCode && (
+                            <div className="text-[11px] text-blue-700 font-semibold mt-1">Handover code {request.handoverCode}</div>
+                          )}
                         </td>
 
                         {/* Action */}
@@ -876,13 +905,15 @@ export default function SellerReturnRequests() {
                   <p className="text-sm text-neutral-700 leading-relaxed">{selectedRequest.returnReason || 'No detailed reason provided by customer.'}</p>
                 </div>
 
+                <ReturnPickupPanel request={selectedRequest} />
+
                 {/* Actions */}
                 <div className="pt-2">
                   <div className="text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-2">Update Request Status</div>
                   <div className="grid grid-cols-3 gap-2">
                     <button
                       onClick={() => handleUpdateStatus('Approved')}
-                      disabled={actionLoading || selectedRequest.status === 'Approved'}
+                      disabled={actionLoading || selectedRequest.status !== 'Pending'}
                       className="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-2xs active:scale-95"
                     >
                       Approve Return
@@ -896,7 +927,7 @@ export default function SellerReturnRequests() {
                     </button>
                     <button
                       onClick={() => handleUpdateStatus('Rejected')}
-                      disabled={actionLoading || selectedRequest.status === 'Rejected'}
+                      disabled={actionLoading || ['Rejected', 'Picked Up', 'Completed'].includes(selectedRequest.status)}
                       className="py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-2xs active:scale-95"
                     >
                       Reject Return

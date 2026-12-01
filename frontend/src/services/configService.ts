@@ -30,6 +30,11 @@ export interface AppConfig {
         ctaText: string;
         updatedAt?: string;
     };
+    /** Online gateways with API keys on the server (missing = assume available) */
+    paymentGateways?: {
+        razorpay: boolean;
+        cashfree: boolean;
+    };
 }
 
 // Only used when /customer/config cannot be reached. These numbers mirror the

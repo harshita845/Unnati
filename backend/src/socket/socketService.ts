@@ -299,8 +299,11 @@ export const initializeSocket = (httpServer: HttpServer) => {
         // Handle order acceptance
         socket.on('accept-order', async (data: { orderId: string; deliveryBoyId: string }) => {
             try {
-                console.log(`✅ Delivery boy ${data.deliveryBoyId} accepting order ${data.orderId}`);
-                const result = await handleOrderAcceptance(io, data.orderId, String(data.deliveryBoyId).trim());
+                // Act as the rider in this socket's login token, never the id the client sends
+                const riderId = ownRoomId(socket, 'Delivery', 'accept-order');
+                if (!riderId) return socket.emit('accept-order-response', { success: false, message: 'Log in as a delivery partner' });
+                console.log(`✅ Delivery boy ${riderId} accepting order ${data?.orderId}`);
+                const result = await handleOrderAcceptance(io, data?.orderId, riderId);
                 socket.emit('accept-order-response', result);
             } catch (error) {
                 console.error('❌ Error in accept-order handler:', error);
@@ -311,8 +314,10 @@ export const initializeSocket = (httpServer: HttpServer) => {
         // Handle order rejection
         socket.on('reject-order', async (data: { orderId: string; deliveryBoyId: string }) => {
             try {
-                console.log(`❌ Delivery boy ${data.deliveryBoyId} rejecting order ${data.orderId}`);
-                const result = await handleOrderRejection(io, data.orderId, String(data.deliveryBoyId).trim());
+                const riderId = ownRoomId(socket, 'Delivery', 'reject-order');
+                if (!riderId) return socket.emit('reject-order-response', { success: false, message: 'Log in as a delivery partner', allRejected: false });
+                console.log(`❌ Delivery boy ${riderId} rejecting order ${data?.orderId}`);
+                const result = await handleOrderRejection(io, data?.orderId, riderId);
                 socket.emit('reject-order-response', result);
             } catch (error) {
                 console.error('❌ Error in reject-order handler:', error);
@@ -352,14 +357,17 @@ export const initializeSocket = (httpServer: HttpServer) => {
                 // 3. Calculate Distance & ETA
                 let distance = 0;
                 let eta = 0;
-                if (destination) {
+                let hasDestination = false;
+                // An address that was never geocoded is stored as 0,0: no distance rather than thousands of km
+                if (destination && destination.latitude && destination.longitude) {
+                    hasDestination = true;
                     distance = calculateDistance(latitude, longitude, destination.latitude, destination.longitude);
                     eta = calculateETA(distance);
                 }
 
                 // 4. Determine Status (Simplified)
                 let status = 'in_transit';
-                if (distance < 100) status = 'nearby';
+                if (hasDestination && distance < 100) status = 'nearby';
                 // Note: We don't change to 'picked_up'/'delivered' here as those are state transitions, not just location updates
 
                 // 5. Broadcast Immediately (Fast Path)

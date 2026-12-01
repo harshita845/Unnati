@@ -1,8 +1,10 @@
 import { useState, useEffect, useMemo } from 'react';
+import { useReloadOnReturnRequests } from '../../../utils/requestEvents';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getReturnRequests, ReturnRequest, GetReturnRequestsParams, updateReturnStatus } from '../../../services/api/returnService';
 import ThemedDropdown from '../components/ThemedDropdown';
+import ReturnPickupPanel from '../components/ReturnPickupPanel';
 import { useToast } from '../../../context/ToastContext';
 
 type SortField = 'orderId' | 'customerName' | 'product' | 'quantity' | 'total' | 'date' | 'status';
@@ -13,6 +15,12 @@ interface ExtendedReturnRequest extends ReturnRequest {
   amount?: number;
   returnReason?: string;
   image?: string;
+  description?: string;
+  images?: string[];
+  handoverCode?: string;
+  riderName?: string;
+  riderPhone?: string;
+  rejectionReason?: string;
 }
 
 const DUMMY_REPLACE_REQUESTS: ExtendedReturnRequest[] = [
@@ -75,6 +83,9 @@ const DUMMY_REPLACE_REQUESTS: ExtendedReturnRequest[] = [
 export default function SellerReplaceRequests() {
   const { showToast } = useToast();
   const [requests, setRequests] = useState<ExtendedReturnRequest[]>([]);
+  // Bumped when a customer raises a new request (or the seller returns to the tab) to reload the list
+  const [reloadTick, setReloadTick] = useState(0);
+  useReloadOnReturnRequests(() => setReloadTick((t) => t + 1));
   const [loading, setLoading] = useState(true);
   const [dateRange, setDateRange] = useState('');
   const [status, setStatus] = useState('All Status');
@@ -118,7 +129,7 @@ export default function SellerReplaceRequests() {
       }
     };
     fetchRequests();
-  }, [dateRange, status, searchQuery, sortField, sortDirection]);
+  }, [dateRange, status, searchQuery, sortField, sortDirection, reloadTick]);
 
   const handleClearDate = () => { setDateRange(''); setCurrentPage(1); };
   const handleSort = (field: SortField) => {
@@ -183,6 +194,15 @@ export default function SellerReplaceRequests() {
     return result;
   }, [requests, status, searchQuery, dateRange, sortField, sortDirection]);
 
+  // The list reloads when a pickup moves on; keep the open details showing the latest
+  useEffect(() => {
+    setSelectedRequest((prev) => {
+      if (!prev) return prev;
+      const fresh = requests.find((r) => r.id === prev.id);
+      return fresh ? (fresh as ExtendedReturnRequest) : prev;
+    });
+  }, [requests]);
+
   const handleUpdateStatus = async (newStatus: 'Approved' | 'Rejected' | 'Completed') => {
     if (!selectedRequest) return;
     setActionLoading(true);
@@ -197,6 +217,7 @@ export default function SellerReplaceRequests() {
       );
       setSelectedRequest(prev => (prev ? { ...prev, status: newStatus } : null));
       showToast(serverWarning || `Replacement #${selectedRequest.orderId} marked as ${newStatus}`, serverWarning ? 'info' : 'success');
+      setReloadTick((t) => t + 1);
     } catch (err: any) {
       // Keep the current status — the server did not accept the change
       showToast(err?.response?.data?.message || 'Failed to update status', 'error');
@@ -350,7 +371,7 @@ export default function SellerReplaceRequests() {
       <AnimatePresence>
         {selectedRequest && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-            <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4">
+            <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
               <div className="flex justify-between items-center border-b pb-3">
                 <h3 className="font-bold text-lg">Replacement Request #{selectedRequest.orderId}</h3>
                 <button onClick={() => setSelectedRequest(null)} className="text-neutral-400 hover:text-neutral-600">✕</button>
@@ -359,11 +380,13 @@ export default function SellerReplaceRequests() {
                 <p><span className="text-neutral-500">Customer:</span> <strong className="text-neutral-900">{selectedRequest.customerName}</strong> ({selectedRequest.customerPhone})</p>
                 <p><span className="text-neutral-500">Product:</span> <strong className="text-neutral-900">{selectedRequest.product || selectedRequest.productName}</strong></p>
                 <p><span className="text-neutral-500">Reason:</span> {selectedRequest.returnReason || 'N/A'}</p>
+                <p><span className="text-neutral-500">Status:</span> <strong className="text-neutral-900">{selectedRequest.status}</strong></p>
               </div>
+              <ReturnPickupPanel request={selectedRequest} />
               <div className="pt-2 flex gap-2">
-                <button onClick={() => handleUpdateStatus('Approved')} disabled={actionLoading} className="flex-1 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold">Approve</button>
-                <button onClick={() => handleUpdateStatus('Completed')} disabled={actionLoading} className="flex-1 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Completed</button>
-                <button onClick={() => handleUpdateStatus('Rejected')} disabled={actionLoading} className="flex-1 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold">Reject</button>
+                <button onClick={() => handleUpdateStatus('Approved')} disabled={actionLoading || selectedRequest.status !== 'Pending'} className="flex-1 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold disabled:opacity-50">Approve</button>
+                <button onClick={() => handleUpdateStatus('Completed')} disabled={actionLoading || selectedRequest.status === 'Completed'} className="flex-1 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold disabled:opacity-50">Completed</button>
+                <button onClick={() => handleUpdateStatus('Rejected')} disabled={actionLoading || ['Rejected', 'Picked Up', 'Completed'].includes(selectedRequest.status)} className="flex-1 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold disabled:opacity-50">Reject</button>
               </div>
             </div>
           </div>

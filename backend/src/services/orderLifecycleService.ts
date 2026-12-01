@@ -4,6 +4,7 @@ import OrderItem from "../models/OrderItem";
 import Coupon from "../models/Coupon";
 import Customer from "../models/Customer";
 import Delivery from "../models/Delivery";
+import Refund from "../models/Refund";
 import { restoreOrderStock } from "./orderStockService";
 import { createCommissions } from "./orderService";
 import { FIRST_ORDER_OFFER_CODE } from "./firstOrderOfferService";
@@ -75,6 +76,19 @@ export const cancelOrderAndRestoreStock = async (orderId: string, options: Cance
 
     if (isAwaitingOnlinePayment(previous)) {
       await Order.updateOne({ _id: previous._id }, { $set: { paymentStatus: "Failed" } }, { session: session || undefined });
+    } else if (previous.paymentStatus === "Paid") {
+      // The customer already paid online: the admin has to send the money back
+      const note = `Order ${finalStatus.toLowerCase()} after online payment ${previous.paymentId || ""} of ₹${previous.total}. Refund required.`
+        .replace(/\s+/g, " ");
+      await Order.updateOne(
+        { _id: previous._id },
+        { $set: { adminNotes: `${previous.adminNotes || ""}\n${note}`.trim() } },
+        { session: session || undefined }
+      );      // Recorded once per order (cancel runs once: the status flip above is atomic)
+      await Refund.create(
+        [{ order: previous._id, customer: previous.customer, amount: previous.total, reason: note, status: "Pending" }],
+        { session: session || undefined }
+      );
     }
 
     if (previous.couponCode && previous.couponCode !== FIRST_ORDER_OFFER_CODE && previous.couponDiscount > 0) {

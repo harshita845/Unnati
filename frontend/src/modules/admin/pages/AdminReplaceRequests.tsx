@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useReloadOnReturnRequests } from "../../../utils/requestEvents";
 import {
   getReturnRequests,
   processReturnRequest,
@@ -17,16 +18,20 @@ export default function AdminReplaceRequests() {
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null);
   const [selectedDeliveryBoy, setSelectedDeliveryBoy] = useState("");
+  // "approve" = first approval (rider optional: picked automatically); "reassign" = change the rider
+  const [assignMode, setAssignMode] = useState<"approve" | "reassign">("approve");
 
   useEffect(() => {
     fetchRequests();
     fetchDeliveryBoys();
   }, []);
+  // A customer just raised a request (or the admin came back to the tab): reload the list
+  useReloadOnReturnRequests(() => fetchRequests());
 
   const fetchRequests = async () => {
     try {
       setLoading(true);
-      const response = await getReturnRequests({ requestType: "Replacement" });
+      const response = await getReturnRequests({ requestType: "Replacement", limit: 100 } as any);
       if (response.success) {
         setRequests(response.data);
       }
@@ -48,25 +53,28 @@ export default function AdminReplaceRequests() {
     }
   };
 
-  const handleAcceptClick = (id: string) => {
+  const handleAcceptClick = (id: string, mode: "approve" | "reassign" = "approve") => {
     setSelectedRequestId(id);
+    setSelectedDeliveryBoy("");
+    setAssignMode(mode);
     setShowAssignModal(true);
   };
 
   const handleConfirmAccept = async () => {
-    if (!selectedRequestId || !selectedDeliveryBoy) {
-      showToast("Please select a delivery boy", "error");
+    if (!selectedRequestId) return;
+    if (assignMode === "reassign" && !selectedDeliveryBoy) {
+      showToast("Choose the delivery partner to give this pickup to", "error");
       return;
     }
 
     try {
       const response = await processReturnRequest(selectedRequestId, {
         status: "Approved",
-        deliveryBoyId: selectedDeliveryBoy
+        ...(selectedDeliveryBoy ? { deliveryBoyId: selectedDeliveryBoy } : {})
       });
 
       if (response.success) {
-        showToast("Replacement approved and assigned", "success");
+        showToast(assignMode === "reassign" ? "Pickup given to the chosen delivery partner" : "Approved. The pickup was offered to a delivery partner and the customer was told.", "success");
         setShowAssignModal(false);
         setSelectedRequestId(null);
         setSelectedDeliveryBoy("");
@@ -175,6 +183,15 @@ export default function AdminReplaceRequests() {
                     >
                       {request.status}
                     </span>
+                    {request.status !== 'Pending' && request.status !== 'Rejected' && request.status !== 'Completed' && (
+                      <div className="text-[11px] text-gray-500 mt-1">
+                        {request.status === 'Picked Up'
+                          ? `Picked up${request.riderName ? ` by ${request.riderName}` : ''}, going to store`
+                          : request.riderName
+                            ? `${request.status === 'Processing' ? 'Rider coming' : 'Offered to'}: ${request.riderName}`
+                            : 'No rider yet — assign one'}
+                      </div>
+                    )}
                   </td>
                   <td className="px-6 py-4">
                      <div className="flex gap-2">
@@ -193,6 +210,14 @@ export default function AdminReplaceRequests() {
                                Reject
                              </button>
                            </>
+                       )}
+                       {(request.status === 'Approved' || request.status === 'Processing') && (
+                           <button
+                              onClick={() => handleAcceptClick(request._id, "reassign")}
+                              className="px-3 py-1 bg-white border border-gray-300 text-gray-700 text-xs rounded hover:bg-gray-50 transition-colors"
+                           >
+                             Change rider
+                           </button>
                        )}
                        {request.status !== 'Pending' && (
                            <span className="text-gray-400 text-xs italic">
@@ -236,13 +261,13 @@ export default function AdminReplaceRequests() {
             <p className="text-sm text-gray-500 mb-4">Delivery boy will pick up the old item and deliver the new one.</p>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Select Delivery Boy</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Delivery partner</label>
                 <select
                   className="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-[var(--primary-color)] outline-none"
                   value={selectedDeliveryBoy}
                   onChange={(e) => setSelectedDeliveryBoy(e.target.value)}
                 >
-                  <option value="">Select Delivery Boy</option>
+                  <option value="">{assignMode === "reassign" ? "Select delivery partner" : "Automatic — rider who delivered it, else nearest online"}</option>
                   {deliveryBoys.map(db => (
                     <option key={db._id} value={db._id}>{db.name} ({db.city})</option>
                   ))}
@@ -258,9 +283,9 @@ export default function AdminReplaceRequests() {
                 <button
                   onClick={handleConfirmAccept}
                   className="flex-1 px-4 py-2 bg-[var(--primary-dark)] text-white rounded-lg hover:bg-[var(--primary-darker)] font-medium disabled:opacity-50"
-                  disabled={!selectedDeliveryBoy}
+                  disabled={assignMode === "reassign" && !selectedDeliveryBoy}
                 >
-                  Confirm & Approve
+                  {assignMode === "reassign" ? "Give pickup" : "Confirm & Approve"}
                 </button>
               </div>
             </div>

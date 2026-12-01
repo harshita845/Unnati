@@ -868,9 +868,9 @@ const AdminPurchaseReport: React.FC = () => {
         </div>
 
         {/* Action Controls & Filters */}
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative">
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
+            <div className="relative w-full sm:w-72">
               <input 
                 type="text" 
                 placeholder="Search product, bill, supplier, GST..." 
@@ -879,7 +879,7 @@ const AdminPurchaseReport: React.FC = () => {
                     setSearchQuery(e.target.value);
                     setCurrentPage(1);
                 }}
-                className="border border-gray-200 rounded-xl pl-9 pr-3 py-1.5 text-sm outline-none focus:border-[var(--primary-color)] w-72 max-w-full bg-gray-50/50 focus:bg-white transition-all"
+                className="border border-gray-200 rounded-xl pl-9 pr-3 py-1.5 text-sm outline-none focus:border-[var(--primary-color)] w-full bg-gray-50/50 focus:bg-white transition-all"
               />
               <svg className="w-4 h-4 text-gray-400 absolute left-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -912,7 +912,7 @@ const AdminPurchaseReport: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
             <button
               type="button"
               onClick={() => setEditMode((prev) => !prev)}

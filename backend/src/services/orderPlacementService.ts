@@ -154,7 +154,8 @@ export const placeOrder = async (
       throw new OrderPlacementError(400, "Invalid item structure: product.id is missing");
     }
     const product: any = await Product.findById(productId).session(session);
-    if (!product || product.status !== "Active" || product.publish === false) {
+    // subscriptionHidden: the store has no active plan for this product (or no plan at all)
+    if (!product || product.status !== "Active" || product.publish === false || product.subscriptionHidden) {
       throw new OrderPlacementError(409, "A product in your cart is no longer available. Please remove it and try again.");
     }
     return product;
@@ -235,7 +236,8 @@ export const placeOrder = async (
     const sellers = await Seller.find({ _id: { $in: Array.from(sellerIds) } }).session(session);
     for (const sellerId of sellerIds) {
       const seller: any = sellers.find((s: any) => String(s._id) === sellerId);
-      if (!seller || seller.status !== "Approved") {
+      // A store without an active subscription plan can't sell
+      if (!seller || seller.status !== "Approved" || seller.subscriptionLocked) {
         throw new OrderPlacementError(403, "A store in your cart is not accepting orders right now. Please remove its items.");
       }
       const coords = seller.location?.coordinates;
@@ -345,7 +347,7 @@ export const quoteOrder = async (userId: string, body: any) => {
       continue;
     }
     const product: any = await Product.findById(productId).lean();
-    if (!product || product.status !== "Active" || product.publish === false) {
+    if (!product || product.status !== "Active" || product.publish === false || product.subscriptionHidden) {
       lines.push({ productId, name, quantity: qty, unitPrice: 0, lineTotal: 0, mrp: 0, isFreeGift: false, unavailable: "No longer available" });
       continue;
     }

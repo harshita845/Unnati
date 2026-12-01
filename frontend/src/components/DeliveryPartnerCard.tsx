@@ -102,8 +102,6 @@ export default function DeliveryPartnerCard({
         return `${mins}:${secs.toString().padStart(2, '0')}`
     }
 
-    if (!partner && !isTracking && !deliveryOtp) return null
-
     // Clean partner name: separate main name and area if in brackets
     const parsedName = useMemo(() => {
         const raw = partner?.name || 'Delivery Partner'
@@ -132,10 +130,11 @@ export default function DeliveryPartnerCard({
             }
         }
         if (!distance || distance <= 0) {
-            return { value: '0', unit: 'm', isDoorstep: false, full: 'Nearby' }
+            // No distance yet (no GPS fix, or the address has no map location): don't claim "0 m"
+            return { value: '—', unit: '', isDoorstep: false, full: 'On the way' }
         }
         if (distance < 50 && isOutForDelivery) {
-            return { value: 'At Door', unit: '', isDoorstep: true, full: 'At your doorstep' }
+            return { value: 'Here', unit: '', isDoorstep: true, full: 'At your doorstep' }
         }
         if (distance < 1000) {
             const m = Math.round(distance)
@@ -200,6 +199,9 @@ export default function DeliveryPartnerCard({
     }, [isPreparing, distance, distanceInfo.isDoorstep])
 
     const otpDigits = deliveryOtp ? String(deliveryOtp).trim().split('') : []
+
+    // Early return must come after every hook so the hook count is stable across renders
+    if (!partner && !isTracking && !deliveryOtp) return null
 
     return (
         <motion.div

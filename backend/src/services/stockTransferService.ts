@@ -5,6 +5,7 @@ import Seller from "../models/Seller";
 import StockLedger from "../models/StockLedger";
 import StockTransfer from "../models/StockTransfer";
 import { resolveLedgerSku } from "../modules/product/variantHelpers";
+import { isProductHiddenForSeller } from "./sellerSubscriptionService";
 
 /**
  * Online stock transfer between stores (each store has its own product records):
@@ -73,7 +74,8 @@ async function destinationFor(source: any, srcVariant: any, toSellerId: mongoose
   copy.seller = toSellerId;
   copy.stock = 0;
   copy.searchCount = 0;
-  copy.subscriptionHidden = false;
+  // Visible only if the receiving store's plan covers this product's category
+  copy.subscriptionHidden = await isProductHiddenForSeller(toSellerId, copy.category);
   copy.createdAt = new Date();
   copy.updatedAt = new Date();
   let destVariationId: any = null;

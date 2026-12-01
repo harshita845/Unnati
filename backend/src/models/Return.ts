@@ -24,6 +24,15 @@ export interface IReturn extends Document {
   // Pickup
   pickupScheduled?: Date;
   pickupCompleted?: Date;
+  /** Customer shows this to the rider at the door; the rider enters it to confirm pickup */
+  pickupOtp?: string;
+  /** Store shows this to the rider when the item is handed back; the rider enters it to finish */
+  handoverCode?: string;
+  /** Rider currently responsible for the pickup */
+  assignedRider?: mongoose.Types.ObjectId;
+  /** Riders who turned this pickup down, so it isn't offered to them again */
+  declinedRiders?: mongoose.Types.ObjectId[];
+  handedOverAt?: Date;
   pickupAddress?: {
     address: string;
     city: string;
@@ -111,6 +120,11 @@ const ReturnSchema = new Schema<IReturn>(
     pickupCompleted: {
       type: Date,
     },
+    pickupOtp: { type: String },
+    handoverCode: { type: String },
+    assignedRider: { type: Schema.Types.ObjectId, ref: "Delivery" },
+    declinedRiders: { type: [Schema.Types.ObjectId], ref: "Delivery", default: [] },
+    handedOverAt: { type: Date },
     pickupAddress: {
       address: String,
       city: String,

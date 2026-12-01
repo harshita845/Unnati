@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { OrderNotificationData } from '../services/api/delivery/deliveryOrderNotificationService';
 import { acceptOrder, rejectOrder } from '../services/api/delivery/deliveryOrderNotificationService';
 import { getSocketBaseURL, isRealtimeAvailable } from '../services/api/config';
+import { getPendingOrders } from '../services/api/delivery/deliveryService';
 import { getCurrentModuleToken } from '../utils/moduleAuth';
 
 interface NotificationState {
@@ -13,8 +14,15 @@ interface NotificationState {
     error: string | null;
 }
 
-const MAX_RECONNECT_ATTEMPTS = 5;
+// Keep reconnecting for as long as the app is open. It used to give up after 5 tries, so one backend
+// restart or a short network drop silently stopped every new-order popup until the page was reloaded.
+const MAX_RECONNECT_ATTEMPTS = Infinity;
 const INITIAL_RECONNECT_DELAY = 2000;
+const MAX_RECONNECT_DELAY = 30000;
+/** Backup check for offers the socket missed (it was down, or sockets are off on this hosting). */
+const OFFER_POLL_MS = 20000;
+/** Only offers this recent pop up; older ones are still in the Pending list. */
+const OFFER_MAX_AGE_MS = 60 * 60 * 1000;
 
 export const useDeliveryOrderNotifications = () => {
     const { isAuthenticated, user } = useAuth();
@@ -28,6 +36,24 @@ export const useDeliveryOrderNotifications = () => {
     const socketRef = useRef<Socket | null>(null);
     const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
     const reconnectAttemptsRef = useRef(0);
+    /** Offers already popped up this session (from the socket or the backup check), so none repeats. */
+    const shownOfferIdsRef = useRef<Set<string>>(new Set());
+
+    /** Show an offer now, or queue it behind the one on screen. Each order pops up once. */
+    const enqueueOffer = useCallback((offer: OrderNotificationData) => {
+        const id = String(offer.orderId);
+        if (shownOfferIdsRef.current.has(id)) return;
+        shownOfferIdsRef.current.add(id);
+        setState(prev => {
+            if (String(prev.currentNotification?.orderId) === id || prev.notificationQueue.some(n => String(n.orderId) === id)) {
+                return prev;
+            }
+            if (prev.currentNotification) {
+                return { ...prev, notificationQueue: [...prev.notificationQueue, offer] };
+            }
+            return { ...prev, currentNotification: offer };
+        });
+    }, []);
 
     const connectSocket = useCallback(() => {
         if (!isAuthenticated || user?.userType !== 'Delivery' || !user?.id) {
@@ -50,7 +76,7 @@ export const useDeliveryOrderNotifications = () => {
             reconnection: true,
             reconnectionAttempts: MAX_RECONNECT_ATTEMPTS,
             reconnectionDelay: INITIAL_RECONNECT_DELAY,
-            reconnectionDelayMax: 10000,
+            reconnectionDelayMax: MAX_RECONNECT_DELAY,
             timeout: 20000,
         });
 
@@ -90,23 +116,14 @@ export const useDeliveryOrderNotifications = () => {
             }));
         });
 
+        // A return / replacement pickup was offered to this rider: the return-task popup handles it
+        socket.on('new-return-task', (task: any) => {
+            window.dispatchEvent(new CustomEvent('delivery-new-return-task', { detail: task }));
+        });
+
         socket.on('new-order', (orderData: OrderNotificationData) => {
             console.log('📦 New order notification received:', orderData);
-
-            setState(prev => {
-                // If there's already a current notification, queue this one
-                if (prev.currentNotification) {
-                    return {
-                        ...prev,
-                        notificationQueue: [...prev.notificationQueue, orderData],
-                    };
-                }
-                // Otherwise, show it immediately
-                return {
-                    ...prev,
-                    currentNotification: orderData,
-                };
-            });
+            enqueueOffer(orderData);
         });
 
         socket.on('order-accepted', (data: { orderId: string; acceptedBy: string }) => {
@@ -189,7 +206,7 @@ export const useDeliveryOrderNotifications = () => {
         });
 
         return socket;
-    }, [isAuthenticated, user]);
+    }, [isAuthenticated, user, enqueueOffer]);
 
     const attemptReconnect = useCallback(() => {
         reconnectAttemptsRef.current += 1;
@@ -203,7 +220,7 @@ export const useDeliveryOrderNotifications = () => {
             return;
         }
 
-        const delay = INITIAL_RECONNECT_DELAY * Math.pow(2, reconnectAttemptsRef.current - 1);
+        const delay = Math.min(MAX_RECONNECT_DELAY, INITIAL_RECONNECT_DELAY * Math.pow(2, Math.min(reconnectAttemptsRef.current - 1, 10)));
         console.log(`🔄 Reconnecting in ${delay}ms (attempt ${reconnectAttemptsRef.current})`);
 
         reconnectTimeoutRef.current = setTimeout(() => {
@@ -308,15 +325,86 @@ export const useDeliveryOrderNotifications = () => {
             return;
         }
 
-        const socket = connectSocket();
+        connectSocket();
+
+        // Back on the tab (phone unlocked) or back online: reconnect straight away instead of
+        // waiting out the retry delay
+        const reconnectIfNeeded = () => {
+            if (document.visibilityState !== 'visible') return;
+            const s = socketRef.current;
+            if (!s) {
+                reconnectAttemptsRef.current = 0;
+                connectSocket();
+            } else if (!s.connected) {
+                s.connect();
+            }
+        };
+        document.addEventListener('visibilitychange', reconnectIfNeeded);
+        window.addEventListener('online', reconnectIfNeeded);
 
         return () => {
+            document.removeEventListener('visibilitychange', reconnectIfNeeded);
+            window.removeEventListener('online', reconnectIfNeeded);
             if (reconnectTimeoutRef.current) {
                 clearTimeout(reconnectTimeoutRef.current);
             }
             disconnectSocket();
         };
     }, [isAuthenticated, user, connectSocket, disconnectSocket]);
+
+    // Backup for the live popup: every 20 s (and when the rider comes back to the app) look for open
+    // offers the socket didn't deliver. Riders already out on a delivery get them too (same as the
+    // live push), and can decline.
+    useEffect(() => {
+        if (!isAuthenticated || user?.userType !== 'Delivery' || !user?.id) return;
+        let cancelled = false;
+        let running = false;
+
+        const check = async () => {
+            if (running || cancelled) return;
+            running = true;
+            try {
+                const pending: any[] = (await getPendingOrders()) || [];
+                if (cancelled) return;
+                const cutoff = Date.now() - OFFER_MAX_AGE_MS;
+                for (const o of pending) {
+                    if (cancelled) return;
+                    if (o.assigned !== false) continue; // already this rider's, or an older backend
+                    const created = o.createdAt ? new Date(o.createdAt).getTime() : NaN;
+                    if (!Number.isFinite(created) || created < cutoff) continue;
+                    enqueueOffer({
+                        orderId: String(o.id),
+                        orderNumber: o.orderId,
+                        customerName: o.customerName,
+                        customerPhone: o.customerPhone,
+                        deliveryAddress: o.deliveryAddress || { address: o.address || '', city: '', pincode: '' },
+                        total: Number(o.totalAmount) || 0,
+                        subtotal: Number(o.subtotal) || 0,
+                        shipping: Number(o.shipping) || 0,
+                        createdAt: o.createdAt,
+                    });
+                }
+            } catch {
+                // offline: try again on the next tick
+            } finally {
+                running = false;
+            }
+        };
+
+        const onVisible = () => {
+            if (document.visibilityState === 'visible') void check();
+        };
+        void check();
+        const timer = setInterval(check, OFFER_POLL_MS);
+        document.addEventListener('visibilitychange', onVisible);
+        window.addEventListener('online', onVisible);
+        return () => {
+            cancelled = true;
+            clearInterval(timer);
+            document.removeEventListener('visibilitychange', onVisible);
+            window.removeEventListener('online', onVisible);
+        };
+    }, [isAuthenticated, user?.id, user?.userType, enqueueOffer]);
 
     return {
         currentNotification: state.currentNotification,

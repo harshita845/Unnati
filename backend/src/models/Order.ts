@@ -74,6 +74,8 @@ export interface IOrder extends Document {
     notifiedDeliveryBoys: mongoose.Types.ObjectId[];
     rejectedDeliveryBoys: mongoose.Types.ObjectId[];
     notifiedAt?: Date;
+    /** Every rider offered the order declined and nobody else was near: still open, waiting for a rider */
+    waitingForRiderSince?: Date;
   };
 
   // Tracking
@@ -309,6 +311,7 @@ const OrderSchema = new Schema<IOrder>(
       notifiedDeliveryBoys: [{ type: Schema.Types.ObjectId, ref: "Delivery" }],
       rejectedDeliveryBoys: [{ type: Schema.Types.ObjectId, ref: "Delivery" }],
       notifiedAt: { type: Date },
+      waitingForRiderSince: { type: Date },
     },
 
     // Tracking

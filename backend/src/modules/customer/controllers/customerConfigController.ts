@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { asyncHandler } from "../../../utils/asyncHandler";
 import AppSettings from "../../../models/AppSettings";
 import { getGiftPackagingFee, getPlatformFee } from "../../../services/orderPricingService";
+import { getAvailableGateways } from "../../../services/paymentGatewayService";
 
 /**
  * Get public application configuration
@@ -25,7 +26,9 @@ export const getPublicConfig = asyncHandler(
       estimatedDeliveryTime: "12-15 mins",
       deliveryRadius: 10,
       serviceType: "Delivery",
-      appName: "Unnati Stores"
+      appName: "Unnati Stores",
+      // Online gateways with API keys on this server; the checkout hides the others
+      paymentGateways: getAvailableGateways(),
     };
 
     try {
@@ -68,7 +71,8 @@ export const getPublicConfig = asyncHandler(
             gst: { text: "", enabled: false },
             fssai: { text: "", enabled: false }
         },
-        firstOrderOffer: settings.firstOrderOffer || { enabled: false }
+        firstOrderOffer: settings.firstOrderOffer || { enabled: false },
+        paymentGateways: defaultConfig.paymentGateways,
       };
 
       return res.status(200).json({

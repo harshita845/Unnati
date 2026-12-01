@@ -6,6 +6,9 @@ import OrderItem from "../../../models/OrderItem";
 import Seller from "../../../models/Seller";
 import Delivery from "../../../models/Delivery";
 
+/** Order states in which the assigned rider is on the job and should be tracked. */
+const ACTIVE_DELIVERY_STATUSES = ["Received", "Processed", "Ready for pickup", "Picked up", "Shipped", "Out for Delivery"];
+
 /**
  * Get tracking information for an order
  * GET /api/v1/customer/orders/:orderId/tracking
@@ -32,9 +35,18 @@ export const getOrderTracking = asyncHandler(
       .lean();
 
     if (!tracking) {
-      return res.status(404).json({
-        success: false,
+      // Normal until a rider is assigned and their app sends its first position. The customer
+      // app polls this every few seconds, so answer 200 (not 404, which fills the console with errors).
+      return res.status(200).json({
+        success: true,
         message: "Tracking information not available yet",
+        data: {
+          orderId: order._id,
+          orderNumber: order.orderNumber,
+          status: order.status,
+          tracking: null,
+          deliveryAddress: order.deliveryAddress,
+        },
       });
     }
 
@@ -137,9 +149,10 @@ export const updateDeliveryLocation = asyncHandler(
       }
     }
 
-    // Calculate distance and ETA
-    const distance = tracking.calculateDistance(deliveryLat, deliveryLng);
-    const eta = tracking.calculateETA(distance);
+    // Calculate distance and ETA (only when the address was geocoded: 0,0 would be thousands of km)
+    const hasDestination = !!deliveryLat && !!deliveryLng;
+    const distance = hasDestination ? tracking.calculateDistance(deliveryLat, deliveryLng) : 0;
+    const eta = hasDestination ? tracking.calculateETA(distance) : 0;
 
     tracking.distance = distance;
     tracking.eta = eta;
@@ -148,9 +161,9 @@ export const updateDeliveryLocation = asyncHandler(
     if (order.status === 'Delivered') {
       tracking.status = "delivered";
     } else if (order.status === 'Picked up' || order.status === 'Out for Delivery') {
-      if (distance < 100) {
+      if (hasDestination && distance < 100) {
         tracking.status = "nearby";
-      } else if (distance < 5000) {
+      } else if (!hasDestination || distance < 5000) {
         tracking.status = "in_transit";
       } else {
         tracking.status = "picked_up";
@@ -238,24 +251,26 @@ export const updateGeneralLocation = asyncHandler(
 );
 
 /**
- * Get delivery partner's active orders with tracking
+ * Orders the delivery partner is working on right now (accepted, not finished).
+ * The rider app sends live GPS for each of these, whichever screen the rider is on.
  * GET /api/v1/delivery/active-orders
  */
 export const getActiveOrdersTracking = asyncHandler(
   async (req: Request, res: Response) => {
     const deliveryBoyId = (req as any).user.userId;
 
-    const trackings = await DeliveryTracking.find({
+    const orders = await Order.find({
       deliveryBoy: deliveryBoyId,
-      status: { $in: ["picked_up", "in_transit", "nearby"] },
+      status: { $in: ACTIVE_DELIVERY_STATUSES },
     })
-      .populate("order", "orderNumber status deliveryAddress")
+      .select("orderNumber status")
       .sort({ updatedAt: -1 })
+      .limit(20)
       .lean();
 
     return res.status(200).json({
       success: true,
-      data: trackings,
+      data: orders.map((o: any) => ({ _id: o._id, orderNumber: o.orderNumber, status: o.status })),
     });
   }
 );

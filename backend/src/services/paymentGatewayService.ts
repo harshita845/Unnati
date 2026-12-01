@@ -50,6 +50,12 @@ export const createRazorpayOrder = async (amount: number, receipt: string, order
   }
 };
 
+/** Which online gateways have credentials set up on this server (the checkout only offers these). */
+export const getAvailableGateways = () => ({
+  razorpay: !!(process.env.RAZORPAY_KEY_ID || "").trim() && !!(process.env.RAZORPAY_KEY_SECRET || "").trim(),
+  cashfree: !!(process.env.CASHFREE_APP_ID || "").trim() && !!(process.env.CASHFREE_SECRET_KEY || "").trim(),
+});
+
 export const createCashfreeOrder = async (params: {
   amount: number;
   orderId: string;

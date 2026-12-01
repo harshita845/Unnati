@@ -6,6 +6,7 @@ import { getProfile } from "../modules/delivery/controllers/deliveryAuthControll
 
 import * as deliveryProfileController from "../modules/delivery/controllers/deliveryProfileController";
 import * as deliveryNotificationController from "../modules/delivery/controllers/deliveryNotificationController";
+import * as deliveryWithdrawalController from "../modules/delivery/controllers/deliveryWithdrawalController";
 
 const router = Router();
 
@@ -21,6 +22,10 @@ router.put("/notifications/:id/read", deliveryNotificationController.markNotific
 
 // Dashboard Stats
 router.get("/dashboard/stats", deliveryDashboardController.getDashboardStats);
+
+// Earnings withdrawals (paid out by the admin)
+router.get("/withdrawals", deliveryWithdrawalController.getMyWithdrawals);
+router.post("/withdrawals", deliveryWithdrawalController.createWithdrawal);
 
 // Help & Support
 router.get("/help", deliveryDashboardController.getHelpSupport);
@@ -43,6 +48,7 @@ router.post("/orders/:id/verify-delivery-otp", deliveryOrderController.verifyDel
 // Return/Replacement Tasks
 router.get("/return-tasks", deliveryOrderController.getReturnTasks);
 router.put("/return-tasks/:id/status", deliveryOrderController.updateReturnTaskStatus);
+router.post("/return-tasks/:id/reject", deliveryOrderController.rejectReturnTask);
 
 // Earnings
 router.get("/earnings", deliveryEarningController.getEarningsHistory);

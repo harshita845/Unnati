@@ -7,6 +7,8 @@ import { getDeliveryProfile } from '../../../services/api/delivery/deliveryServi
 import { useDeliveryOrderNotifications } from '../../../hooks/useDeliveryOrderNotifications';
 import OrderNotificationCard from './OrderNotificationCard';
 import { AnimatePresence } from 'framer-motion';
+import { useDeliveryReturnTaskAlerts } from '../hooks/useDeliveryReturnTaskAlerts';
+import ReturnTaskAlertCard from './ReturnTaskAlertCard';
 
 interface DeliveryLayoutContentProps {
   children: ReactNode;
@@ -21,6 +23,7 @@ function DeliveryLayoutContent({ children }: DeliveryLayoutContentProps) {
     acceptOrder,
     rejectOrder,
   } = useDeliveryOrderNotifications();
+  const returnAlerts = useDeliveryReturnTaskAlerts();
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -52,6 +55,20 @@ function DeliveryLayoutContent({ children }: DeliveryLayoutContentProps) {
             notification={currentNotification}
             onAccept={(orderId) => acceptOrder(orderId, navigate)}
             onReject={rejectOrder}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Return / replacement pickup offered to this rider (waits while an order offer is showing) */}
+      <AnimatePresence>
+        {!currentNotification && returnAlerts.currentTask && (
+          <ReturnTaskAlertCard
+            key={returnAlerts.currentTask.id}
+            task={returnAlerts.currentTask}
+            onAccept={returnAlerts.accept}
+            onDecline={returnAlerts.decline}
+            onLater={returnAlerts.dismiss}
+            onAccepted={() => navigate('/delivery/orders/return')}
           />
         )}
       </AnimatePresence>

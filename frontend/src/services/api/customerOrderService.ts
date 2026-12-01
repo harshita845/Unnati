@@ -172,6 +172,35 @@ export const requestReturnOrReplace = async (data: {
     return response.data;
 };
 
+export interface CustomerReturnRequest {
+    id: string;
+    orderItemId: string;
+    requestType: "Return" | "Replacement";
+    status: "Pending" | "Approved" | "Rejected" | "Processing" | "Picked Up" | "Completed";
+    productName: string;
+    productImage?: string;
+    quantity: number;
+    reason: string;
+    description?: string;
+    images: string[];
+    rejectionReason?: string;
+    refundAmount?: number;
+    /** Give this to the rider at the door; only present until the item is collected */
+    pickupOtp?: string;
+    riderTaskStatus: string | null;
+    rider: { name: string; phone?: string } | null;
+    createdAt: string;
+    processedAt?: string;
+    pickupCompleted?: string;
+    settledAt?: string;
+}
+
+/** The customer's return / replacement requests for one order, with live status */
+export const getOrderReturnRequests = async (orderId: string): Promise<CustomerReturnRequest[]> => {
+    const response = await api.get(`/customer/orders/${orderId}/returns`);
+    return response.data?.data || [];
+};
+
 /** Every charge on the cart, worked out by the server (the same code that charges the order) */
 export interface OrderQuote {
   items: Array<{

@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+import { buildReturnTaskView, riderAcceptReturn, riderConfirmHandover, riderConfirmPickup, riderDeclineReturn } from "../../../services/returnPickupService";
 import mongoose from "mongoose";
 import { asyncHandler } from "../../../utils/asyncHandler";
 import Order from "../../../models/Order";
@@ -13,6 +14,7 @@ import {
 } from "../../../services/orderLifecycleService";
 import {
     PICKUP_READY_STATUSES,
+    AFTER_PICKUP_STATUSES,
     getOrderStoreStops,
     riderVisibleOrdersFilter,
     transitionOrderStatus,
@@ -244,7 +246,17 @@ export const getPendingOrders = asyncHandler(async (req: Request, res: Response)
         totalAmount: order.total,
         estimatedDeliveryTime: order.estimatedDeliveryDate ? new Date(order.estimatedDeliveryDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'N/A',
         createdAt: order.createdAt,
-        distance: null
+        distance: null,
+        // false = an open offer this rider can still accept; true = already assigned to this rider
+        assigned: !!order.deliveryBoy,
+        subtotal: order.subtotal,
+        shipping: order.shipping,
+        deliveryAddress: {
+            address: order.deliveryAddress?.address,
+            city: order.deliveryAddress?.city,
+            state: order.deliveryAddress?.state,
+            pincode: order.deliveryAddress?.pincode,
+        },
     }));
 
     return res.status(200).json({
@@ -590,17 +602,21 @@ export const sendDeliveryOtp = asyncHandler(async (req: Request, res: Response) 
     if (order.deliveryBoy && order.deliveryBoy.toString() !== deliveryId) {
         return res.status(403).json({ success: false, message: "This order is assigned to another delivery partner" });
     }
-    if (!order.deliveryBoy && deliveryId) {
-        order.deliveryBoy = new mongoose.Types.ObjectId(deliveryId);
-        await order.save();
-    }
-
     if (order.status === 'Delivered') {
         return res.status(400).json({ success: false, message: "Order is already delivered" });
     }
 
     if (order.status !== 'Picked up' && order.status !== 'Out for Delivery') {
         return res.status(400).json({ success: false, message: "Order must be picked up before sending delivery OTP" });
+    }
+    // Only now (package collected) may an unassigned order be attached to this rider — never on a refused request
+    if (!order.deliveryBoy && deliveryId) {
+        const claimed = await Order.findOneAndUpdate(
+            { _id: order._id, deliveryBoy: null },
+            { $set: { deliveryBoy: new mongoose.Types.ObjectId(deliveryId) } },
+            { new: true }
+        );
+        if (!claimed) return res.status(403).json({ success: false, message: "This order is assigned to another delivery partner" });
     }
 
     try {
@@ -664,9 +680,14 @@ export const verifyDeliveryOtpController = asyncHandler(async (req: Request, res
     if (order.deliveryBoy && order.deliveryBoy.toString() !== deliveryId) {
         return res.status(403).json({ success: false, message: "This order is assigned to another delivery partner" });
     }
-    if (!order.deliveryBoy && deliveryId) {
-        order.deliveryBoy = new mongoose.Types.ObjectId(deliveryId);
-        await order.save();
+    // The customer's OTP completes a delivery only once the package has left every store
+    if (!AFTER_PICKUP_STATUSES.includes(order.status)) {
+        return res.status(400).json({
+            success: false,
+            message: TERMINAL_ORDER_STATUSES.includes(order.status)
+                ? `Order is already ${order.status}`
+                : "Collect the order from the store(s) before completing the delivery.",
+        });
     }
 
     try {
@@ -717,92 +738,38 @@ export const getReturnTasks = asyncHandler(async (req: Request, res: Response) =
         deliveryBoy: deliveryId,
         assignmentType: { $in: ["Return", "Replacement"] },
         status: { $in: ["Assigned", "Accepted", "Picked Up", "In Transit"] }
-    }).populate({
-        path: "returnRequest",
-        populate: [
-            { path: "order", select: "orderNumber items customerName customerPhone deliveryAddress" },
-            { path: "orderItem", populate: { path: "product", select: "productName mainImage" } }
-        ]
-    });
+    }).sort({ assignedAt: -1 });
 
-    const formattedTasks = assignments.map(asgn => {
-        const rReq = asgn.returnRequest as any;
-        if (!rReq) return null;
-
-        return {
-            id: asgn._id,
-            returnRequestId: rReq._id,
-            orderId: rReq.order?._id,
-            orderNumber: rReq.order?.orderNumber,
-            productName: rReq.orderItem?.productName || "Unknown Product",
-            productImage: rReq.orderItem?.product?.mainImage,
-            customerName: rReq.order?.customerName,
-            customerPhone: rReq.order?.customerPhone,
-            address: rReq.order?.deliveryAddress,
-            quantity: rReq.quantity,
-            reason: rReq.reason,
-            requestType: rReq.requestType,
-            status: asgn.status,
-            createdAt: asgn.assignedAt
-        };
-    }).filter(t => t !== null);
-
-    return res.status(200).json({
-        success: true,
-        data: formattedTasks
-    });
+    const tasks = (await Promise.all(assignments.map((a) => buildReturnTaskView(a)))).filter(Boolean);
+    return res.status(200).json({ success: true, data: tasks });
 });
 
 /**
  * Update Return/Replacement Task Status
+ *  - Accepted: rider takes the pickup
+ *  - Picked Up: needs the customer's pickup code (body.code)
+ *  - Delivered: item handed to the store; needs the store's handover code (body.code)
  */
 export const updateReturnTaskStatus = asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params; // assignmentId
-    const { status } = req.body;
-    const deliveryId = req.user?.userId;
+    const { status, code } = req.body;
+    const deliveryId = String(req.user?.userId || "");
 
-    const assignment = await DeliveryAssignment.findOne({ _id: id, deliveryBoy: deliveryId });
-    if (!assignment) {
-        return res.status(404).json({ success: false, message: "Task assignment not found" });
-    }
+    let result;
+    if (status === "Accepted") result = await riderAcceptReturn(id, deliveryId);
+    else if (status === "Picked Up") result = await riderConfirmPickup(id, deliveryId, code);
+    else if (status === "Delivered") result = await riderConfirmHandover(id, deliveryId, code);
+    else return res.status(400).json({ success: false, message: "Invalid status" });
 
-    const validStatuses = ["Accepted", "Picked Up", "In Transit", "Delivered", "Failed", "Cancelled"];
-    if (!validStatuses.includes(status)) {
-        return res.status(400).json({ success: false, message: "Invalid status" });
-    }
+    if (!result.ok) return res.status(result.status).json({ success: false, message: result.message });
+    return res.status(200).json({ success: true, message: result.message, data: result.data });
+});
 
-    assignment.status = status as any;
-    if (status === "Accepted") assignment.acceptedAt = new Date();
-    if (status === "Picked Up") assignment.pickedUpAt = new Date();
-    if (status === "In Transit") assignment.inTransitAt = new Date();
-    if (status === "Delivered") assignment.deliveredAt = new Date();
-    if (status === "Failed") assignment.failedAt = new Date();
-
-    await assignment.save();
-
-    // Update the Return request status, and complete it: restore stock for the item that
-    // physically came back, and — for a Return (not a Replacement) — refund the customer.
-    // This used to just flip a status flag; nothing ever credited the customer or put the
-    // item back into sellable stock.
-    let refundIssued: number | null = null;
-    if (assignment.returnRequest) {
-        const rReq = await Return.findById(assignment.returnRequest);
-        if (rReq) {
-            if (status === "Picked Up") {
-                rReq.status = "Picked Up";
-                rReq.pickupCompleted = new Date();
-                await rReq.save();
-            } else if (status === "Delivered") {
-                // Stock and money are settled in one place, shared with the seller and admin screens
-                const outcome = await completeReturnRequest(rReq);
-                refundIssued = outcome.refundIssued;
-            }
-        }
-    }
-
-    return res.status(200).json({
-        success: true,
-        message: `Task status updated to ${status}`,
-        data: { ...assignment.toObject(), refundIssued },
-    });
+/**
+ * Rider turns the pickup down: it is offered to the next rider (or the admin is told).
+ */
+export const rejectReturnTask = asyncHandler(async (req: Request, res: Response) => {
+    const result = await riderDeclineReturn(req.params.id, String(req.user?.userId || ""));
+    if (!result.ok) return res.status(result.status).json({ success: false, message: result.message });
+    return res.status(200).json({ success: true, message: result.message });
 });

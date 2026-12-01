@@ -29,7 +29,8 @@ const router = Router();
 router.post(
   "/image",
   authenticate,
-  requireUserType("Admin", "Seller"),
+  // Customers upload photos of a damaged / wrong item for return and replacement requests
+  requireUserType("Admin", "Seller", "Customer"),
   uploadSingleImage.single("image"),
   handleUploadError,
   asyncHandler(async (req: Request, res: Response) => {
@@ -40,7 +41,10 @@ router.post(
       });
     }
 
-    const folder = (req.body.folder as string) || CLOUDINARY_FOLDERS.PRODUCTS;
+    // A customer can't choose where their file goes
+    const folder = req.user?.userType === "Customer"
+      ? CLOUDINARY_FOLDERS.RETURNS
+      : (req.body.folder as string) || CLOUDINARY_FOLDERS.PRODUCTS;
     const result = await uploadImageFromBuffer((req as any).file.buffer, {
       folder,
       resourceType: "image",

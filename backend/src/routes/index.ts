@@ -48,6 +48,7 @@ import {
   switchToCod,
   refreshDeliveryOtp,
   requestReturnOrReplace,
+  getOrderReturnRequests,
   getOrderQuote
 } from "../modules/customer/controllers/customerOrderController";
 
@@ -120,6 +121,7 @@ router.post("/customer/orders/:id/cancel", authenticate, requireUserType("Custom
 router.post("/customer/orders/:id/refresh-otp", authenticate, requireUserType("Customer"), refreshDeliveryOtp);
 router.patch("/customer/orders/:id/notes", authenticate, requireUserType("Customer"), updateOrderNotes);
 router.post("/customer/orders/return-replace", authenticate, requireUserType("Customer"), requestReturnOrReplace);
+router.get("/customer/orders/:id/returns", authenticate, requireUserType("Customer"), getOrderReturnRequests);
 
 router.use("/customer/coupons", customerCouponRoutes);
 router.use("/customer/addresses", customerAddressRoutes);

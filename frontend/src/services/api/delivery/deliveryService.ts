@@ -159,10 +159,61 @@ export const updateDeliveryLocation = async (orderId: string, latitude: number, 
     }
 };
 
+/** Orders this rider is currently delivering (live GPS is sent for each). */
+export const getActiveDeliveries = async (): Promise<Array<{ _id: string; orderNumber?: string; status: string }>> => {
+    try {
+        const response = await api.get('/delivery/active-orders');
+        return response.data.data || [];
+    } catch (error) {
+        throw handleApiError(error);
+    }
+};
+
 // --- Earnings ---
 export const getEarningsHistory = async () => {
     try {
         const response = await api.get(`${BASE_URL}/earnings`);
+        return response.data.data;
+    } catch (error) {
+        throw handleApiError(error);
+    }
+};
+
+// --- Withdrawals ---
+export interface RiderWithdrawal {
+    _id: string;
+    amount: number;
+    status: 'Pending' | 'Approved' | 'Rejected' | 'Completed';
+    paymentMethod: 'Bank Transfer' | 'UPI';
+    accountDetails: string;
+    remarks?: string;
+    createdAt: string;
+}
+
+export interface RiderWithdrawalInfo {
+    availableBalance: number;
+    minWithdrawal: number;
+    savedAccount: { bankName: string; accountNumber: string; ifsc: string; accountName: string };
+    requests: RiderWithdrawal[];
+}
+
+export const getMyWithdrawals = async (): Promise<RiderWithdrawalInfo> => {
+    try {
+        const response = await api.get(`${BASE_URL}/withdrawals`);
+        return response.data.data;
+    } catch (error) {
+        throw handleApiError(error);
+    }
+};
+
+export const requestWithdrawal = async (data: {
+    amount: number;
+    paymentMethod: 'Bank Transfer' | 'UPI';
+    accountDetails: string;
+    remarks?: string;
+}): Promise<{ availableBalance: number }> => {
+    try {
+        const response = await api.post(`${BASE_URL}/withdrawals`, data);
         return response.data.data;
     } catch (error) {
         throw handleApiError(error);
@@ -228,7 +279,7 @@ export const markNotificationRead = async (id: string) => {
 /**
  * Get Return/Replacement Tasks
  */
-export const getReturnTasks = async () => {
+export const getReturnTasks = async (): Promise<ReturnTask[]> => {
     try {
         const response = await api.get(`${BASE_URL}/return-tasks`);
         return response.data.data;
@@ -240,11 +291,41 @@ export const getReturnTasks = async () => {
 /**
  * Update Return Task Status
  */
-export const updateReturnTaskStatus = async (id: string, status: string) => {
+export const updateReturnTaskStatus = async (id: string, status: 'Accepted' | 'Picked Up' | 'Delivered', code?: string) => {
     try {
-        const response = await api.put(`${BASE_URL}/return-tasks/${id}/status`, { status });
+        const response = await api.put(`${BASE_URL}/return-tasks/${id}/status`, { status, code });
         return response.data;
     } catch (error) {
         throw handleApiError(error);
     }
 };
+
+/** Turn a return pickup down; it is offered to another rider. */
+export const rejectReturnTask = async (id: string) => {
+    try {
+        const response = await api.post(`${BASE_URL}/return-tasks/${id}/reject`);
+        return response.data;
+    } catch (error) {
+        throw handleApiError(error);
+    }
+};
+
+export interface ReturnTask {
+    id: string;
+    returnRequestId: string;
+    orderId?: string;
+    orderNumber?: string;
+    productName: string;
+    productImage?: string;
+    images: string[];
+    quantity: number;
+    reason: string;
+    description?: string;
+    requestType: 'Return' | 'Replacement';
+    customerName?: string;
+    customerPhone?: string;
+    address?: { address?: string; city?: string; pincode?: string; landmark?: string; latitude?: number; longitude?: number };
+    store: { name?: string; address?: string; phone?: string; latitude?: number; longitude?: number };
+    status: 'Assigned' | 'Accepted' | 'Picked Up' | 'In Transit';
+    createdAt?: string;
+}

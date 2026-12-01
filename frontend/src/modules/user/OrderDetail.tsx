@@ -8,7 +8,7 @@ import GoogleMapsTracking from "../../components/GoogleMapsTracking";
 import { useDeliveryTracking } from "../../hooks/useDeliveryTracking";
 import DeliveryPartnerCard from "../../components/DeliveryPartnerCard";
 import { cancelOrder, updateOrderNotes, getSellerLocationsForOrder, refreshDeliveryOtp, requestReturnOrReplace, retryOrderPayment, verifyOnlinePayment, switchToCod } from "../../services/api/customerOrderService";
-import { uploadImage } from "../../services/api/uploadService";
+import { RequestPhotoPicker, ReturnRequestCards, uploadRequestPhotos, useOrderReturnRequests } from "./components/OrderReturnRequests";
 import { useAppContext } from "../../context/AppContext";
 import { useToast } from "../../context/ToastContext";
 import { getCoupons, Coupon as ApiCoupon } from "../../services/api/customerCouponService";
@@ -586,7 +586,6 @@ export default function OrderDetail() {
   const [orderStatus, setOrderStatus] = useState<OrderStatus>(
     order?.status || "Placed"
   );
-  const [estimatedTime, setEstimatedTime] = useState(29);
   const [routeInfo, setRouteInfo] = useState<{
     distance: string;
     duration: string;
@@ -618,16 +617,14 @@ export default function OrderDetail() {
   const [returnReason, setReturnReason] = useState("Damaged");
   const [replaceReason, setReplaceReason] = useState("Damaged");
   const [requestComment, setRequestComment] = useState("");
-  const [replaceImage, setReplaceImage] = useState<File | null>(null);
-  const [returnRequestStatus, setReturnRequestStatus] = useState<string | null>(null);
-  const [replaceRequestStatus, setReplaceRequestStatus] = useState<string | null>(null);
+  // Photos of the item, for either request type (required for a replacement)
+  const [requestPhotos, setRequestPhotos] = useState<File[]>([]);
 
   // Real-time delivery tracking via WebSocket
   const {
     deliveryLocation,
     eta,
     distance,
-    isConnected,
     lastUpdate,
     error: trackingError,
     reconnectAttempts,
@@ -653,7 +650,7 @@ export default function OrderDetail() {
           : prev
       );
     },
-  });
+  }, order?.status);
 
   // Seller locations for the order
   const [sellerLocations, setSellerLocations] = useState<any[]>([]);
@@ -674,6 +671,14 @@ export default function OrderDetail() {
     }
     return 12;
   }, [order?.status, order?.createdAt, routeInfo?.durationValue, eta]);
+
+  // Same distance the delivery partner card shows: road distance from the map, else straight line
+  const liveDistance = routeInfo?.distanceValue !== undefined && routeInfo.distanceValue > 0 ? routeInfo.distanceValue : distance;
+  const riderAtDoor =
+    !!deliveryLocation && liveDistance > 0 && liveDistance < 50 && ['Picked up', 'Out for Delivery'].includes(order?.status);
+  const etaSubtitle = riderAtDoor
+    ? "Your delivery partner has arrived"
+    : `Arriving in ${orderEta} ${orderEta === 1 ? "min" : "mins"}`;
 
   // Fetch order if not in context
   useEffect(() => {
@@ -766,15 +771,6 @@ export default function OrderDetail() {
   }, [confirmed, order]);
 
   // Countdown timer
-  useEffect(() => {
-    if (orderStatus === "Accepted" || orderStatus === "On the way") {
-      const timer = setInterval(() => {
-        setEstimatedTime((prev) => Math.max(0, prev - 1));
-      }, 60000);
-      return () => clearInterval(timer);
-    }
-  }, [orderStatus]);
-
   // Handler functions
   const handleRefresh = async () => {
     if (!id) return;
@@ -1045,6 +1041,17 @@ export default function OrderDetail() {
     }
   };
 
+  const { requests: returnRequests, reload: reloadReturnRequests, blockedItemIds } = useOrderReturnRequests(
+    id,
+    order?.status === "Delivered"
+  );
+  const resetRequestForm = () => {
+    setSelectedOrderItemId("");
+    setSelectedQuantity(1);
+    setRequestComment("");
+    setRequestPhotos([]);
+  };
+
   const handleReturnSubmit = async () => {
     if (!selectedOrderItemId) {
       alert("Please select a product");
@@ -1053,21 +1060,23 @@ export default function OrderDetail() {
 
     try {
       setLoading(true);
+      const images = await uploadRequestPhotos(requestPhotos);
       const data = {
         orderId: id!,
         orderItemId: selectedOrderItemId,
         requestType: "Return" as const,
         reason: returnReason,
         description: requestComment,
+        images,
         quantity: selectedQuantity
       };
 
       const response = await requestReturnOrReplace(data);
       if (response.success) {
-        setReturnRequestStatus("Pending");
         setShowReturnModal(false);
-        alert("Return request submitted successfully. Admin will review it.");
-        handleRefresh();
+        resetRequestForm();
+        showToast("Return request sent. You'll be notified when the store reviews it.", "success");
+        void reloadReturnRequests();
       }
     } catch (error: any) {
       console.error("Return request failed:", error);
@@ -1083,16 +1092,16 @@ export default function OrderDetail() {
       return;
     }
 
-    if (!replaceImage) {
-      alert("Please upload an image for replacement request");
+    if (requestPhotos.length === 0) {
+      alert("Please add at least one photo of the item for a replacement request");
       return;
     }
 
     try {
       setLoading(true);
 
-      // Upload image first
-      const uploadResult = await uploadImage(replaceImage, "returns");
+      // Upload the photos first
+      const images = await uploadRequestPhotos(requestPhotos);
 
       const data = {
         orderId: id!,
@@ -1100,16 +1109,16 @@ export default function OrderDetail() {
         requestType: "Replacement" as const,
         reason: replaceReason,
         description: requestComment,
-        images: [uploadResult.url],
+        images,
         quantity: selectedQuantity
       };
 
       const response = await requestReturnOrReplace(data);
       if (response.success) {
-        setReplaceRequestStatus("Pending");
         setShowReplaceModal(false);
-        alert("Replacement request submitted successfully. Admin will review it.");
-        handleRefresh();
+        resetRequestForm();
+        showToast("Replacement request sent. You'll be notified when the store reviews it.", "success");
+        void reloadReturnRequests();
       }
     } catch (error: any) {
       console.error("Replacement request failed:", error);
@@ -1156,12 +1165,12 @@ export default function OrderDetail() {
     },
     Accepted: {
       title: "Preparing your order",
-      subtitle: `Arriving in ${estimatedTime} mins`,
+      subtitle: etaSubtitle,
       color: "bg-[var(--brand-green,#236B34)]",
     },
     "On the way": {
       title: "Order picked up",
-      subtitle: `Arriving in ${estimatedTime} mins`,
+      subtitle: etaSubtitle,
       color: "bg-[var(--brand-green,#236B34)]",
     },
     Delivered: {
@@ -1192,7 +1201,7 @@ export default function OrderDetail() {
     },
     "Out for Delivery": {
       title: "Out for delivery",
-      subtitle: `Arriving in ${estimatedTime} mins`,
+      subtitle: etaSubtitle,
       color: "bg-[var(--brand-green,#236B34)]",
     },
     Cancelled: {
@@ -1327,9 +1336,8 @@ export default function OrderDetail() {
           }))}
           customerLocation={{ lat: custLat, lng: custLng }}
           deliveryLocation={deliveryLocation || undefined}
-          isTracking={isConnected && !!deliveryLocation}
+          isTracking={!!deliveryLocation}
           showRoute={
-            isConnected &&
             !!deliveryLocation &&
             hasCustomerCoords &&
             order?.status !== 'Delivered' &&
@@ -1369,7 +1377,7 @@ export default function OrderDetail() {
 
       {/* Delivery Partner Card */}
       {/* Show while live tracking runs, and always once the delivery OTP exists or order is Out for Delivery */}
-      {((isConnected && deliveryLocation) ||
+      {(!!deliveryLocation ||
         (order?.deliveryOtp && ['Picked up', 'Out for Delivery'].includes(order?.status)) ||
         (order?.status === 'Out for Delivery')) && (
         <DeliveryPartnerCard
@@ -1381,8 +1389,8 @@ export default function OrderDetail() {
           }}
           orderStatus={order?.status}
           eta={orderEta}
-          distance={routeInfo?.distanceValue !== undefined && routeInfo.distanceValue > 0 ? routeInfo.distanceValue : distance}
-          isTracking={!!(isConnected && deliveryLocation)}
+          distance={liveDistance}
+          isTracking={!!deliveryLocation}
           deliveryOtp={order?.deliveryOtp}
           otpExpiryTime={order?.deliveryOtpExpiresAt}
           paymentMethod={order?.paymentMethod}
@@ -1689,24 +1697,8 @@ export default function OrderDetail() {
           </motion.div>
         )}
 
-        {/* Status Display */}
-        {(returnRequestStatus || replaceRequestStatus) && (
-            <div className="bg-[var(--customer-primary-alpha-10)] p-4 rounded-xl mt-4 border border-blue-100">
-                {returnRequestStatus && (
-                    <div className="flex justify-between items-center mb-2">
-                        <span className="text-gray-700 font-medium">Return Request:</span>
-                        <span className="px-2 py-1 bg-yellow-100 text-yellow-800 rounded text-xs font-bold uppercase">{returnRequestStatus}</span>
-                    </div>
-                )}
-                 {replaceRequestStatus && (
-                    <div className="flex justify-between items-center">
-                        <span className="text-gray-700 font-medium">Replacement Request:</span>
-                        <span className="px-2 py-1 bg-yellow-100 text-yellow-800 rounded text-xs font-bold uppercase">{replaceRequestStatus}</span>
-                    </div>
-                )}
-                 <p className="text-xs text-gray-500 mt-2">⏳ Request under review</p>
-            </div>
-        )}
+        {/* Return / replacement requests: live status, rider, pickup code */}
+        <ReturnRequestCards requests={returnRequests} />
       </div>
 
       {/* Return Request Modal */}
@@ -1741,7 +1733,9 @@ export default function OrderDetail() {
                  >
                      <option value="">Select a product...</option>
                      {order?.items?.map((item: any) => (
-                         <option key={item._id} value={item._id}>{item.product?.name || item.productName} (Qty: {item.quantity})</option>
+                         <option key={item._id} value={item._id} disabled={blockedItemIds.has(String(item._id))}>
+                           {item.product?.name || item.productName} (Qty: {item.quantity}){blockedItemIds.has(String(item._id)) ? " — already requested" : ""}
+                         </option>
                      ))}
                  </select>
                </div>
@@ -1774,6 +1768,8 @@ export default function OrderDetail() {
                  </select>
                </div>
 
+               <RequestPhotoPicker files={requestPhotos} onChange={setRequestPhotos} />
+
                <div className="mb-4">
                  <label className="block text-sm font-medium text-gray-700 mb-1">Comment</label>
                  <textarea
@@ -1787,7 +1783,7 @@ export default function OrderDetail() {
 
               <div className="flex gap-3">
                 <Button variant="outline" className="flex-1" onClick={() => setShowReturnModal(false)}>Cancel</Button>
-                <Button className="flex-1 bg-[var(--customer-primary-dark)] hover:bg-[var(--customer-primary-darker)] text-white" onClick={handleReturnSubmit}>Submit Return</Button>
+                <Button className="flex-1 bg-[var(--customer-primary-dark)] hover:bg-[var(--customer-primary-darker)] text-white" onClick={handleReturnSubmit} disabled={loading}>{loading ? "Sending…" : "Submit Return"}</Button>
               </div>
             </motion.div>
           </motion.div>
@@ -1826,7 +1822,9 @@ export default function OrderDetail() {
                  >
                      <option value="">Select a product...</option>
                      {order?.items?.map((item: any) => (
-                         <option key={item._id} value={item._id}>{item.product?.name || item.productName} (Qty: {item.quantity})</option>
+                         <option key={item._id} value={item._id} disabled={blockedItemIds.has(String(item._id))}>
+                           {item.product?.name || item.productName} (Qty: {item.quantity}){blockedItemIds.has(String(item._id)) ? " — already requested" : ""}
+                         </option>
                      ))}
                  </select>
                </div>
@@ -1858,15 +1856,7 @@ export default function OrderDetail() {
                  </select>
                </div>
 
-               <div className="mb-4">
-                 <label className="block text-sm font-medium text-gray-700 mb-1">Upload Image (Mandatory) 📸</label>
-                 <input
-                   type="file"
-                   accept="image/*"
-                   className="w-full border rounded-lg p-2"
-                   onChange={(e) => setReplaceImage(e.target.files ? e.target.files[0] : null)}
-                 />
-               </div>
+               <RequestPhotoPicker files={requestPhotos} onChange={setRequestPhotos} required />
 
                <div className="mb-4">
                  <label className="block text-sm font-medium text-gray-700 mb-1">Comment</label>
@@ -1881,7 +1871,7 @@ export default function OrderDetail() {
 
               <div className="flex gap-3">
                 <Button variant="outline" className="flex-1" onClick={() => setShowReplaceModal(false)}>Cancel</Button>
-                <Button className="flex-1 bg-[var(--customer-primary-dark)] hover:bg-[var(--customer-primary-darker)] text-white" onClick={handleReplaceSubmit}>Submit Replacement</Button>
+                <Button className="flex-1 bg-[var(--customer-primary-dark)] hover:bg-[var(--customer-primary-darker)] text-white" onClick={handleReplaceSubmit} disabled={loading}>{loading ? "Sending…" : "Submit Replacement"}</Button>
               </div>
             </motion.div>
           </motion.div>

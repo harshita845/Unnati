@@ -323,12 +323,27 @@ export default function AdminWallet() {
                     const rawDate = req.createdAt || req.date;
                     const parsedDate = rawDate ? new Date(rawDate) : null;
                     const displayDate = parsedDate && !isNaN(parsedDate.getTime()) ? parsedDate.toLocaleDateString() : 'N/A';
-                    const displaySeller = req.sellerId?.storeName || req.sellerId?.sellerName || req.sellerName || 'N/A';
+                    const rider = (req as any).deliveryBoyId;
+                    const displaySeller = rider
+                      ? `${rider.name || 'Delivery partner'} (Delivery partner)`
+                      : req.sellerId?.storeName || req.sellerId?.sellerName || req.sellerName || 'N/A';
 
                     return (
                       <tr key={req._id || req.id || `req-${idx}`} className="hover:bg-neutral-50 transition-colors">
                         <td className="px-6 py-4 text-sm">{displayDate}</td>
-                        <td className="px-6 py-4 text-sm font-medium">{displaySeller}</td>
+                        <td className="px-6 py-4 text-sm font-medium">
+                          {displaySeller}
+                          {/* Where to send the money: the admin pays this account, then marks the request paid */}
+                          {(req as any).accountDetails && (
+                            <div className="mt-1 text-xs font-normal text-neutral-600 break-words">
+                              <span className="font-semibold">Pay to ({(req as any).paymentMethod || 'Bank Transfer'}):</span>{' '}
+                              <span className="select-all">{(req as any).accountDetails}</span>
+                            </div>
+                          )}
+                          {rider?.mobile && (
+                            <div className="text-xs font-normal text-neutral-500">Phone: {rider.mobile}</div>
+                          )}
+                        </td>
                         <td className="px-6 py-4 text-sm font-bold">₹{req.amount}</td>
                         <td className="px-6 py-4">
                           <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${req.status === 'Completed' || req.status === 'Approved' ? 'bg-[var(--primary-alpha-20)] text-[var(--primary-darker)]' : req.status === 'Pending' ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700'}`}>

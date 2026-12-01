@@ -1,5 +1,4 @@
 import { Server as SocketIOServer } from 'socket.io';
-import { cancelOrderAndRestoreStock } from "./orderLifecycleService";
 import Delivery from '../models/Delivery';
 import Order from '../models/Order';
 import OrderItem from '../models/OrderItem';
@@ -265,6 +264,24 @@ const storePoint = (seller: any): { lat: number; lng: number } | null => {
     return Number.isFinite(lat) && Number.isFinite(lng) && (lat !== 0 || lng !== 0) ? { lat, lng } : null;
 };
 
+/** What a rider's offer popup shows. */
+const offerPayload = (order: any) => ({
+    orderId: order._id.toString(),
+    orderNumber: order.orderNumber,
+    customerName: order.customerName,
+    customerPhone: order.customerPhone,
+    deliveryAddress: {
+        address: order.deliveryAddress?.address,
+        city: order.deliveryAddress?.city,
+        state: order.deliveryAddress?.state,
+        pincode: order.deliveryAddress?.pincode,
+    },
+    total: order.total,
+    subtotal: order.subtotal,
+    shipping: order.shipping,
+    createdAt: order.createdAt,
+});
+
 /**
  * Emit new order notification to delivery boys near seller locations
  * Prioritizes delivery boys within the seller's service radius
@@ -282,31 +299,9 @@ export async function notifyDeliveryBoysOfNewOrder(
             return;
         }
 
-        // Partners already busy with another active order don't get a live alert, but can still
-        // see and take the offer once they're free (so an order is never stranded with one rider)
-        const busyDeliveryBoys = await Order.find({
-            deliveryBoy: { $in: nearbyDeliveryBoyIds },
-            deliveryBoyStatus: { $in: ['Assigned', 'Picked Up', 'In Transit'] },
-            status: { $nin: ['Delivered', 'Cancelled', 'Rejected', 'Returned'] }
-        }).distinct('deliveryBoy');
-        const busyIdsSet = new Set(busyDeliveryBoys.map((id: any) => id.toString()));
-
-        const orderData = {
-            orderId: order._id.toString(),
-            orderNumber: order.orderNumber,
-            customerName: order.customerName,
-            customerPhone: order.customerPhone,
-            deliveryAddress: {
-                address: order.deliveryAddress.address,
-                city: order.deliveryAddress.city,
-                state: order.deliveryAddress.state,
-                pincode: order.deliveryAddress.pincode,
-            },
-            total: order.total,
-            subtotal: order.subtotal,
-            shipping: order.shipping,
-            createdAt: order.createdAt,
-        };
+        // Every nearby partner gets the live popup, including ones already out on a delivery: they can
+        // decline it, and skipping them left orders unnoticed (one stuck old order silenced a rider).
+        const orderData = offerPayload(order);
 
         // Record who was offered the order. This is what limits the offer to partners near the
         // store(s) — it also works without a live socket (e.g. on serverless hosting), where
@@ -317,11 +312,9 @@ export async function notifyDeliveryBoysOfNewOrder(
             { $set: { dispatch: { notifiedDeliveryBoys: offeredIds, rejectedDeliveryBoys: [], notifiedAt: new Date() } } }
         );
 
-        // Live push to the free partners connected right now
+        // Live push to the partners connected right now
         if (io) {
-            for (const id of offeredIds) {
-                if (!busyIdsSet.has(String(id))) io.to(`delivery-${String(id)}`).emit('new-order', orderData);
-            }
+            for (const id of offeredIds) io.to(`delivery-${String(id)}`).emit('new-order', orderData);
         }
         console.log(`📢 Offered order ${order.orderNumber} to ${offeredIds.length} delivery partner(s) near its store(s)`);
     } catch (error) {
@@ -419,8 +412,9 @@ export async function handleOrderAcceptance(
 
 /**
  * Handle order rejection by a delivery boy.
- * When every partner that was offered the order has declined, the order is
- * rejected and its stock released.
+ * When every partner that was offered the order has declined, the order stays open: it is
+ * offered to other riders near the stores, or (if there are none) waits for one while the
+ * store and admin are alerted. A rider declining never cancels the order.
  */
 export async function handleOrderRejection(
     io: SocketIOServer | null | undefined,
@@ -434,22 +428,22 @@ export async function handleOrderRejection(
         }
         const riderId = new mongoose.Types.ObjectId(normalizedDeliveryBoyId);
 
-        const order: any = await Order.findOneAndUpdate(
-            {
-                _id: orderId,
-                deliveryBoy: null,
-                status: { $nin: TERMINAL_STATUSES },
-                'dispatch.notifiedDeliveryBoys': riderId,
-            },
-            { $addToSet: { 'dispatch.rejectedDeliveryBoys': riderId } },
-            { new: true }
-        );
+        // Riders offered the order may decline it, and so may riders who see it because they're near
+        // its stores (they came online after it was offered) — otherwise it sits in their list forever
+        const offer: any = await Order.findById(orderId).select('dispatch').lean();
+        const wasOffered = (offer?.dispatch?.notifiedDeliveryBoys || []).some((id: any) => String(id) === normalizedDeliveryBoyId);
+        const canDecline = wasOffered || (await riderCanServeOrder(riderId, orderId));
+        const order: any = canDecline
+            ? await Order.findOneAndUpdate(
+                { _id: orderId, deliveryBoy: null, status: { $nin: TERMINAL_STATUSES } },
+                { $addToSet: { 'dispatch.rejectedDeliveryBoys': riderId } },
+                { new: true }
+            )
+            : null;
 
         if (!order) {
             const existing: any = await Order.findById(orderId).select('deliveryBoy status dispatch');
-            if (!existing || !existing.dispatch?.notifiedDeliveryBoys?.length) {
-                return { success: false, message: 'Order notification not found', allRejected: false };
-            }
+            if (!existing) return { success: false, message: 'Order notification not found', allRejected: false };
             if (existing.deliveryBoy) return { success: false, message: 'Order already accepted', allRejected: false };
             if (TERMINAL_STATUSES.includes(existing.status)) {
                 return { success: false, message: `Order is already ${existing.status}`, allRejected: false };
@@ -458,42 +452,47 @@ export async function handleOrderRejection(
             return { success: false, message: 'You were not notified about this order', allRejected: false };
         }
 
-        const rejected = new Set((order.dispatch.rejectedDeliveryBoys || []).map((id: any) => String(id)));
-        const allRejected = order.dispatch.notifiedDeliveryBoys.every((id: any) => rejected.has(String(id)));
+        const rejected = new Set((order.dispatch?.rejectedDeliveryBoys || []).map((id: any) => String(id)));
+        const notified: string[] = (order.dispatch?.notifiedDeliveryBoys || []).map((id: any) => String(id));
+        const allRejected = notified.every((id) => rejected.has(id));
+
+        // Close this rider's offer popup
+        io?.to(`delivery-${normalizedDeliveryBoyId}`).emit('order-rejection-acknowledged', { orderId });
 
         if (allRejected) {
-            // Emit order-rejected-by-all event
-            io?.to('delivery-notifications').emit('order-rejected-by-all', {
-                orderId,
-            });
+            // Every rider offered it declined. The stores have accepted, so the order is NOT ended:
+            // offer it to any other rider near the stores who hasn't declined it yet.
+            const nearby = await findDeliveryBoysNearSellerLocations(order);
+            const fresh = nearby.filter((id) => !rejected.has(String(id)) && !notified.includes(String(id)));
 
-            // Reject the order and put its reserved stock back (runs once even if rejections race)
-            const rejectedOrder: any = await cancelOrderAndRestoreStock(orderId, {
-                finalStatus: 'Rejected',
-                reason: `All notified delivery boys (${order.dispatch.notifiedDeliveryBoys.length}) rejected the order.`,
-            }).catch((err) => {
-                console.error(`❌ Could not reject order ${orderId}:`, err.message);
-                return null;
-            });
-            if (rejectedOrder) {
-                await Order.updateOne({ _id: orderId }, { $set: { deliveryBoyStatus: 'Failed' } });
-
-                // Notify customer via socket
-                io?.to(`order-${orderId}`).emit('order-rejected', {
+            if (fresh.length) {
+                await Order.updateOne(
+                    { _id: order._id, deliveryBoy: null },
+                    {
+                        $addToSet: { 'dispatch.notifiedDeliveryBoys': { $each: fresh } },
+                        $set: { 'dispatch.notifiedAt': new Date() },
+                        $unset: { 'dispatch.waitingForRiderSince': 1 },
+                    }
+                );
+                const payload = offerPayload(order);
+                for (const id of fresh) io?.to(`delivery-${String(id)}`).emit('new-order', payload);
+                console.log(`🔁 Order ${order.orderNumber}: offered riders declined; re-offered to ${fresh.length} other rider(s)`);
+            } else {
+                // Nobody else nearby right now. The order stays open: it shows in the Pending list of any
+                // rider who comes online near the stores, and the store / admin can assign one.
+                await Order.updateOne(
+                    { _id: order._id, deliveryBoy: null, 'dispatch.waitingForRiderSince': { $exists: false } },
+                    { $set: { 'dispatch.waitingForRiderSince': new Date() } }
+                );
+                const alert = {
                     orderId,
-                    message: 'Unfortunately, no delivery partner is available at the moment. Your order has been rejected.',
-                });
-
-                // Notify sellers/restaurants
-                if (io) notifySellersOfOrderUpdate(io, rejectedOrder, 'STATUS_UPDATE');
-
-                console.log(`✅ All delivery boys rejected order ${orderId}. Order status updated to Rejected.`);
+                    orderNumber: order.orderNumber,
+                    message: `No delivery partner has taken order #${order.orderNumber} yet. It is still open; assign a rider if needed.`,
+                };
+                io?.to('admin-notifications').emit('order-needs-rider', alert);
+                if (io) notifySellersOfOrderUpdate(io, order, 'STATUS_UPDATE');
+                console.log(`⏳ Order ${order.orderNumber}: every nearby rider declined; waiting for a rider`);
             }
-        } else {
-            // Emit rejection acknowledgment to the specific delivery boy
-            io?.to(`delivery-${normalizedDeliveryBoyId}`).emit('order-rejection-acknowledged', {
-                orderId,
-            });
         }
 
         console.log(`🚫 Delivery boy ${normalizedDeliveryBoyId} rejected order ${orderId}`);

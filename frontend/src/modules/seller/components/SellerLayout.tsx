@@ -4,9 +4,14 @@ import { ShieldAlert, ArrowLeft, LayoutDashboard, Package, ShoppingBag, Receipt,
 import SellerHeader from './SellerHeader';
 import SubscriptionBanner from './SubscriptionBanner';
 import StockTransferBanner, { SELLER_STOCK_TRANSFER_EVENT } from './StockTransferBanner';
-import SellerSidebar from './SellerSidebar';
+import SellerSidebar, { usePendingRequestCounts } from './SellerSidebar';
 import { useSellerSocket, SellerNotification } from '../hooks/useSellerSocket';
 import SellerNotificationAlert from './SellerNotificationAlert';
+import SellerReturnRequestAlert, { ReturnRequestAlertData } from './SellerReturnRequestAlert';
+import { markNewOrderPopupSeen, useSellerNewOrderPolling } from '../hooks/useSellerNewOrderPolling';
+import { useToast } from '../../../context/ToastContext';
+import { markReturnRequestAlertSeen, MissedReturnRequest, useSellerReturnRequestPolling } from '../hooks/useSellerReturnRequestPolling';
+import { announceReturnRequestsChanged } from '../../../utils/requestEvents';
 import { broadcastSellerOrderUpdate } from '../hooks/useSellerOrderUpdates';
 import { getStaffSession, normalizeStaffMember, setStaffSession, setStoredStaffList } from '../../../utils/staffSession';
 import { getStaff as apiGetStaff } from '../../../services/api/admin/adminStaffService';
@@ -21,7 +26,22 @@ interface SellerLayoutProps {
 export default function SellerLayout({ children }: SellerLayoutProps) {
   const location = useLocation();
   const [isSidebarOpen, setIsSidebarOpen] = useState(window.innerWidth >= 1024);
-  const [activeNotification, setActiveNotification] = useState<SellerNotification | null>(null);
+  // New-order popups wait in line, so two orders arriving together each get their own popup
+  const { showToast } = useToast();
+  const [notificationQueue, setNotificationQueue] = useState<SellerNotification[]>([]);
+  const activeNotification = notificationQueue[0] || null;
+  const showNewOrderPopup = useCallback((notification: SellerNotification) => {
+    const id = String(notification.orderId);
+    markNewOrderPopupSeen(id);
+    setNotificationQueue((queue) => (queue.some((n) => String(n.orderId) === id) ? queue : [...queue, notification]));
+  }, []);
+  // New return / replacement requests wait in their own line, shown as a card until dismissed
+  const [returnAlerts, setReturnAlerts] = useState<ReturnRequestAlertData[]>([]);
+  const showReturnAlert = useCallback((alert: ReturnRequestAlertData) => {
+    setReturnAlerts((q) => (q.some((a) => a.returnId === alert.returnId) ? q : [...q, alert]));
+    announceReturnRequestsChanged();
+  }, []);
+  const pendingRequests = usePendingRequestCounts()['/seller/requests'] || 0;
   const [, setStaffSyncTick] = useState(0);
   const [accessibilityTick, setAccessibilityTick] = useState(0);
 
@@ -47,12 +67,39 @@ export default function SellerLayout({ children }: SellerLayoutProps) {
       window.dispatchEvent(new CustomEvent(SELLER_STOCK_TRANSFER_EVENT, { detail: notification.type === 'STOCK_TRANSFER' ? 'arrived' : 'cancelled' }));
       return;
     }
+    // A customer asked to return / replace one of this store's items
+    if (notification.type === 'RETURN_REQUEST') {
+      const returnId = String((notification as any).returnId || notification.orderId || Date.now());
+      markReturnRequestAlertSeen(returnId);
+      showReturnAlert({
+        returnId,
+        requestType: notification.requestType === 'Replacement' ? 'Replacement' : 'Return',
+        message: notification.message || `Order #${notification.orderNumber}`,
+      });
+      return;
+    }
+    // A pickup moved on (rider accepted / item picked up / handed over): refresh the request pages,
+    // and when the item is on its way, tell the store its handover code
+    if ((notification.type as string) === 'RETURN_UPDATED') {
+      if (notification.message) showToast(notification.message, 'info');
+      announceReturnRequestsChanged();
+      return;
+    }
     // Every change refreshes open order pages; only a new order needs the store's attention
     broadcastSellerOrderUpdate(notification);
-    if (notification.type === 'NEW_ORDER') setActiveNotification(notification);
-  }, []);
+    if (notification.type === 'NEW_ORDER') showNewOrderPopup(notification);
+  }, [showNewOrderPopup, showToast, showReturnAlert]);
 
   useSellerSocket(handleNotificationReceived);
+  // Backup: catches new orders the socket missed (it was reconnecting, or sockets are off)
+  useSellerNewOrderPolling(useCallback((notification: SellerNotification) => {
+    broadcastSellerOrderUpdate(notification);
+    showNewOrderPopup(notification);
+  }, [showNewOrderPopup]));
+  // Backup: return / replacement requests the socket missed
+  useSellerReturnRequestPolling(useCallback((request: MissedReturnRequest) => {
+    showReturnAlert(request);
+  }, [showReturnAlert]));
 
   useEffect(() => {
     let isMounted = true;
@@ -133,7 +180,7 @@ export default function SellerLayout({ children }: SellerLayoutProps) {
   };
 
   const closeNotification = () => {
-    setActiveNotification(null);
+    setNotificationQueue((queue) => queue.slice(1));
   };
 
   return (
@@ -142,6 +189,12 @@ export default function SellerLayout({ children }: SellerLayoutProps) {
       <SellerNotificationAlert
         notification={activeNotification}
         onClose={closeNotification}
+      />
+      {/* Return / replacement request (waits while a new-order popup is open) */}
+      <SellerReturnRequestAlert
+        alert={activeNotification ? null : returnAlerts[0] || null}
+        remaining={returnAlerts.length}
+        onClose={() => setReturnAlerts((q) => q.slice(1))}
       />
 
       {/* Overlay for mobile */}
@@ -249,7 +302,14 @@ export default function SellerLayout({ children }: SellerLayoutProps) {
             type="button"
             className="flex flex-col items-center py-1 px-2.5 rounded-xl text-[11px] font-bold text-neutral-500 hover:text-neutral-800 transition-all active:scale-95"
           >
-            <Menu className="w-5 h-5 mb-0.5" />
+            <span className="relative">
+              <Menu className="w-5 h-5 mb-0.5" />
+              {pendingRequests > 0 && (
+                <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center" aria-label={`${pendingRequests} requests waiting`}>
+                  {pendingRequests}
+                </span>
+              )}
+            </span>
             <span>Menu</span>
           </button>
         </nav>

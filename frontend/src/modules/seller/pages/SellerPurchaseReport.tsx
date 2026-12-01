@@ -746,12 +746,12 @@ const SellerPurchaseReport: React.FC = () => {
         </div>
 
         {/* Toolbar */}
-        <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-4">
-            <p className="text-sm text-neutral-600">
+        <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full sm:w-auto">
+            <p className="text-sm text-neutral-600 shrink-0">
               Selected: <span className="font-semibold text-neutral-900">{selectedRowKeys.length}</span> rows
             </p>
-            <div className="relative">
+            <div className="relative w-full sm:w-72">
               <input 
                 type="text" 
                 placeholder="Search product, bill, supplier, GST..." 
@@ -760,7 +760,7 @@ const SellerPurchaseReport: React.FC = () => {
                   setSearchQuery(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="border border-neutral-300 rounded-xl pl-9 pr-3 py-2 text-sm outline-none focus:border-[var(--primary-color)] focus:ring-2 focus:ring-[var(--primary-color)]/20 w-72 max-w-full transition-all"
+                className="border border-neutral-300 rounded-xl pl-9 pr-3 py-2 text-sm outline-none focus:border-[var(--primary-color)] focus:ring-2 focus:ring-[var(--primary-color)]/20 w-full transition-all"
               />
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400">
                 <circle cx="11" cy="11" r="8"></circle>
@@ -769,11 +769,11 @@ const SellerPurchaseReport: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <button
               type="button"
               onClick={() => setEditMode((prev) => !prev)}
-              className={`inline-flex items-center px-4 py-2 text-white text-xs font-bold rounded-xl active:scale-95 transition-all shadow-sm ${
+              className={`inline-flex items-center justify-center px-4 py-2 text-white text-xs font-bold rounded-xl active:scale-95 transition-all shadow-sm ${
                 editMode ? 'bg-[var(--primary-darker)]' : 'bg-[var(--primary-dark)] hover:bg-[var(--primary-darker)]'
               }`}
             >
@@ -783,14 +783,14 @@ const SellerPurchaseReport: React.FC = () => {
               type="button"
               onClick={handleDeleteSelected}
               disabled={selectedRowKeys.length === 0}
-              className="inline-flex items-center px-4 py-2 bg-rose-600 text-white text-xs font-bold rounded-xl hover:bg-rose-700 active:scale-95 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex items-center justify-center px-4 py-2 bg-rose-600 text-white text-xs font-bold rounded-xl hover:bg-rose-700 active:scale-95 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Delete
             </button>
             <button
               type="button"
               onClick={handleDownloadExcel}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl hover:bg-emerald-700 active:scale-95 transition-all shadow-sm"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl hover:bg-emerald-700 active:scale-95 transition-all shadow-sm"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path>

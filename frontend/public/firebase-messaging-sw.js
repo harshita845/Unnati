@@ -3,9 +3,9 @@ importScripts('https://www.gstatic.com/firebasejs/9.22.0/firebase-messaging-comp
 
 const firebaseConfig = {
   apiKey: "REMOVED-OLD-FIREBASE-VALUE",
-  authDomain: "Unnatiapp-57a53.firebaseapp.com",
-  projectId: "Unnatiapp-57a53",
-  storageBucket: "Unnatiapp-57a53.firebasestorage.app",
+  authDomain: "old-project-removed.firebaseapp.com",
+  projectId: "old-project-removed",
+  storageBucket: "old-project-removed.firebasestorage.app",
   messagingSenderId: "000000000000",
   appId: "REMOVED-OLD-FIREBASE-VALUE",
   measurementId: "REMOVED-OLD-FIREBASE-VALUE"

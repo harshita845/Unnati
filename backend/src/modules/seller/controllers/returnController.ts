@@ -8,7 +8,7 @@ import OrderItem from "../../../models/OrderItem";
 import Seller from "../../../models/Seller";
 import Delivery from "../../../models/Delivery";
 import DeliveryAssignment from "../../../models/DeliveryAssignment";
-import { findDeliveryBoysNearLocation } from "../../../services/orderNotificationService";
+import { onReturnApproved, onReturnRejected } from "../../../services/returnPickupService";
 
 export const getReturnRequests = asyncHandler(
   async (req: Request, res: Response) => {
@@ -41,6 +41,7 @@ export const getReturnRequests = asyncHandler(
         select: 'orderNumber customerName'
       })
       .populate('customer', 'name email mobile')
+      .populate('assignedRider', 'name mobile')
       .sort({ createdAt: -1 })
       .skip((Number(page) - 1) * Number(limit))
       .limit(Number(limit));
@@ -69,8 +70,17 @@ export const getReturnRequests = asyncHandler(
         total: itemTotal,
         amount: itemTotal,
         status: ret.status || 'Pending',
+        requestType: ret.requestType || 'Return',
+        createdAt: ret.createdAt,
         date: ret.createdAt ? new Date(ret.createdAt).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' }) : new Date().toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' }),
         returnReason: ret.reason || 'Not specified',
+        description: ret.description || '',
+        images: ret.images || [],
+        rejectionReason: ret.rejectionReason || '',
+        // The store reads this out to the rider when the item comes back
+        handoverCode: ['Approved', 'Processing', 'Picked Up'].includes(ret.status) ? ret.handoverCode || '' : '',
+        riderName: (ret as any).assignedRider?.name || '',
+        riderPhone: (ret as any).assignedRider?.mobile || '',
         image: item?.productImage || ''
       };
     });
@@ -150,35 +160,6 @@ export const getReturnRequestById = asyncHandler(
 
 const SELLER_RETURN_STATUSES = ["Approved", "Rejected", "Processing", "Completed"];
 
-/**
- * Pick the delivery partner for a return pickup: an explicit choice, else the
- * partner who delivered the order, else the nearest online partner to the store.
- */
-const pickReturnDeliveryPartner = async (
-  explicitId: string | undefined,
-  orderId: unknown,
-  sellerId: string
-): Promise<string | null> => {
-  if (explicitId && mongoose.isValidObjectId(explicitId)) {
-    const partner = await Delivery.findOne({ _id: explicitId, status: "Active" }).select("_id");
-    if (partner) return String(partner._id);
-  }
-
-  const order: any = await Order.findById(orderId).select("deliveryBoy");
-  if (order?.deliveryBoy) {
-    const partner = await Delivery.findOne({ _id: order.deliveryBoy, status: "Active" }).select("_id");
-    if (partner) return String(partner._id);
-  }
-
-  const seller: any = await Seller.findById(sellerId).select("location serviceRadiusKm");
-  const coords = seller?.location?.coordinates;
-  if (coords?.length === 2) {
-    const nearby = await findDeliveryBoysNearLocation(coords[1], coords[0], seller.serviceRadiusKm || 10);
-    if (nearby.length) return String(nearby[0].deliveryBoyId);
-  }
-  return null;
-};
-
 export const updateReturnStatus = asyncHandler(
   async (req: Request, res: Response) => {
     const sellerId = req.user!.userId;
@@ -216,26 +197,13 @@ export const updateReturnStatus = asyncHandler(
     };
     if (status === "Rejected" && rejectionReason) updateData.rejectionReason = rejectionReason;
 
-    // Approval schedules the pickup with a delivery partner (same as admin approval)
-    let assignedDeliveryBoy: string | null = null;
-    if (status === "Approved") {
-      assignedDeliveryBoy = await pickReturnDeliveryPartner(deliveryBoyId, returnRequest.order, sellerId);
-      if (assignedDeliveryBoy) {
-        await DeliveryAssignment.findOneAndUpdate(
-          { returnRequest: id },
-          {
-            order: returnRequest.order,
-            returnRequest: id,
-            deliveryBoy: assignedDeliveryBoy,
-            assignedAt: new Date(),
-            assignedBy: sellerId,
-            status: "Assigned",
-            assignmentType: returnRequest.requestType === "Replacement" ? "Replacement" : "Return",
-          },
-          { upsert: true, new: true }
-        );
-        updateData.pickupScheduled = new Date();
-      }
+    // Approving or rejecting twice must not re-run the pickup or re-notify the customer
+    const previousStatus = returnRequest.status;
+    if (status === "Approved" && previousStatus !== "Pending" && previousStatus !== "Approved") {
+      return res.status(400).json({ success: false, message: `This request is already ${previousStatus}` });
+    }
+    if (status === "Rejected" && ["Picked Up", "Completed"].includes(previousStatus)) {
+      return res.status(400).json({ success: false, message: `The item is already ${previousStatus.toLowerCase()}; it can't be rejected now` });
     }
 
     let updatedReturn = await Return.findByIdAndUpdate(id, updateData, { new: true, runValidators: true });
@@ -248,19 +216,20 @@ export const updateReturnStatus = asyncHandler(
       updatedReturn = await Return.findById(id);
     }
 
-    if (assignedDeliveryBoy) {
-      const io = req.app.get("io");
-      io?.to(`delivery-${assignedDeliveryBoy}`).emit("new-return-task", {
-        returnRequestId: id,
-        orderId: String(returnRequest.order),
-        requestType: returnRequest.requestType,
-      });
+    // Approval offers the pickup to a rider (popup + push) and gives the customer a pickup code;
+    // rejection tells the customer why. Same service as the admin panel uses.
+    let assignedDeliveryBoy: string | null = null;
+    if (status === "Approved" && (previousStatus === "Pending" || deliveryBoyId)) {
+      assignedDeliveryBoy = await onReturnApproved(id, { explicitRiderId: deliveryBoyId, assignedBy: sellerId });
+      updatedReturn = await Return.findById(id);
+    } else if (status === "Rejected" && previousStatus !== "Rejected") {
+      await onReturnRejected(id);
     }
 
     return res.status(200).json({
       success: true,
       message: "Return status updated successfully",
-      ...(status === "Approved" && !assignedDeliveryBoy
+      ...(status === "Approved" && !assignedDeliveryBoy && !updatedReturn?.assignedRider
         ? { warning: "Approved, but no delivery partner is available for pickup yet. Admin can assign one." }
         : {}),
       data: { ...updatedReturn!.toObject(), deliveryBoy: assignedDeliveryBoy },

@@ -538,8 +538,8 @@ const SellerStockBalanceSummary = () => {
 
         {/* Desktop Table Section (hidden md:block) */}
         <div className="hidden md:block bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          <div className="overflow-x-auto min-w-[1000px]">
-            <table className="w-full text-sm">
+          <div className="overflow-x-auto w-full">
+            <table className="w-full text-sm min-w-[1000px]">
               <thead>
                 <tr className="bg-gradient-to-r from-gray-50 to-gray-100 border-b-2 border-gray-200">
                   <th className="px-3 py-3 text-left sticky left-0 bg-gray-50 z-20 w-10">

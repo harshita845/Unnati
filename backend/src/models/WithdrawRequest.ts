@@ -1,7 +1,11 @@
 import mongoose, { Document, Schema } from 'mongoose';
 
 export interface IWithdrawRequest extends Document {
-    sellerId: mongoose.Types.ObjectId;
+    /** Set for a store's withdrawal */
+    sellerId?: mongoose.Types.ObjectId;
+    /** Set for a delivery partner's withdrawal */
+    deliveryBoyId?: mongoose.Types.ObjectId;
+    requesterType: 'Seller' | 'Delivery';
     amount: number;
     status: 'Pending' | 'Approved' | 'Rejected' | 'Completed';
     paymentMethod: 'Bank Transfer' | 'UPI';
@@ -16,7 +20,17 @@ const WithdrawRequestSchema = new Schema<IWithdrawRequest>(
         sellerId: {
             type: Schema.Types.ObjectId,
             ref: 'Seller',
-            required: [true, 'Seller ID is required'],
+            required: [function (this: any) { return this.requesterType !== 'Delivery'; }, 'Seller ID is required'],
+        },
+        deliveryBoyId: {
+            type: Schema.Types.ObjectId,
+            ref: 'Delivery',
+            required: [function (this: any) { return this.requesterType === 'Delivery'; }, 'Delivery partner ID is required'],
+        },
+        requesterType: {
+            type: String,
+            enum: ['Seller', 'Delivery'],
+            default: 'Seller',
         },
         amount: {
             type: Number,
@@ -49,6 +63,7 @@ const WithdrawRequestSchema = new Schema<IWithdrawRequest>(
 );
 
 WithdrawRequestSchema.index({ sellerId: 1 });
+WithdrawRequestSchema.index({ deliveryBoyId: 1 });
 WithdrawRequestSchema.index({ status: 1 });
 
 const WithdrawRequest = mongoose.model<IWithdrawRequest>('WithdrawRequest', WithdrawRequestSchema);

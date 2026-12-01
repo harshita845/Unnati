@@ -19,6 +19,16 @@ export default function Cart() {
     navigate('/checkout');
   };
 
+  // Still loading the saved cart: don't flash "Your cart is empty" before it arrives
+  if (cart.items.length === 0 && loading) {
+    return (
+      <div className="min-h-screen bg-[var(--brand-cream,#FDF9F2)] px-4 py-16 flex flex-col items-center font-sans">
+        <div className="h-10 w-10 rounded-full border-4 border-[var(--brand-border,#E9E2D3)] border-t-[var(--brand-green,#236B34)] animate-spin mb-4" />
+        <p className="text-[var(--brand-ink-muted,#5B6B60)] text-sm md:text-base">Loading your cart…</p>
+      </div>
+    );
+  }
+
   if (cart.items.length === 0) {
     return (
       <div className="min-h-screen bg-[var(--brand-cream,#FDF9F2)] px-4 py-16 text-center font-sans">

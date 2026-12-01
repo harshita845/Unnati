@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef } from "react";
+import { getReturnRequests as getSellerReturnRequests } from "../../../services/api/returnService";
+import { RETURN_REQUESTS_CHANGED_EVENT } from "../../../utils/requestEvents";
 import { useNavigate, useLocation } from "react-router-dom";
 import { canStaffAccessPath, getStaffSession } from "../../../utils/staffSession";
 import { getModuleUserData } from "../../../utils/moduleAuth";
@@ -497,7 +499,49 @@ const menuItems: MenuItem[] = [
   },
 ];
 
+/** Pending return / replacement requests for this store, keyed by menu path (parent gets the sum) */
+export function usePendingRequestCounts(): Record<string, number> {
+  const [counts, setCounts] = useState<Record<string, number>>({});
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const [ret, rep]: any[] = await Promise.all([
+          getSellerReturnRequests({ requestType: "Return", status: "Pending", page: 1, limit: 1 } as any),
+          getSellerReturnRequests({ requestType: "Replacement", status: "Pending", page: 1, limit: 1 } as any),
+        ]);
+        if (cancelled) return;
+        const r = Number(ret?.pagination?.total) || 0;
+        const p = Number(rep?.pagination?.total) || 0;
+        setCounts({ "/seller/return-requests": r, "/seller/replace-requests": p, "/seller/requests": r + p });
+      } catch {
+        // no access to requests, or offline: no badge
+      }
+    };
+    void load();
+    const timer = setInterval(load, 60_000);
+    window.addEventListener(RETURN_REQUESTS_CHANGED_EVENT, load);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+      window.removeEventListener(RETURN_REQUESTS_CHANGED_EVENT, load);
+    };
+  }, []);
+  return counts;
+}
+
+const PendingBadge = ({ count }: { count?: number }) =>
+  count ? (
+    <span
+      className="ml-2 min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold text-white bg-red-500 inline-flex items-center justify-center"
+      title={`${count} waiting for review`}
+    >
+      {count}
+    </span>
+  ) : null;
+
 export default function SellerSidebar({ onClose }: SellerSidebarProps) {
+  const pendingRequestCounts = usePendingRequestCounts();
   const navigate = useNavigate();
   const location = useLocation();
   const [expandedMenus, setExpandedMenus] = useState<Set<string>>(new Set());
@@ -838,6 +882,7 @@ export default function SellerSidebar({ onClose }: SellerSidebarProps) {
                       <span className="text-sm">
                         {item.label}
                       </span>
+                      <PendingBadge count={pendingRequestCounts[item.path]} />
                     </div>
                     {item.hasSubmenu && (
                       <svg
@@ -885,6 +930,7 @@ export default function SellerSidebar({ onClose }: SellerSidebarProps) {
                                   <span className="text-sm">
                                     {subItem.label}
                                   </span>
+                              <PendingBadge count={pendingRequestCounts[subItem.path]} />
                                 </div>
                                 <svg
                                   width="14"
@@ -959,6 +1005,7 @@ export default function SellerSidebar({ onClose }: SellerSidebarProps) {
                               <span className="text-sm">
                                 {subItem.label}
                               </span>
+                              <PendingBadge count={pendingRequestCounts[subItem.path]} />
                             </button>
                           </li>
                         );

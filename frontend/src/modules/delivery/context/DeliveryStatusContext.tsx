@@ -1,5 +1,10 @@
-import { createContext, useContext, useState, ReactNode, useEffect, useRef } from 'react';
-import { updateStatus, getDeliveryProfile, updateGeneralLocation, getSellersInRadius } from '../../../services/api/delivery/deliveryService';
+import { createContext, useContext, useState, ReactNode, useEffect, useRef, useCallback } from 'react';
+import { updateStatus, getDeliveryProfile, updateGeneralLocation, getSellersInRadius, getActiveDeliveries, updateDeliveryLocation } from '../../../services/api/delivery/deliveryService';
+
+/** How often the rider's position is sent for each order being delivered. */
+const ORDER_LOCATION_PUSH_MS = 8000;
+/** How often the list of orders being delivered is refreshed. */
+const ACTIVE_ORDERS_REFRESH_MS = 30000;
 
 interface SellerInRange {
   _id: string;
@@ -18,6 +23,8 @@ interface DeliveryStatusContextType {
   sellersInRange: SellerInRange[];
   locationError: string | null;
   isLoadingSellers: boolean;
+  /** Re-read the orders being delivered now (call after accepting / picking up / delivering). */
+  refreshActiveDeliveries: () => void;
 }
 
 const DeliveryStatusContext = createContext<DeliveryStatusContextType | undefined>(undefined);
@@ -31,6 +38,13 @@ export function DeliveryStatusProvider({ children }: { children: ReactNode }) {
   const [locationError, setLocationError] = useState<string | null>(null);
   const watchIdRef = useRef<number | null>(null);
   const lastUpdateTimeRef = useRef<number>(0);
+  // Orders this rider is delivering. Their live position goes to the customer from here (not from
+  // the order screen) so tracking keeps going whichever screen of the rider app is open.
+  const [activeOrderIds, setActiveOrderIds] = useState<string[]>([]);
+  const orderWatchIdRef = useRef<number | null>(null);
+  const lastOrderPushRef = useRef<number>(0);
+  const activeOrderIdsRef = useRef<string[]>([]);
+  activeOrderIdsRef.current = activeOrderIds;
 
   // Fetch initial status
   useEffect(() => {
@@ -44,6 +58,67 @@ export function DeliveryStatusProvider({ children }: { children: ReactNode }) {
     };
     fetchStatus();
   }, []);
+
+  const refreshActiveDeliveries = useCallback(() => {
+    getActiveDeliveries()
+      .then((orders) => {
+        const ids = orders.map((o) => String(o._id)).sort();
+        setActiveOrderIds((prev) => (prev.join() === ids.join() ? prev : ids));
+      })
+      .catch(() => undefined);
+  }, []);
+
+  useEffect(() => {
+    refreshActiveDeliveries();
+    const timer = setInterval(refreshActiveDeliveries, ACTIVE_ORDERS_REFRESH_MS);
+    return () => clearInterval(timer);
+  }, [refreshActiveDeliveries]);
+
+  // Live GPS for orders being delivered: runs even if the rider went offline mid-delivery
+  useEffect(() => {
+    if (!activeOrderIds.length || !navigator.geolocation) return;
+
+    const push = (position: GeolocationPosition, force = false) => {
+      const now = Date.now();
+      if (!force && now - lastOrderPushRef.current < ORDER_LOCATION_PUSH_MS) return;
+      lastOrderPushRef.current = now;
+      const { latitude, longitude } = position.coords;
+      setCurrentLocation({ latitude, longitude });
+      for (const orderId of activeOrderIdsRef.current) {
+        updateDeliveryLocation(orderId, latitude, longitude).catch(() => undefined);
+      }
+    };
+
+    const start = (highAccuracy: boolean) => {
+      if (orderWatchIdRef.current !== null) navigator.geolocation.clearWatch(orderWatchIdRef.current);
+      orderWatchIdRef.current = navigator.geolocation.watchPosition(
+        (position) => push(position),
+        (error) => {
+          if (highAccuracy && error.code !== error.PERMISSION_DENIED) start(false);
+          else if (error.code === error.PERMISSION_DENIED) setLocationError("Location permission denied. Please enable it so the customer can track the delivery.");
+        },
+        { enableHighAccuracy: highAccuracy, maximumAge: 5000, timeout: 20000 }
+      );
+    };
+    start(true);
+
+    // watchPosition only fires when the device moves: re-send the last fix while standing still
+    const keepAlive = setInterval(() => {
+      navigator.geolocation.getCurrentPosition((position) => push(position), () => undefined, {
+        enableHighAccuracy: false,
+        maximumAge: 15000,
+        timeout: 10000,
+      });
+    }, ORDER_LOCATION_PUSH_MS * 2);
+
+    return () => {
+      clearInterval(keepAlive);
+      if (orderWatchIdRef.current !== null) {
+        navigator.geolocation.clearWatch(orderWatchIdRef.current);
+        orderWatchIdRef.current = null;
+      }
+    };
+  }, [activeOrderIds]);
 
   // Location Tracking Logic
   useEffect(() => {
@@ -165,7 +240,8 @@ export function DeliveryStatusProvider({ children }: { children: ReactNode }) {
       sellersInRangeCount,
       sellersInRange,
       locationError,
-      isLoadingSellers
+      isLoadingSellers,
+      refreshActiveDeliveries
     }}>
       {children}
     </DeliveryStatusContext.Provider>

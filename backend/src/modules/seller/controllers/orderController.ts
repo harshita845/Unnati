@@ -126,6 +126,8 @@ export const getOrders = asyncHandler(
       // Actual delivery date once delivered, otherwise the expected date if one was set
       deliveryDate: formatDateIN(order.deliveredAt || order.estimatedDeliveryDate),
       orderDate: formatDateIN(order.orderDate || order.createdAt),
+      // Exact time, so the seller app can tell a just-placed order from an old one
+      createdAt: order.createdAt,
       status: order.status === 'On the way' ? 'On the way' : order.status,
       amount: order.total,
       customerName: (order.customer as any)?.name || order.customerName || '',

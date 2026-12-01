@@ -101,6 +101,9 @@ export const getDashboardStats = asyncHandler(async (req: Request, res: Response
                             {
                                 $and: [
                                     { $eq: ["$status", "Delivered"] },
+                                    // Only orders this rider delivered: unassigned orders are matched above for the
+                                    // pending counts, but their money and deliveries are not this rider's
+                                    { $eq: ["$deliveryBoy", objectId] },
                                     { $eq: ["$paymentMethod", "COD"] },
                                     { $gte: ["$deliveredAt", todayStart] },
                                     { $lte: ["$deliveredAt", todayEnd] }
@@ -118,6 +121,9 @@ export const getDashboardStats = asyncHandler(async (req: Request, res: Response
                             {
                                 $and: [
                                     { $eq: ["$status", "Delivered"] },
+                                    // Only orders this rider delivered: unassigned orders are matched above for the
+                                    // pending counts, but their money and deliveries are not this rider's
+                                    { $eq: ["$deliveryBoy", objectId] },
                                     { $gte: ["$deliveredAt", todayStart] },
                                     { $lte: ["$deliveredAt", todayEnd] }
                                 ]
@@ -128,7 +134,7 @@ export const getDashboardStats = asyncHandler(async (req: Request, res: Response
                 // Total Completed Deliveries (Lifetime)
                 totalDeliveredCount: {
                     $sum: {
-                        $cond: [{ $eq: ["$status", "Delivered"] }, 1, 0]
+                        $cond: [{ $and: [{ $eq: ["$status", "Delivered"] }, { $eq: ["$deliveryBoy", objectId] }] }, 1, 0]
                     }
                 }
             }
@@ -195,6 +201,10 @@ export const getDashboardStats = asyncHandler(async (req: Request, res: Response
             returnItems: 0,
             todayEarning: todayEarning,
             totalEarning: totalEarning,
+            todayDeliveredCount: result.todayDeliveredCount,
+            totalDeliveredCount: result.totalDeliveredCount,
+            // Earnings not yet withdrawn (requested withdrawals are already taken off)
+            availableBalance: Math.max(0, Number(deliveryPartner.balance) || 0),
             pendingOrdersList: formattedPendingList
         }
     });

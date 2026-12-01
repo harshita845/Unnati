@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { announceReturnRequestsChanged } from '../../../utils/requestEvents';
 import { useAuth } from '../../../context/AuthContext';
 import EcommerceStoresLogo from '@assets/unnati_logo.png';
 import { io, Socket } from 'socket.io-client';
@@ -80,6 +81,8 @@ export default function AdminHeader({ onMenuClick, isSidebarOpen }: AdminHeaderP
   const notificationsRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
   const socketRef = useRef<Socket | null>(null);
+  // Notification ids already shown, so the backup check only announces ones the socket missed
+  const knownNotificationIdsRef = useRef<Set<string> | null>(null);
 
   const isActive = (path: string) => location.pathname.includes(path);
   const isPosOrdersPage = location.pathname.startsWith('/admin/pos/orders');
@@ -155,15 +158,55 @@ export default function AdminHeader({ onMenuClick, isSidebarOpen }: AdminHeaderP
       if (response.success && Array.isArray(response.data)) {
         setNotifications(response.data);
         setUnreadCount(response.data.filter(n => !n.isRead).length);
+
+        // First load just records what's there; later checks announce anything new the
+        // live connection missed (it was reconnecting, or the backend had restarted)
+        const known = knownNotificationIdsRef.current;
+        if (!known) {
+          knownNotificationIdsRef.current = new Set(response.data.map((n: any) => String(n._id)));
+        } else {
+          for (const n of response.data as any[]) {
+            const id = String(n._id);
+            if (known.has(id)) continue;
+            known.add(id);
+            if (n.isRead) continue;
+            if (/return-requests|replace-requests/.test(String(n.link || ''))) announceReturnRequestsChanged();
+            toast.success(
+              <div>
+                <p className="font-bold text-sm">{n.title}</p>
+                <p className="text-xs">{n.message}</p>
+              </div>,
+              { duration: 8000, position: window.innerWidth < 768 ? 'top-center' : 'top-right', icon: '🔔' }
+            );
+          }
+        }
       }
     } catch (error) {
       console.error('Error fetching notifications:', error);
     }
   };
+  const fetchNotificationsRef = useRef(fetchNotificationsList);
+  fetchNotificationsRef.current = fetchNotificationsList;
 
   useEffect(() => {
+    knownNotificationIdsRef.current = null;
     fetchNotificationsList();
   }, [isAuthenticated, token, user?.userId, user?.id]);
+
+  // Backup check: every 30s and when the tab comes back, so nothing is missed while the socket is down
+  useEffect(() => {
+    if (!isAuthenticated || !token) return;
+    const run = () => { void fetchNotificationsRef.current(); };
+    const onVisible = () => { if (document.visibilityState === 'visible') run(); };
+    const timer = setInterval(run, 30_000);
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('online', run);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('online', run);
+    };
+  }, [isAuthenticated, token]);
 
   // Socket.io initialization
   useEffect(() => {
@@ -181,7 +224,10 @@ export default function AdminHeader({ onMenuClick, isSidebarOpen }: AdminHeaderP
     const newSocket = io(socketUrl, {
       auth: { token },
       transports: ['polling', 'websocket'],
-      reconnectionAttempts: 3,
+      // Keep trying: after 3 attempts the panel used to go deaf until a page reload (e.g. after a backend restart)
+      reconnection: true,
+      reconnectionAttempts: Infinity,
+      reconnectionDelayMax: 10_000,
     });
 
     socketRef.current = newSocket;
@@ -189,6 +235,8 @@ export default function AdminHeader({ onMenuClick, isSidebarOpen }: AdminHeaderP
     newSocket.on('connect', () => {
       console.log('✅ Admin connected to socket server');
       newSocket.emit('join-admin-room', user.userId || user.id);
+      // Pick up anything sent while we were disconnected
+      void fetchNotificationsRef.current();
     });
 
     newSocket.on('new-order-alert', (alertData: AlertNotificationData) => {
@@ -198,6 +246,10 @@ export default function AdminHeader({ onMenuClick, isSidebarOpen }: AdminHeaderP
 
     newSocket.on('new-notification', async (notification: AdminNotificationData) => {
       console.log('🔔 New dynamic notification received:', notification);
+      knownNotificationIdsRef.current?.add(String((notification as any)?._id));
+      if (/return-requests|replace-requests/.test(String((notification as any)?.link || ''))) {
+        announceReturnRequestsChanged();
+      }
       setNotifications(prev => [notification, ...prev].slice(0, 10));
       setUnreadCount(prev => prev + 1);
 
