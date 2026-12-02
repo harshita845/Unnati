@@ -18,6 +18,10 @@ interface ExtendedReturnRequest extends ReturnRequest {
   description?: string;
   images?: string[];
   handoverCode?: string;
+  storePickupCode?: string;
+  newItemCollected?: boolean;
+  restock?: boolean | null;
+  requestType?: string;
   riderName?: string;
   riderPhone?: string;
   rejectionReason?: string;

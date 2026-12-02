@@ -25,11 +25,14 @@ const mapsLink = (lat?: number, lng?: number, text?: string) =>
       ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(text)}`
       : '';
 
-const STEP_LABEL: Record<string, string> = {
-  Assigned: 'New — accept or decline',
-  Accepted: 'Go to customer',
-  'Picked Up': 'Take to store',
-  'In Transit': 'Take to store',
+const stepLabel = (task: ReturnTask) => {
+  if (task.status === 'Assigned') return 'New — accept or decline';
+  if (task.requestType === 'Replacement') {
+    if (task.status === 'Accepted') return 'Collect new item at store';
+    if (task.status === 'In Transit') return 'Swap at customer';
+    return 'Return old item to store';
+  }
+  return task.status === 'Accepted' ? 'Go to customer' : 'Take to store';
 };
 
 function CodeEntry({
@@ -182,7 +185,7 @@ export default function DeliveryReturnOrders() {
                       <p className="text-sm text-gray-700 font-medium">{task.quantity} × {task.productName}</p>
                     </div>
                     <span className="text-[10px] bg-neutral-100 text-neutral-700 px-2 py-1 rounded font-semibold whitespace-nowrap">
-                      {STEP_LABEL[task.status] || task.status}
+                      {stepLabel(task)}
                     </span>
                   </div>
 
@@ -197,24 +200,43 @@ export default function DeliveryReturnOrders() {
                   )}
 
                   <div className="text-xs text-gray-600 space-y-2 mb-3">
-                    <div className={`rounded-lg p-2 ${task.status === 'Accepted' ? 'bg-orange-50 border border-orange-200' : 'bg-neutral-50'}`}>
-                      <p className="font-semibold text-gray-800 mb-0.5">1. Collect from customer</p>
-                      <p>{task.customerName}{task.customerPhone ? ` · ${task.customerPhone}` : ''}</p>
-                      <p>{customerAddress || 'Address not available'}</p>
-                      <div className="flex gap-3 mt-1">
-                        {task.customerPhone && <a href={`tel:${task.customerPhone}`} className="text-orange-700 font-semibold">Call</a>}
-                        {toCustomer && <a href={toCustomer} target="_blank" rel="noreferrer" className="text-orange-700 font-semibold">Navigate</a>}
-                      </div>
-                    </div>
-                    <div className={`rounded-lg p-2 ${task.status === 'Picked Up' || task.status === 'In Transit' ? 'bg-orange-50 border border-orange-200' : 'bg-neutral-50'}`}>
-                      <p className="font-semibold text-gray-800 mb-0.5">2. Hand over at store</p>
-                      <p>{task.store?.name || 'Store'}{task.store?.phone ? ` · ${task.store.phone}` : ''}</p>
-                      <p>{task.store?.address || 'Address not available'}</p>
-                      <div className="flex gap-3 mt-1">
-                        {task.store?.phone && <a href={`tel:${task.store.phone}`} className="text-orange-700 font-semibold">Call</a>}
-                        {toStore && <a href={toStore} target="_blank" rel="noreferrer" className="text-orange-700 font-semibold">Navigate</a>}
-                      </div>
-                    </div>
+                    {(() => {
+                      const isRep = task.requestType === 'Replacement';
+                      const atCustomer = isRep ? task.status === 'In Transit' : task.status === 'Accepted';
+                      const atStoreFirst = isRep && task.status === 'Accepted';
+                      const backToStore = task.status === 'Picked Up';
+                      const customerBlock = (n: number) => (
+                        <div key="c" className={`rounded-lg p-2 ${atCustomer ? 'bg-orange-50 border border-orange-200' : 'bg-neutral-50'}`}>
+                          <p className="font-semibold text-gray-800 mb-0.5">
+                            {n}. {isRep ? 'Swap at customer: give new item, take old one' : 'Collect from customer'}
+                          </p>
+                          <p>{task.customerName}{task.customerPhone ? ` · ${task.customerPhone}` : ''}</p>
+                          <p>{customerAddress || 'Address not available'}</p>
+                          <div className="flex gap-3 mt-1">
+                            {task.customerPhone && <a href={`tel:${task.customerPhone}`} className="text-orange-700 font-semibold">Call</a>}
+                            {toCustomer && <a href={toCustomer} target="_blank" rel="noreferrer" className="text-orange-700 font-semibold">Navigate</a>}
+                          </div>
+                        </div>
+                      );
+                      const storeBlock = (key: string, n: number, title: string, highlight: boolean) => (
+                        <div key={key} className={`rounded-lg p-2 ${highlight ? 'bg-orange-50 border border-orange-200' : 'bg-neutral-50'}`}>
+                          <p className="font-semibold text-gray-800 mb-0.5">{n}. {title}</p>
+                          <p>{task.store?.name || 'Store'}{task.store?.phone ? ` · ${task.store.phone}` : ''}</p>
+                          <p>{task.store?.address || 'Address not available'}</p>
+                          <div className="flex gap-3 mt-1">
+                            {task.store?.phone && <a href={`tel:${task.store.phone}`} className="text-orange-700 font-semibold">Call</a>}
+                            {toStore && <a href={toStore} target="_blank" rel="noreferrer" className="text-orange-700 font-semibold">Navigate</a>}
+                          </div>
+                        </div>
+                      );
+                      return isRep
+                        ? [
+                            storeBlock('s1', 1, 'Collect the new item at store', atStoreFirst),
+                            customerBlock(2),
+                            storeBlock('s2', 3, 'Return the old item to store', backToStore),
+                          ]
+                        : [customerBlock(1), storeBlock('s2', 2, 'Hand over at store', backToStore)];
+                    })()}
                     <p><span className="font-medium text-gray-700">Reason:</span> {task.reason}{task.description ? ` — ${task.description}` : ''}</p>
                   </div>
 
@@ -237,7 +259,38 @@ export default function DeliveryReturnOrders() {
                     </div>
                   )}
 
-                  {task.status === 'Accepted' && (
+                  {task.status === 'Accepted' && task.requestType === 'Replacement' && (
+                    <div className="space-y-2">
+                      <CodeEntry
+                        label="Store's collect code"
+                        hint="Take the new item from the store and ask for the 4-digit collect code on their Replace Requests page."
+                        buttonText="Collected new item"
+                        onSubmit={(code) => run(task.id, () => updateReturnTaskStatus(task.id, 'In Transit', code))}
+                      />
+                      <button
+                        disabled={busy}
+                        onClick={() => {
+                          if (window.confirm('Give this replacement to another delivery partner?')) {
+                            run(task.id, () => rejectReturnTask(task.id)).catch(() => undefined);
+                          }
+                        }}
+                        className="text-xs text-neutral-500 underline"
+                      >
+                        Can't do this pickup
+                      </button>
+                    </div>
+                  )}
+
+                  {task.status === 'In Transit' && task.requestType === 'Replacement' && (
+                    <CodeEntry
+                      label="Customer's code"
+                      hint="Give the customer the new item and take the old one. Once they've checked the new item, ask for the 4-digit code on their order page."
+                      buttonText="Exchange done"
+                      onSubmit={(code) => run(task.id, () => updateReturnTaskStatus(task.id, 'Picked Up', code))}
+                    />
+                  )}
+
+                  {task.status === 'Accepted' && task.requestType !== 'Replacement' && (
                     <div className="space-y-2">
                       <CodeEntry
                         label="Customer's pickup code"
@@ -259,10 +312,10 @@ export default function DeliveryReturnOrders() {
                     </div>
                   )}
 
-                  {(task.status === 'Picked Up' || task.status === 'In Transit') && (
+                  {task.status === 'Picked Up' && (
                     <CodeEntry
                       label="Store's handover code"
-                      hint="Give the item to the store and ask for the 4-digit code on their Return Requests page."
+                      hint="Give the item to the store. They check it, mark it Good or Damaged, and then see the 4-digit code to give you."
                       buttonText="Handed over"
                       onSubmit={(code) => run(task.id, () => updateReturnTaskStatus(task.id, 'Delivered', code))}
                     />

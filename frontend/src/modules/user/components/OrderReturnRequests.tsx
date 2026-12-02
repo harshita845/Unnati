@@ -121,12 +121,35 @@ export function RequestPhotoPicker({
   );
 }
 
-const STEPS = ["Requested", "Approved", "Picked up", "Done"] as const;
-const stepIndex = (r: CustomerReturnRequest) =>
-  r.status === "Completed" ? 3 : r.status === "Picked Up" ? 2 : r.status === "Approved" || r.status === "Processing" ? 1 : 0;
+const RETURN_STEPS = ["Requested", "Approved", "Picked up", "Done"];
+const REPLACEMENT_STEPS = ["Requested", "Approved", "On the way", "Exchanged", "Done"];
+const stepsFor = (r: CustomerReturnRequest) => (r.requestType === "Replacement" ? REPLACEMENT_STEPS : RETURN_STEPS);
+const stepIndex = (r: CustomerReturnRequest) => {
+  if (r.requestType === "Replacement") {
+    if (r.status === "Completed") return 4;
+    if (r.status === "Picked Up") return 3;
+    if (r.newItemCollected) return 2;
+    return r.status === "Approved" || r.status === "Processing" ? 1 : 0;
+  }
+  return r.status === "Completed" ? 3 : r.status === "Picked Up" ? 2 : r.status === "Approved" || r.status === "Processing" ? 1 : 0;
+};
 
 function describe(r: CustomerReturnRequest): string {
   const what = r.requestType === "Replacement" ? "replacement" : "return";
+  if (r.requestType === "Replacement") {
+    switch (r.status) {
+      case "Approved":
+        return "Approved. A new item has been set aside for you; we're assigning a delivery partner.";
+      case "Processing":
+        return r.newItemCollected
+          ? `${r.rider?.name || "The delivery partner"} has your new item and is on the way. Keep the old one ready.`
+          : `${r.rider?.name || "A delivery partner"} is collecting your new item from the store.`;
+      case "Picked Up":
+        return "Exchanged. You have the new item; the old one is going back to the store.";
+      case "Completed":
+        return "Replacement complete.";
+    }
+  }
   switch (r.status) {
     case "Pending":
       return `The store is reviewing your ${what} request.`;
@@ -171,8 +194,8 @@ export function ReturnRequestCards({ requests }: { requests: CustomerReturnReque
             </div>
 
             {!rejected && (
-              <div className="flex items-center gap-1 mb-2" aria-label={`Step ${step + 1} of ${STEPS.length}`}>
-                {STEPS.map((label, i) => (
+              <div className="flex items-center gap-1 mb-2" aria-label={`Step ${step + 1} of ${stepsFor(r).length}`}>
+                {stepsFor(r).map((label, i) => (
                   <div key={label} className="flex-1">
                     <div className={`h-1.5 rounded-full ${i <= step ? "bg-[var(--brand-green,#236B34)]" : "bg-gray-200"}`} />
                     <p className={`text-[10px] mt-1 ${i <= step ? "text-gray-800 font-semibold" : "text-gray-400"}`}>{label}</p>
@@ -183,7 +206,7 @@ export function ReturnRequestCards({ requests }: { requests: CustomerReturnReque
 
             <p className="text-sm text-gray-700">{describe(r)}</p>
 
-            {r.rider?.phone && r.status === "Processing" && (
+            {r.rider?.phone && (r.status === "Processing" || (r.requestType === "Replacement" && r.status === "Approved")) && (
               <a href={`tel:${r.rider.phone}`} className="inline-block mt-1 text-sm font-semibold text-[var(--brand-green,#236B34)]">
                 Call {r.rider.name}
               </a>
@@ -193,7 +216,9 @@ export function ReturnRequestCards({ requests }: { requests: CustomerReturnReque
               <div className="mt-3 flex items-center gap-3 bg-[var(--brand-cream,#FDF9F2)] border border-dashed border-[var(--brand-green,#236B34)] rounded-xl p-3">
                 <div className="text-2xl font-extrabold tracking-[0.3em] text-gray-900">{r.pickupOtp}</div>
                 <p className="text-xs text-gray-600">
-                  Pickup code. Give it to the delivery partner only after you hand over the item.
+                  {r.requestType === "Replacement"
+                    ? "Your code. Give it to the delivery partner only after you've received and checked the new item."
+                    : "Pickup code. Give it to the delivery partner only after you hand over the item."}
                 </p>
               </div>
             )}

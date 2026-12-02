@@ -887,6 +887,7 @@ export const getOrderReturnRequests = async (req: Request, res: Response) => {
                 refundAmount: r.refundAmount,
                 pickupOtp: awaitingPickup ? r.pickupOtp : undefined,
                 riderTaskStatus: taskStatus,
+                newItemCollected: !!r.newItemCollectedAt,
                 rider: riderAccepted && r.assignedRider ? { name: r.assignedRider.name, phone: r.assignedRider.mobile } : null,
                 createdAt: r.createdAt,
                 processedAt: r.processedAt,

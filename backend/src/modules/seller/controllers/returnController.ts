@@ -8,7 +8,7 @@ import OrderItem from "../../../models/OrderItem";
 import Seller from "../../../models/Seller";
 import Delivery from "../../../models/Delivery";
 import DeliveryAssignment from "../../../models/DeliveryAssignment";
-import { onReturnApproved, onReturnRejected } from "../../../services/returnPickupService";
+import { onReturnApproved, onReturnRejected, reserveReplacementStock, setReturnedItemCondition } from "../../../services/returnPickupService";
 
 export const getReturnRequests = asyncHandler(
   async (req: Request, res: Response) => {
@@ -78,7 +78,13 @@ export const getReturnRequests = asyncHandler(
         images: ret.images || [],
         rejectionReason: ret.rejectionReason || '',
         // The store reads this out to the rider when the item comes back
-        handoverCode: ['Approved', 'Processing', 'Picked Up'].includes(ret.status) ? ret.handoverCode || '' : '',
+        // Shown only after the store has checked the item that came back (good / damaged)
+        handoverCode: ret.status === 'Picked Up' && ret.restock !== null && ret.restock !== undefined ? ret.handoverCode || '' : '',
+        // Replacement: code the store gives the rider with the NEW item
+        storePickupCode: ret.requestType === 'Replacement' && ['Approved', 'Processing'].includes(ret.status) && !ret.newItemCollectedAt
+          ? ret.storePickupCode || '' : '',
+        newItemCollected: !!ret.newItemCollectedAt,
+        restock: ret.restock ?? null,
         riderName: (ret as any).assignedRider?.name || '',
         riderPhone: (ret as any).assignedRider?.mobile || '',
         image: item?.productImage || ''
@@ -205,6 +211,15 @@ export const updateReturnStatus = asyncHandler(
     if (status === "Rejected" && ["Picked Up", "Completed"].includes(previousStatus)) {
       return res.status(400).json({ success: false, message: `The item is already ${previousStatus.toLowerCase()}; it can't be rejected now` });
     }
+    // A replacement needs a new unit to send: set it aside now, or refuse the approval
+    if (status === "Approved" && previousStatus === "Pending" && returnRequest.requestType === "Replacement") {
+      if (!(await reserveReplacementStock(id))) {
+        return res.status(400).json({
+          success: false,
+          message: "No stock left to send a replacement. Restock the item, or reject this request so the customer can ask for a return (refund) instead.",
+        });
+      }
+    }
 
     let updatedReturn = await Return.findByIdAndUpdate(id, updateData, { new: true, runValidators: true });
 
@@ -237,3 +252,13 @@ export const updateReturnStatus = asyncHandler(
     });
   }
 );
+
+/**
+ * PATCH /returns/:id/condition — the item came back to the store: good (back into stock) or
+ * damaged (kept out). Returns the handover code the store then gives the rider.
+ */
+export const setReturnCondition = asyncHandler(async (req: Request, res: Response) => {
+  const result = await setReturnedItemCondition(req.params.id, String(req.user!.userId), req.body?.restock !== false);
+  if (!result.ok) return res.status(result.status).json({ success: false, message: result.message });
+  return res.status(200).json({ success: true, message: result.message, data: { handoverCode: result.handoverCode } });
+});

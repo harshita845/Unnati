@@ -188,6 +188,8 @@ export interface CustomerReturnRequest {
     /** Give this to the rider at the door; only present until the item is collected */
     pickupOtp?: string;
     riderTaskStatus: string | null;
+    /** Replacement: the rider has picked up the new item from the store */
+    newItemCollected?: boolean;
     rider: { name: string; phone?: string } | null;
     createdAt: string;
     processedAt?: string;

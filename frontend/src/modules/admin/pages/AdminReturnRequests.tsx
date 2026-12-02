@@ -80,7 +80,7 @@ export default function AdminReturnRequests() {
         fetchRequests();
       }
     } catch (error: any) {
-      showToast(error.message || "Failed to process request", "error");
+      showToast(error?.response?.data?.message || error.message || "Failed to process request", "error");
     }
   };
 
@@ -99,7 +99,7 @@ export default function AdminReturnRequests() {
         fetchRequests();
       }
     } catch (error: any) {
-      showToast(error.message || "Failed to reject request", "error");
+      showToast(error?.response?.data?.message || error.message || "Failed to reject request", "error");
     }
   };
 

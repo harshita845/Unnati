@@ -90,3 +90,9 @@ export const updateReturnStatus = async (id: string, data: UpdateReturnStatusDat
   const response = await api.patch<ApiResponse<{ id: string; status: string; processedDate?: string }>>(`/returns/${id}/status`, data);
   return response.data;
 };
+
+/** The returned item reached the store: good (back into stock) or damaged (kept out). */
+export const setReturnCondition = async (id: string, restock: boolean): Promise<ApiResponse<{ handoverCode: string }>> => {
+  const response = await api.patch<ApiResponse<{ handoverCode: string }>>(`/returns/${id}/condition`, { restock });
+  return response.data;
+};

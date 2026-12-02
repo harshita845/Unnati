@@ -3,6 +3,7 @@ import {
   getReturnRequests,
   getReturnRequestById,
   updateReturnStatus,
+  setReturnCondition,
 } from "../modules/seller/controllers/returnController";
 import { authenticate, requireUserType, checkEnabled } from "../middleware/auth";
 
@@ -21,5 +22,8 @@ router.get("/:id", getReturnRequestById);
 
 // Update return request status
 router.patch("/:id/status", updateReturnStatus);
+
+// The item came back: store marks it good (restock) or damaged, which reveals the handover code
+router.patch("/:id/condition", setReturnCondition);
 
 export default router;

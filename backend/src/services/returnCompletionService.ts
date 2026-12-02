@@ -94,19 +94,24 @@ export const completeReturnRequest = async (returnRequest: any): Promise<ReturnC
     replacementUnavailable: false,
   };
 
-  const restoreReturnedUnit = () =>
-    restoreOrderItemStock({
+  // The store marked the item that came back as damaged: it stays out of sellable stock
+  const restoreReturnedUnit = async () => {
+    if (returnRequest.restock === false) return;
+    await restoreOrderItemStock({
       product: orderItem.product,
       variantId: orderItem.variantId,
       variation: orderItem.variation,
       quantity,
     });
+  };
 
   if (returnRequest.requestType === "Replacement") {
     // Claim a replacement from existing stock BEFORE putting the returned one back, otherwise the
     // item coming back would count as its own replacement and the customer would be sent the very
     // unit they rejected. Only then does the returned unit go back on the shelf.
-    const sent = await takeOrderItemStock(orderItem, quantity);
+    // New flow: the unit was set aside at approval and the rider already swapped it at the door.
+    // Older requests (approved before that) still take it from stock here.
+    const sent = returnRequest.replacementReserved ? true : await takeOrderItemStock(orderItem, quantity);
     await restoreReturnedUnit();
     if (sent) {
       orderItem.status = "Replaced";
@@ -115,8 +120,10 @@ export const completeReturnRequest = async (returnRequest: any): Promise<ReturnC
       sendNotification(
         "Customer",
         String(returnRequest.customer),
-        "Replacement on its way",
-        `Your replacement for ${orderItem.productName || "your item"} has been handed over.`,
+        returnRequest.replacementReserved ? "Replacement complete" : "Replacement on its way",
+        returnRequest.replacementReserved
+          ? `Your replacement for ${orderItem.productName || "your item"} is complete. Thank you!`
+          : `Your replacement for ${orderItem.productName || "your item"} has been handed over.`,
         { type: "Order", priority: "High" }
       ).catch((err) => console.error("Replacement notification failed:", err));
     } else {

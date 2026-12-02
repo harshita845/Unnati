@@ -18,6 +18,10 @@ interface ExtendedReturnRequest extends ReturnRequest {
   description?: string;
   images?: string[];
   handoverCode?: string;
+  storePickupCode?: string;
+  newItemCollected?: boolean;
+  restock?: boolean | null;
+  requestType?: string;
   riderName?: string;
   riderPhone?: string;
   rejectionReason?: string;
@@ -575,9 +579,9 @@ export default function SellerReturnRequests() {
                       <span>Qty: {request.quantity ?? 1}</span>
                     </div>
 
-                    {request.status === 'Picked Up' && request.handoverCode && (
+                    {request.status === 'Picked Up' && (
                       <div className="text-xs text-blue-800 bg-blue-50 border border-blue-100 rounded-lg p-2 mb-2 font-semibold">
-                        Item on its way — handover code {request.handoverCode}
+                        {request.handoverCode ? `Handover code ${request.handoverCode}` : 'Item coming back — open to check it'}
                       </div>
                     )}
                     {request.returnReason && (
@@ -746,8 +750,10 @@ export default function SellerReturnRequests() {
                           <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${getStatusColor(request.status)}`}>
                             {request.status}
                           </span>
-                          {request.status === 'Picked Up' && request.handoverCode && (
-                            <div className="text-[11px] text-blue-700 font-semibold mt-1">Handover code {request.handoverCode}</div>
+                          {request.status === 'Picked Up' && (
+                            <div className="text-[11px] text-blue-700 font-semibold mt-1">
+                              {request.handoverCode ? `Handover code ${request.handoverCode}` : 'Coming back — check item'}
+                            </div>
                           )}
                         </td>
 

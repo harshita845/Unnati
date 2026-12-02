@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { buildReturnTaskView, riderAcceptReturn, riderConfirmHandover, riderConfirmPickup, riderDeclineReturn } from "../../../services/returnPickupService";
+import { buildReturnTaskView, riderAcceptReturn, riderCollectReplacement, riderConfirmHandover, riderConfirmPickup, riderDeclineReturn } from "../../../services/returnPickupService";
 import mongoose from "mongoose";
 import { asyncHandler } from "../../../utils/asyncHandler";
 import Order from "../../../models/Order";
@@ -757,6 +757,7 @@ export const updateReturnTaskStatus = asyncHandler(async (req: Request, res: Res
 
     let result;
     if (status === "Accepted") result = await riderAcceptReturn(id, deliveryId);
+    else if (status === "In Transit") result = await riderCollectReplacement(id, deliveryId, code);
     else if (status === "Picked Up") result = await riderConfirmPickup(id, deliveryId, code);
     else if (status === "Delivered") result = await riderConfirmHandover(id, deliveryId, code);
     else return res.status(400).json({ success: false, message: "Invalid status" });

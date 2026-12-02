@@ -291,7 +291,7 @@ export const getReturnTasks = async (): Promise<ReturnTask[]> => {
 /**
  * Update Return Task Status
  */
-export const updateReturnTaskStatus = async (id: string, status: 'Accepted' | 'Picked Up' | 'Delivered', code?: string) => {
+export const updateReturnTaskStatus = async (id: string, status: 'Accepted' | 'In Transit' | 'Picked Up' | 'Delivered', code?: string) => {
     try {
         const response = await api.put(`${BASE_URL}/return-tasks/${id}/status`, { status, code });
         return response.data;

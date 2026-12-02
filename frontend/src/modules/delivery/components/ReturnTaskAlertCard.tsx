@@ -67,8 +67,18 @@ export default function ReturnTaskAlertCard({ task, onAccept, onDecline, onLater
 
         <div className="text-sm text-neutral-700 space-y-1.5 mb-4">
           <p><span className="font-semibold">Item:</span> {task.quantity} × {task.productName}</p>
-          <p><span className="font-semibold">Pick up from:</span> {task.customerName}{address ? `, ${address}` : ''}</p>
-          <p><span className="font-semibold">Drop at:</span> {task.store?.name || 'Store'}{task.store?.address ? `, ${task.store.address}` : ''}</p>
+          {task.requestType === 'Replacement' ? (
+            <>
+              <p><span className="font-semibold">1. Collect new item at:</span> {task.store?.name || 'Store'}{task.store?.address ? `, ${task.store.address}` : ''}</p>
+              <p><span className="font-semibold">2. Swap at:</span> {task.customerName}{address ? `, ${address}` : ''}</p>
+              <p><span className="font-semibold">3. Return old item to:</span> the same store</p>
+            </>
+          ) : (
+            <>
+              <p><span className="font-semibold">Pick up from:</span> {task.customerName}{address ? `, ${address}` : ''}</p>
+              <p><span className="font-semibold">Drop at:</span> {task.store?.name || 'Store'}{task.store?.address ? `, ${task.store.address}` : ''}</p>
+            </>
+          )}
           <p><span className="font-semibold">Reason:</span> {task.reason}</p>
         </div>
 

@@ -13,7 +13,7 @@ import { ORDER_STAGE, recordAllStoresProgress, transitionOrderStatus } from "../
 import { notifyDeliveryBoysOfNewOrder } from "../../../services/orderNotificationService";
 import Return from "../../../models/Return";
 import { completeReturnRequest } from "../../../services/returnCompletionService";
-import { onReturnApproved, onReturnRejected } from "../../../services/returnPickupService";
+import { onReturnApproved, onReturnRejected, reserveReplacementStock } from "../../../services/returnPickupService";
 import { notifySellersOfOrderUpdate } from "../../../services/sellerNotificationService";
 import Product from "../../../models/Product";
 import Customer from "../../../models/Customer";
@@ -1433,6 +1433,15 @@ export const processReturnRequest = asyncHandler(
     }
     if (status === "Rejected" && ["Picked Up", "Completed"].includes(previousStatus)) {
       return res.status(400).json({ success: false, message: `The item is already ${previousStatus.toLowerCase()}; it can't be rejected now` });
+    }
+    // A replacement needs a new unit to send: set it aside now, or refuse the approval
+    if (status === "Approved" && previousStatus === "Pending" && returnRequest.requestType === "Replacement") {
+      if (!(await reserveReplacementStock(id))) {
+        return res.status(400).json({
+          success: false,
+          message: "No stock left to send a replacement. Restock the item, or reject this request so the customer can ask for a return (refund) instead.",
+        });
+      }
     }
     // A rider already accepted: "approve" again only matters when it picks a different rider
     if (status === "Approved" && previousStatus === "Processing" && !req.body.deliveryBoyId) delete updateData.status;

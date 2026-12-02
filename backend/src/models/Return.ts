@@ -33,6 +33,14 @@ export interface IReturn extends Document {
   /** Riders who turned this pickup down, so it isn't offered to them again */
   declinedRiders?: mongoose.Types.ObjectId[];
   handedOverAt?: Date;
+  /** Replacement: the store gives this to the rider when handing over the NEW item */
+  storePickupCode?: string;
+  /** Replacement: a new unit was taken out of stock at approval, for this customer */
+  replacementReserved?: boolean;
+  /** Replacement: rider collected the new item from the store */
+  newItemCollectedAt?: Date;
+  /** Store's verdict on the item that came back: true = back into stock, false = damaged */
+  restock?: boolean | null;
   pickupAddress?: {
     address: string;
     city: string;
@@ -125,6 +133,10 @@ const ReturnSchema = new Schema<IReturn>(
     assignedRider: { type: Schema.Types.ObjectId, ref: "Delivery" },
     declinedRiders: { type: [Schema.Types.ObjectId], ref: "Delivery", default: [] },
     handedOverAt: { type: Date },
+    storePickupCode: { type: String },
+    replacementReserved: { type: Boolean, default: false },
+    newItemCollectedAt: { type: Date },
+    restock: { type: Boolean, default: null },
     pickupAddress: {
       address: String,
       city: String,
