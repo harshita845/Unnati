@@ -3,6 +3,8 @@ import Refund from "../models/Refund";
 import Customer from "../models/Customer";
 import { restoreOrderItemStock, takeOrderItemStock } from "./orderStockService";
 import { sendNotification } from "./notificationService";
+import DeliveryAssignment from "../models/DeliveryAssignment";
+import { getSocketIO } from "../socket/socketService";
 
 /**
  * Finishing a return is the step that actually moves money and stock, and it used to live only in
@@ -63,6 +65,9 @@ const creditCustomer = async (
   sendNotification("Customer", String(returnRequest.customer), title, message(amount), {
     type: "Payment",
     priority: "High",
+    link: `/orders/${String(returnRequest.order?._id || returnRequest.order)}`,
+    pushType: "RETURN_UPDATE",
+    dedupeKey: `return:${String(returnRequest._id)}:refund`,
   }).catch((err) => console.error("Return refund notification failed:", err));
 
   return amount;
@@ -157,5 +162,32 @@ export const completeReturnRequest = async (returnRequest: any): Promise<ReturnC
   returnRequest.status = "Completed";
   returnRequest.settledAt = new Date();
   await returnRequest.save();
+  await closeOpenRiderTasks(returnRequest._id);
   return result;
+};
+
+/**
+ * A seller or admin can finish a return from their own screen while a rider still holds the
+ * pickup. Without this the rider's task stayed open and kept asking for the customer's pickup
+ * code on a return that was already refunded. The rider's own handover marks its task Delivered
+ * before reaching here, so only tasks nobody finished are called off.
+ */
+const closeOpenRiderTasks = async (returnId: unknown) => {
+  try {
+    const open: any[] = await DeliveryAssignment.find({
+      returnRequest: returnId,
+      status: { $in: ["Assigned", "Accepted", "Picked Up", "In Transit"] },
+    }).select("deliveryBoy");
+    if (!open.length) return;
+    await DeliveryAssignment.updateMany(
+      { _id: { $in: open.map((a) => a._id) } },
+      { $set: { status: "Cancelled" } }
+    );
+    const io = getSocketIO();
+    for (const a of open) {
+      if (a.deliveryBoy) io?.to(`delivery-${String(a.deliveryBoy)}`).emit("return-task-closed", { assignmentId: String(a._id), returnId: String(returnId) });
+    }
+  } catch (err) {
+    console.error("Could not close rider tasks for completed return:", err);
+  }
 };

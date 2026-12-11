@@ -7,6 +7,7 @@ import DeliveryTracking from '../models/DeliveryTracking';
 import { PICKUP_READY_STATUSES, riderCanServeOrder } from "./orderFlowService";
 import mongoose from 'mongoose';
 import { notifySellersOfOrderUpdate } from './sellerNotificationService';
+import { notifyRiderAssigned, notifyRidersOfOffer } from './orderPushService';
 
 // Dispatch state (who was offered an order, who declined) is stored on Order.dispatch
 const TERMINAL_STATUSES = ['Delivered', 'Cancelled', 'Rejected', 'Returned'];
@@ -316,6 +317,8 @@ export async function notifyDeliveryBoysOfNewOrder(
         if (io) {
             for (const id of offeredIds) io.to(`delivery-${String(id)}`).emit('new-order', orderData);
         }
+        // Bell + push in the delivery app (riders with the app closed still hear about it)
+        await notifyRidersOfOffer(order._id, offeredIds);
         console.log(`📢 Offered order ${order.orderNumber} to ${offeredIds.length} delivery partner(s) near its store(s)`);
     } catch (error) {
         console.error('Error notifying delivery boys:', error);
@@ -402,6 +405,7 @@ export async function handleOrderAcceptance(
             message: 'Delivery boy accepted your order. Tracking started.',
         });
 
+        await notifyRiderAssigned(orderId, normalizedDeliveryBoyId);
         console.log(`✅ Order ${orderId} accepted by delivery boy ${normalizedDeliveryBoyId}`);
         return { success: true, message: 'Order accepted successfully' };
     } catch (error) {
@@ -476,6 +480,7 @@ export async function handleOrderRejection(
                 );
                 const payload = offerPayload(order);
                 for (const id of fresh) io?.to(`delivery-${String(id)}`).emit('new-order', payload);
+                await notifyRidersOfOffer(order._id, fresh);
                 console.log(`🔁 Order ${order.orderNumber}: offered riders declined; re-offered to ${fresh.length} other rider(s)`);
             } else {
                 // Nobody else nearby right now. The order stays open: it shows in the Pending list of any

@@ -55,6 +55,7 @@ const nextStopFor = (order: any, stores: StoreStop[]) => {
 };
 import DeliveryAssignment from "../../../models/DeliveryAssignment";
 import Return from "../../../models/Return";
+import { notifyOrderStatus, notifyStorePickedUp } from "../../../services/orderPushService";
 
 /**
  * Helper to map order items for response
@@ -441,6 +442,8 @@ export const updateOrderStatus = asyncHandler(async (req: Request, res: Response
         notifySellersOfOrderUpdate(io, updated, 'STATUS_UPDATE');
     }
 
+    await notifyOrderStatus(id, status);
+
     return res.status(200).json({
         success: true,
         message: otpSent ? `Order is out for delivery. The customer's delivery OTP has been sent.` : `Order status updated to ${status}`,
@@ -454,6 +457,10 @@ async function respondToPickup(req: Request, res: Response, orderId: string, rid
     if (!riderId) return res.status(401).json({ success: false, message: "Login required" });
     try {
         const result = await verifyStorePickup(orderId, riderId, pickupCode);
+        if (!result.alreadyPickedUp) {
+            await notifyStorePickedUp(orderId, result.store.sellerId);
+            if (result.orderPickedUp) await notifyOrderStatus(orderId, 'Picked up');
+        }
         const io = (req.app as any).get("io") || getSocketIO();
         if (io && !result.alreadyPickedUp) {
             io.to(`order-${orderId}`).emit('store-picked-up', { orderId, sellerId: result.store.sellerId, storeName: result.store.storeName });
@@ -696,6 +703,7 @@ export const verifyDeliveryOtpController = asyncHandler(async (req: Request, res
         // Single settlement path: seller commissions, delivery payout, COD cash
         const updatedOrder: any = await markOrderDelivered(id, deliveryId, isPaymentRequired ? resolvedMode : undefined);
         await Order.updateOne({ _id: id }, { $set: { deliveryOtpVerified: true } });
+        await notifyOrderStatus(id, 'Delivered');
 
         const io = (req.app as any).get("io") || getSocketIO();
         if (io) {

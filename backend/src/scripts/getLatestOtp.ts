@@ -5,7 +5,7 @@ import SellerOwnedSubCategory from "../models/SellerOwnedSubCategory";
 dotenv.config();
 
 async function main() {
-  const uri = process.env.MONGODB_URI || "mongodb+srv://harshgemini:***REMOVED***@cluster0.qyctmev.mongodb.net/Unnati-ecom?retryWrites=true&w=majority";
+  const uri = process.env.MONGODB_URI as string; // Unnati database from backend/.env
   await mongoose.connect(uri);
   console.log("Connected to MongoDB");
 

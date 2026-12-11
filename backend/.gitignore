@@ -31,3 +31,7 @@ Thumbs.db
 
 # Safety copies written by one-off migration scripts
 backups/
+
+# Firebase Admin keys: put the key in FIREBASE_SERVICE_ACCOUNT (.env / hosting env), never in a committed file
+config/firebase-service-account.json
+*firebase-adminsdk*.json

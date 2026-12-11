@@ -5,9 +5,10 @@ import fs from 'fs';
 
 dotenv.config();
 
-// Where the key can come from, in order:
-//  1. FIREBASE_SERVICE_ACCOUNT env var (the JSON itself, or base64 of it) — use this on Vercel/hosting
-//  2. config/firebase-service-account.json next to the backend code (not the folder the process started in,
+// Where the key (Unnati Firebase project) can come from, in order:
+//  1. FIREBASE_PROJECT_ID + FIREBASE_CLIENT_EMAIL + FIREBASE_PRIVATE_KEY env vars (backend/.env / hosting)
+//  2. FIREBASE_SERVICE_ACCOUNT env var (the JSON itself, or base64 of it)
+//  3. config/firebase-service-account.json (gitignored, never committed) next to the backend code (not the folder the process started in,
 //     which on Vercel is the repo root)
 const candidatePaths = [
   path.resolve(__dirname, '../../config/firebase-service-account.json'),
@@ -16,6 +17,14 @@ const candidatePaths = [
 ];
 
 const loadServiceAccount = (): any | null => {
+  // Preferred: the three readable variables from the Unnati service account (backend/.env / hosting)
+  const projectId = process.env.FIREBASE_PROJECT_ID?.trim();
+  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL?.trim();
+  const privateKey = process.env.FIREBASE_PRIVATE_KEY;
+  if (projectId && clientEmail && privateKey) {
+    console.log('Firebase Admin: Loading config from FIREBASE_PROJECT_ID / FIREBASE_CLIENT_EMAIL / FIREBASE_PRIVATE_KEY');
+    return { type: 'service_account', project_id: projectId, client_email: clientEmail, private_key: privateKey };
+  }
   const fromEnv = process.env.FIREBASE_SERVICE_ACCOUNT?.trim();
   if (fromEnv) {
     const json = fromEnv.startsWith('{') ? fromEnv : Buffer.from(fromEnv, 'base64').toString('utf8');

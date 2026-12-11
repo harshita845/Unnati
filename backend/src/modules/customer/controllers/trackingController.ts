@@ -5,6 +5,7 @@ import Order from "../../../models/Order";
 import OrderItem from "../../../models/OrderItem";
 import Seller from "../../../models/Seller";
 import Delivery from "../../../models/Delivery";
+import { getOrderStoreStops } from "../../../services/orderFlowService";
 
 /** Order states in which the assigned rider is on the job and should be tracked. */
 const ACTIVE_DELIVERY_STATUSES = ["Received", "Processed", "Ready for pickup", "Picked up", "Shipped", "Out for Delivery"];
@@ -294,36 +295,21 @@ export const getSellerLocationsForOrder = asyncHandler(
       });
     }
 
-    // Get all unique seller IDs from order items
-    const orderItems = await OrderItem.find({ order: orderId });
-    const sellerIds = [...new Set(
-        orderItems
-            .filter(item => item.seller) // Ensure seller exists
-            .map((item) => item.seller.toString())
-    )];
-
-    // Get seller details including locations
-    const sellers = await Seller.find({ _id: { $in: sellerIds } }).select(
-      "storeName address city latitude longitude location"
-    );
-
-    // Format seller locations
-    const sellerLocations = sellers
-      .map((seller: any) => {
-        const coords = seller.location?.coordinates;
-        const hasGeo = Array.isArray(coords) && coords.length === 2 && (coords[0] !== 0 || coords[1] !== 0);
-        const lat = hasGeo ? Number(coords[1]) : parseFloat(seller.latitude || "");
-        const lng = hasGeo ? Number(coords[0]) : parseFloat(seller.longitude || "");
-        return {
-          sellerId: seller._id.toString(),
-          storeName: seller.storeName || "Store",
-          address: seller.address || "",
-          city: seller.city || "",
-          latitude: Number.isFinite(lat) ? lat : null,
-          longitude: Number.isFinite(lng) ? lng : null,
-        };
-      })
-      .filter((seller) => seller.latitude !== null && seller.longitude !== null);
+    // Same store list the rider sees, with each store's own progress, so the customer's map
+    // stops routing through a store once its part has been collected
+    const stores = await getOrderStoreStops(order);
+    const sellerLocations = stores
+      .filter((s) => s.latitude !== null && s.longitude !== null)
+      .map((s) => ({
+        sellerId: s.sellerId,
+        storeName: s.storeName,
+        address: s.address,
+        city: s.city,
+        latitude: s.latitude,
+        longitude: s.longitude,
+        ready: s.ready,
+        pickedUp: s.pickedUp,
+      }));
 
     return res.status(200).json({
       success: true,

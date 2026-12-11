@@ -121,6 +121,11 @@ export const useDeliveryOrderNotifications = () => {
             window.dispatchEvent(new CustomEvent('delivery-new-return-task', { detail: task }));
         });
 
+        // The store/admin finished that return themselves: drop it from the rider's list
+        socket.on('return-task-closed', () => {
+            window.dispatchEvent(new CustomEvent('delivery-return-tasks-changed'));
+        });
+
         socket.on('new-order', (orderData: OrderNotificationData) => {
             console.log('📦 New order notification received:', orderData);
             enqueueOffer(orderData);

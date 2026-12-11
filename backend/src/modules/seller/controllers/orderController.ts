@@ -16,6 +16,7 @@ import {
 } from "../../../services/orderFlowService";
 import { notifyDeliveryBoysOfNewOrder } from "../../../services/orderNotificationService";
 import { getSocketIO } from "../../../socket/socketService";
+import { notifyOrderStatus } from "../../../services/orderPushService";
 
 // Dates are shown in Indian time, DD/MM/YYYY (en-US formatting showed 2 Oct as "10/02")
 const formatDateIN = (date?: Date | null) =>
@@ -401,6 +402,8 @@ export const updateOrderStatus = asyncHandler(
         console.error('Error dispatching accepted order to riders:', err)
       );
     }
+
+    await notifyOrderStatus(id, updatedOrder.status);
 
     return res.status(200).json({
       success: true,

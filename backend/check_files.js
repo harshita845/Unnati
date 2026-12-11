@@ -1,6 +1,9 @@
+const path = require('path');
+require('dotenv').config({ path: path.resolve(__dirname, '.env') });
 const mongoose = require('mongoose');
 
-const MURI = 'mongodb+srv://aryankarma29_db_user:***REMOVED***@cluster0.fi6wvqa.mongodb.net/Unnati-ecom';
+// Database address comes from backend/.env (never hardcode credentials here)
+const MURI = process.env.MONGODB_URI;
 
 async function check() {
   try {

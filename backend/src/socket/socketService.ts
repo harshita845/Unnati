@@ -254,12 +254,22 @@ export const initializeSocket = (httpServer: HttpServer) => {
             if (!normalizedSellerId) return;
             console.log(`🏪 Seller ${normalizedSellerId} joined notifications room`);
             socket.join(`seller-${normalizedSellerId}`);
+            socket.join('seller-notifications');
 
             socket.emit('joined-seller-room', {
                 success: true,
                 message: 'Successfully joined seller notifications room',
                 sellerId: normalizedSellerId
             });
+        });
+
+        // Customer joins their own notification room (and the room for customer announcements)
+        socket.on('join-customer-room', () => {
+            const customerId = ownRoomId(socket, 'Customer', 'join-customer-room');
+            if (!customerId) return;
+            socket.join(`customer-${customerId}`);
+            socket.join('customer-notifications');
+            socket.emit('joined-customer-room', { success: true, customerId });
         });
 
         // Admin joins their notification room

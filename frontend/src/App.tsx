@@ -20,7 +20,7 @@ import LoadingSpinner from "./components/LoadingSpinner";
 import ErrorBoundary from "./components/ErrorBoundary";
 import RouteTransition from "./components/RouteTransition";
 import { useEffect } from "react";
-import { requestNotificationPermission, onMessageListener } from "./services/pushNotificationService";
+import { requestNotificationPermission, onPushForThisApp, syncPushSession } from "./services/pushNotificationService";
 import { toast } from "react-hot-toast";
 
 // Critical routes - load immediately (Home, Cart, Checkout)
@@ -284,40 +284,30 @@ function NotificationHandler() {
     };
     initNotifications();
 
-    // Listen for foreground messages
-    const unsubscribe = onMessageListener((payload: any) => {
-      console.log('ðŸ”” [FCM-REALTIME] Foreground Notification:', {
-        title: payload?.notification?.title,
-        body: payload?.notification?.body,
-        data: payload?.data
-      });
+    // Keep the push worker up to date on who is signed in to each app here
+    syncPushSession();
+    const onStorage = (e: StorageEvent) => {
+      if (e.key && e.key.endsWith('_authToken')) syncPushSession();
+    };
+    window.addEventListener('storage', onStorage);
 
-      // 1. Show Toast for UI feedback
-      toast.success((payload?.notification?.title || 'Notification') + ": " + (payload?.notification?.body || ''), {
-        duration: 6000,
-        position: 'top-right',
-        icon: 'ðŸ””'
-      });
-
-      // 2. Show native browser notification as well for better visibility
-      if (Notification.permission === 'granted') {
-        try {
-          new Notification(payload.notification.title, {
-            body: payload.notification.body,
-            icon: '/notification-icon.png',
-            tag: 'Ecommerce-notification' // Must match SW and Backend
-          });
-        } catch (err) {
-          console.error('[FCM-DEBUG] Error showing native notification:', err);
-        }
+    // A push for THIS app while it is open: in-app toast (pushes for other apps never show here)
+    const stop = onPushForThisApp(
+      (data) => {
+        window.dispatchEvent(new CustomEvent('unnati-push', { detail: data }));
+        // The admin panel and the alerts the apps already show live (new order popups, store
+        // alerts) need no second toast
+        if (data.silentInApp === '1' || data.audience === 'Admin') return;
+        toast(`${data.title}${data.body ? `: ${data.body}` : ''}`, { duration: 6000, position: 'top-right', icon: '🔔' });
+      },
+      (link) => {
+        if (link) window.location.assign(link);
       }
-    });
+    );
 
     return () => {
-      // Cleanup if the onMessage returns an unsubscribe function (standard Firebase practice)
-      if (typeof unsubscribe === 'function') {
-        unsubscribe();
-      }
+      window.removeEventListener('storage', onStorage);
+      stop();
     };
   }, [user, authToken]);
 

@@ -18,6 +18,7 @@ import {
   getModuleUserData,
 } from "../utils/moduleAuth";
 import { clearStaffSession } from "../utils/staffSession";
+import { removePushTokenForLogout, syncPushSession } from "../services/pushNotificationService";
 
 export interface User {
   id: string;
@@ -88,6 +89,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Explicitly set token in localStorage immediately to avoid race conditions
     // where navigation happens before the useEffect runs
     setAuthToken(newToken);
+    void syncPushSession();
 
     // Keep a last-known module auth snapshot for frontend-only staff mode.
     if (module === "admin" || module === "seller") {
@@ -99,6 +101,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = () => {
     const module = detectModuleFromPath();
+    // This browser stops getting this account's pushes (other apps signed in here keep theirs)
+    const tokenAtLogout = getModuleAuthToken(module) || token;
     setToken(null);
     setUser(null);
     setIsAuthenticated(false);
@@ -106,6 +110,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (module === "admin" || module === "seller") {
       clearStaffSession(module);
     }
+    void removePushTokenForLogout(tokenAtLogout);
     // setAuthToken handled by effect
   };
 

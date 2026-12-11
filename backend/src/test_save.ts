@@ -1,7 +1,11 @@
 import mongoose from "mongoose";
+import dotenv from "dotenv";
+import path from "path";
 import Product from "./models/Product";
 
-const MONGODB_URI = "mongodb+srv://allokfarms_db_user:***REMOVED***@cluster1.moyfuna.mongodb.net/Unnati-ecom?retryWrites=true&w=majority&appName=Cluster1";
+// Database address comes from backend/.env (never hardcode credentials here)
+dotenv.config({ path: path.resolve(__dirname, "../.env") });
+const MONGODB_URI = process.env.MONGODB_URI as string;
 
 async function run() {
   try {

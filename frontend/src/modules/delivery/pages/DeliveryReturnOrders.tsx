@@ -182,6 +182,11 @@ export default function DeliveryReturnOrders() {
                     <div className="min-w-0">
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded uppercase bg-orange-50 text-orange-600">{task.requestType}</span>
                       <h3 className="font-semibold text-gray-900 mt-1">#{task.orderNumber}</h3>
+                      {task.createdAt && (
+                        <p className="text-xs text-gray-500">
+                          Assigned {new Date(task.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}
+                        </p>
+                      )}
                       <p className="text-sm text-gray-700 font-medium">{task.quantity} × {task.productName}</p>
                     </div>
                     <span className="text-[10px] bg-neutral-100 text-neutral-700 px-2 py-1 rounded font-semibold whitespace-nowrap">

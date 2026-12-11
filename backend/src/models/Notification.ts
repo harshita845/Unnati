@@ -37,6 +37,9 @@ export interface INotification extends Document {
   // Created By
   createdBy?: mongoose.Types.ObjectId;
 
+  /** One notification per event and person (e.g. "order X out for delivery" for its customer) */
+  dedupeKey?: string;
+
   createdAt: Date;
   updatedAt: Date;
 }
@@ -119,6 +122,10 @@ const NotificationSchema = new Schema<INotification>(
       type: Schema.Types.ObjectId,
       ref: "Admin",
     },
+
+    dedupeKey: {
+      type: String,
+    },
   },
   {
     timestamps: true,
@@ -129,6 +136,11 @@ const NotificationSchema = new Schema<INotification>(
 NotificationSchema.index({ recipientType: 1, recipientId: 1, isRead: 1 });
 NotificationSchema.index({ createdAt: -1 });
 NotificationSchema.index({ expiresAt: 1 });
+// The same event reported twice (retries, two screens, a slow request) must not notify twice
+NotificationSchema.index(
+  { dedupeKey: 1 },
+  { unique: true, partialFilterExpression: { dedupeKey: { $type: "string" } } }
+);
 
 const Notification = mongoose.model<INotification>(
   "Notification",

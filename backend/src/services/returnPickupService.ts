@@ -5,10 +5,8 @@ import Order from "../models/Order";
 import OrderItem from "../models/OrderItem";
 import Seller from "../models/Seller";
 import Delivery from "../models/Delivery";
-import Customer from "../models/Customer";
 import DeliveryAssignment from "../models/DeliveryAssignment";
 import { sendBroadcastNotification, sendNotification } from "./notificationService";
-import { sendPushNotification } from "./firebaseAdmin";
 import { findDeliveryBoysNearLocation } from "./orderNotificationService";
 import { getSocketIO } from "../socket/socketService";
 import { completeReturnRequest } from "./returnCompletionService";
@@ -36,16 +34,6 @@ import { restoreOrderItemStock, takeOrderItemStock } from "./orderStockService";
 
 const makeCode = () => String(crypto.randomInt(1000, 10000));
 
-const pushTo = async (model: any, id: string, title: string, body: string, data: Record<string, string>) => {
-  try {
-    const doc: any = await model.findById(id).select("fcmToken fcmTokenMobile").lean();
-    const token = doc?.fcmTokenMobile || doc?.fcmToken;
-    if (token) await sendPushNotification([token], { title, body, data });
-  } catch (err) {
-    console.error("Return pickup: push failed", err);
-  }
-};
-
 /** Tell the customer (bell + push) and refresh their open order page. */
 export const notifyCustomerAboutReturn = async (returnDoc: any, title: string, message: string) => {
   const orderId = String(returnDoc.order?._id || returnDoc.order);
@@ -54,8 +42,8 @@ export const notifyCustomerAboutReturn = async (returnDoc: any, title: string, m
     type: "Order",
     link: `/orders/${orderId}`,
     priority: "High",
+    pushType: "RETURN_UPDATE",
   }).catch((err) => console.error("Return pickup: customer notification failed", err));
-  void pushTo(Customer, customerId, title, message, { type: "RETURN_UPDATE", link: `/orders/${orderId}` });
   try {
     getSocketIO()?.to(`order-${orderId}`).emit("return-status-updated", {
       returnId: String(returnDoc._id),
@@ -104,12 +92,16 @@ const chooseRider = async (returnDoc: any, explicitId?: string | null): Promise<
 };
 
 /** What the rider app shows for one pickup (never includes the codes — those come from the people). */
+const RETURN_FINISHED_STATUSES = ["Completed", "Rejected"];
+
 export const buildReturnTaskView = async (assignment: any) => {
   const ret: any = await Return.findById(assignment.returnRequest)
     .populate("order", "orderNumber customerName customerPhone deliveryAddress")
     .populate({ path: "orderItem", select: "productName productImage quantity seller", populate: { path: "seller", select: "storeName address city mobile location" } })
     .lean();
   if (!ret) return null;
+  // Finished from the seller/admin panel: nothing left for the rider to do
+  if (RETURN_FINISHED_STATUSES.includes(ret.status)) return null;
   const store: any = ret.orderItem?.seller || {};
   const storeCoords = store.location?.coordinates;
   return {
@@ -186,10 +178,14 @@ export const assignReturnPickup = async (
     } catch {
       // the rider app also checks for new tasks on its own
     }
-    void pushTo(Delivery, riderId, `New ${label}`, `${view?.productName || "Item"} from ${view?.customerName || "a customer"} — tap to accept`, {
-      type: "RETURN_TASK",
+    // Bell + push in the delivery app (the open app already shows the offer popup)
+    sendNotification("Delivery", riderId, `New ${label}`, `${view?.productName || "Item"} from ${view?.customerName || "a customer"} — tap to accept`, {
+      type: "Order",
       link: "/delivery/orders/return",
-    });
+      priority: "High",
+      pushType: "RETURN_TASK",
+      silentInApp: true,
+    }).catch((err) => console.error("Return pickup: rider notification failed", err));
     return riderId;
   }
 
@@ -291,7 +287,8 @@ const loadRiderTask = async (assignmentId: string, riderId: string) => {
   });
   if (!assignment?.returnRequest) return null;
   const ret: any = await Return.findById(assignment.returnRequest).populate("orderItem", "productName seller");
-  return ret ? { assignment, ret } : null;
+  if (!ret || RETURN_FINISHED_STATUSES.includes(ret.status)) return null;
+  return { assignment, ret };
 };
 
 export const riderAcceptReturn = async (assignmentId: string, riderId: string): Promise<RiderResult> => {

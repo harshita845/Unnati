@@ -37,20 +37,30 @@ function checkSystemTime() {
   });
 }
 
+// Same source as the app (backend/.env): FIREBASE_PROJECT_ID + FIREBASE_CLIENT_EMAIL + FIREBASE_PRIVATE_KEY,
+// or FIREBASE_SERVICE_ACCOUNT (the JSON itself, or base64 of it)
+function readServiceAccount() {
+  const { FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY } = process.env;
+  if (FIREBASE_PROJECT_ID && FIREBASE_CLIENT_EMAIL && FIREBASE_PRIVATE_KEY) {
+    return { project_id: FIREBASE_PROJECT_ID, client_email: FIREBASE_CLIENT_EMAIL, private_key: FIREBASE_PRIVATE_KEY };
+  }
+  const raw = (process.env.FIREBASE_SERVICE_ACCOUNT || '').trim();
+  if (!raw) return null;
+  return JSON.parse(raw.startsWith('{') ? raw : Buffer.from(raw, 'base64').toString('utf8'));
+}
+
 // 2. verify Firebase Credential
 async function checkFirebase() {
   try {
     const timeSyncOk = await checkSystemTime();
 
     console.log('\nChecking Firebase Configuration...');
-    const filePath = path.resolve(__dirname, 'config/firebase-service-account.json');
-    if (!fs.existsSync(filePath)) {
-      console.error('❌ File does not exist at:', filePath);
+    require('dotenv').config({ path: path.resolve(__dirname, '.env') });
+    const json = readServiceAccount();
+    if (!json) {
+      console.error('❌ Firebase is not set in backend/.env (FIREBASE_PROJECT_ID / FIREBASE_CLIENT_EMAIL / FIREBASE_PRIVATE_KEY)');
       process.exit(1);
     }
-
-    const content = fs.readFileSync(filePath, 'utf8');
-    const json = JSON.parse(content);
     console.log('✅ JSON Parse: SUCCESS');
     console.log('Project ID:', json.project_id);
     console.log('Client Email:', json.client_email);

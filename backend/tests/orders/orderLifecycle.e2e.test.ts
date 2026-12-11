@@ -459,7 +459,10 @@ describe("Live GPS tracking", () => {
     await bothAccept(oid);
     // Nothing tracked before a rider has it
     assert.deepEqual((await req("GET", "/delivery/active-orders", tok.near)).body.data, []);
-    assert.equal((await req("GET", `/customer/orders/${oid}/tracking`, tok.customer)).status, 404);
+    // The customer app polls this, so "no rider yet" is a 200 with no tracking (not a 404)
+    const before = await req("GET", `/customer/orders/${oid}/tracking`, tok.customer);
+    assert.equal(before.status, 200, before.text);
+    assert.equal(before.body.data.tracking, null);
 
     assert.equal((await post(`/delivery/orders/${oid}/accept`, tok.near)).status, 200);
     const active = await req("GET", "/delivery/active-orders", tok.near);

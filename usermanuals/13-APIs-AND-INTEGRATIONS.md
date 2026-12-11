@@ -314,11 +314,11 @@ CLOUDINARY_API_SECRET=h8-luzITWlKMJWjuphW_Aashveo
 | Detail | Value |
 |--------|-------|
 | **Service** | Firebase Cloud Messaging (firebase.google.com) |
-| **Project ID** | `Ecommerceapp-57a53` |
-| **Project Name** | `Ecommerceapp-57a53` |
-| **Auth Domain** | `Ecommerceapp-57a53.firebaseapp.com` |
-| **Messaging Sender ID** | `000000000000` |
-| **App ID** | `REMOVED-OLD-FIREBASE-VALUE` |
+| **Project ID** | `unnati-d7a38` |
+| **Project Name** | `Unnati` |
+| **Auth Domain** | `unnati-d7a38.firebaseapp.com` |
+| **Messaging Sender ID** | `683067189579` |
+| **App ID** | `1:683067189579:web:1bf1f71eeb12d05969a0ce` |
 
 ### What Firebase (FCM) Does:
 
@@ -355,23 +355,25 @@ User sees the notification even if app is closed
 
 **1. Firebase Admin SDK (Backend):**
 - Used to **send** notifications from the server.
-- Requires a Service Account JSON file stored at: `backend/config/firebase-service-account.json`
-- File is NOT in the repository (sensitive — must be downloaded from Firebase Console).
+- Requires the Unnati service account key, set as the `FIREBASE_SERVICE_ACCOUNT` environment variable (the JSON itself, or base64 of it) in `backend/.env` and on the hosting.
+- The key is NOT in the repository (sensitive — download it from Firebase Console). Key files are gitignored; never commit one.
 
 **2. Firebase Client SDK (Frontend):**
 - Used to **receive** notifications in the browser.
 - Configured in [`frontend/src/firebase.ts`](file:///c:/Users/HP/Desktop/Unnati/frontend/src/firebase.ts)
 - Uses a Service Worker (`firebase-messaging-sw.js`) to receive background notifications.
+- The Web Push certificate (VAPID public key) is set in `frontend/src/services/pushNotificationService.ts`.
 
 ### Environment Variables (Frontend):
 ```
-Firebase config is hardcoded in src/firebase.ts (public-safe config)
+Firebase config is hardcoded in src/firebase.ts and public/firebase-messaging-sw.js (public-safe config).
+Keep both files in step.
 ```
 
 ### Where to Manage:
 - **Firebase Console:** [console.firebase.google.com](https://console.firebase.google.com)
-- Project: `Ecommerceapp-57a53`
-- Regenerate Service Account: Project Settings → Service Accounts → Generate new private key.
+- Project: `unnati-d7a38` (Unnati)
+- Regenerate Service Account: Project Settings → Service Accounts → Generate new private key, then update `FIREBASE_SERVICE_ACCOUNT`.
 - View notification delivery logs under Cloud Messaging.
 
 ---

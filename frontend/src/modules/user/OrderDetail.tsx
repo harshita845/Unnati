@@ -650,7 +650,10 @@ export default function OrderDetail() {
           : prev
       );
     },
+    // A store handed its part over: re-read the stores so the map stops routing through it
+    onStorePickedUp: () => setStoresVersion((v) => v + 1),
   }, order?.status);
+  const [storesVersion, setStoresVersion] = useState(0);
 
   // Seller locations for the order
   const [sellerLocations, setSellerLocations] = useState<any[]>([]);
@@ -734,7 +737,12 @@ export default function OrderDetail() {
         order.status !== 'Picked up' &&
         order.status !== 'Out for Delivery';
 
-      if (shouldFetch) {
+      // Everything collected: the stores are no longer stops on the way
+      if (!shouldFetch) {
+        setSellerLocations([]);
+        return;
+      }
+      {
         try {
           setLoadingSellerLocations(true);
           const response = await getSellerLocationsForOrder(id);
@@ -750,7 +758,7 @@ export default function OrderDetail() {
     };
 
     fetchSellerLocations();
-  }, [id, order?.status]);
+  }, [id, order?.status, storesVersion]);
 
   // Update orderStatus when order state changes
   useEffect(() => {
@@ -1199,6 +1207,21 @@ export default function OrderDetail() {
       subtitle: "On the way to you",
       color: "bg-[var(--brand-green-deep,#14401F)]",
     },
+    "Ready for pickup": {
+      title: "Order packed",
+      subtitle: "Waiting for the delivery partner to collect it",
+      color: "bg-[var(--brand-green,#236B34)]",
+    },
+    "Picked up": {
+      title: "Order picked up",
+      subtitle: etaSubtitle,
+      color: "bg-[var(--brand-green,#236B34)]",
+    },
+    Rejected: {
+      title: "Order rejected",
+      subtitle: "The store could not accept this order",
+      color: "bg-[var(--brand-error,#D6402F)]",
+    },
     "Out for Delivery": {
       title: "Out for delivery",
       subtitle: etaSubtitle,
@@ -1349,7 +1372,7 @@ export default function OrderDetail() {
           routeWaypoints={
             order?.status === 'Picked up' || order?.status === 'Out for Delivery'
               ? []
-              : sellerLocations.map(s => ({
+              : sellerLocations.filter(s => !s.pickedUp).map(s => ({
                   lat: s.latitude,
                   lng: s.longitude,
                 }))

@@ -3,7 +3,7 @@ import Customer from '../../../models/Customer';
 import Delivery from '../../../models/Delivery';
 import Seller from '../../../models/Seller';
 import Admin from '../../../models/Admin';
-import { sendPushNotification } from '../../../services/firebaseAdmin';
+import { pushToTokens, pushToUsers, toAudience } from '../../../services/pushService';
 
 export const saveFCMToken = async (req: Request, res: Response, next: NextFunction) => {
   console.log('📥 [BACKEND] Received saveFCMToken request');
@@ -60,10 +60,41 @@ export const saveFCMToken = async (req: Request, res: Response, next: NextFuncti
       return res.status(404).json({ success: false, message: 'User not found' });
     }
 
+    // A device belongs to whoever is signed in to this app on it now: the previous account of the
+    // same app (another customer / seller / rider who used this browser) must stop getting its pushes.
+    const field = isMobile ? 'fcmTokenMobile' : 'fcmToken';
+    await Model.updateMany({ _id: { $ne: userId }, [field]: token }, { $unset: { [field]: 1 } });
+
     console.log('✅ [BACKEND] FCM token saved successfully in DB');
     res.status(200).json({ success: true, message: 'FCM token saved successfully' });
   } catch (error) {
     console.error('🔥 [BACKEND] Error in saveFCMToken:', error);
+    next(error);
+  }
+};
+
+/**
+ * Signing out of one app on a device: that account stops getting pushes on this device.
+ * POST /notification/remove-token { token? }
+ */
+export const removeFCMToken = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const userId = req.user?.userId;
+    const type = req.user?.userType?.toLowerCase?.();
+    const Model: any = type === 'customer' ? Customer : type === 'delivery' ? Delivery : type === 'seller' ? Seller : type === 'admin' ? Admin : null;
+    if (!userId || !Model) return res.status(400).json({ success: false, message: 'Invalid user' });
+    const { token } = req.body || {};
+    if (token) {
+      // Only this device's token; the account's other device keeps working
+      await Promise.all([
+        Model.updateOne({ _id: userId, fcmToken: token }, { $unset: { fcmToken: 1 } }),
+        Model.updateOne({ _id: userId, fcmTokenMobile: token }, { $unset: { fcmTokenMobile: 1 } }),
+      ]);
+    } else {
+      await Model.updateOne({ _id: userId }, { $unset: { fcmToken: 1 } });
+    }
+    return res.status(200).json({ success: true, message: 'This device will no longer get notifications for this account' });
+  } catch (error) {
     next(error);
   }
 };
@@ -85,14 +116,17 @@ export const sendNotification = async (req: Request, res: Response, next: NextFu
        }
 
        console.log(`[FCM-DEBUG] 📨 Sending to direct tokens: ${targetTokens.length}`);
-       const result: any = await sendPushNotification(targetTokens, { title, body, data, imageUrl });
+       // Which app the test push is for (shown only there); defaults to the customer app
+       const result: any = await pushToTokens(toAudience(userType) || 'Customer', targetTokens, {
+         title, body, link: data?.link, type: data?.type || 'Info', imageUrl,
+       });
        console.log(`[FCM-DEBUG] ✅ Sent result:`, JSON.stringify(result));
 
        return res.status(200).json({
          success: true,
          message: 'Notification sent successfully',
-         successCount: result?.successCount,
-         failureCount: result?.failureCount
+         successCount: result?.sent,
+         failureCount: result?.failed
        });
     }
 
@@ -105,31 +139,14 @@ export const sendNotification = async (req: Request, res: Response, next: NextFu
         else if (userType === 'admin') Model = Admin;
         else return res.status(400).json({ success: false, message: 'Invalid user type' });
 
-        const users = await Model.find({ _id: { $in: userIds } }).select('fcmToken fcmTokenMobile mobile phone');
-
-        const dbTokensSet = new Set<string>();
-        users.forEach((user: any) => {
-          // If the user has both mobile and web tokens, prefer mobile to avoid double notifications on same device
-          if (user.fcmTokenMobile) {
-            dbTokensSet.add(user.fcmTokenMobile);
-          } else if (user.fcmToken) {
-            dbTokensSet.add(user.fcmToken);
-          }
+        const result = await pushToUsers(toAudience(userType)!, userIds.map(String), {
+          title, body, link: data?.link, type: data?.type || 'Info', imageUrl,
         });
-        const dbTokens = Array.from(dbTokensSet);
-
-        if (dbTokens.length === 0) {
-          return res.status(200).json({ success: true, message: 'No registered devices found for these users' });
-        }
-
-        console.log(`[FCM-DEBUG] 📨 Sending to ${dbTokens.length} DB tokens for users: ${userIds.join(', ')}`);
-        const result = await sendPushNotification(dbTokens, { title, body, data, imageUrl });
-        console.log(`[FCM-DEBUG] ✅ Sent result:`, JSON.stringify(result));
         return res.status(200).json({
           success: true,
-          message: `Notification sent to ${dbTokens.length} devices`,
-          successCount: result?.successCount,
-          failureCount: result?.failureCount
+          message: `Notification sent to ${result.sent} device(s)`,
+          successCount: result.sent,
+          failureCount: result.failed
         });
     }
 

@@ -4,6 +4,35 @@ import Seller from "../models/Seller";
 import Customer from "../models/Customer";
 import Delivery from "../models/Delivery";
 import { getSocketIO } from "../socket/socketService";
+import { pushToAudience, pushToUsers } from "./pushService";
+
+type NotificationOptions = {
+  type?: "Info" | "Success" | "Warning" | "Error" | "Order" | "Payment" | "System";
+  link?: string;
+  actionLabel?: string;
+  priority?: "Low" | "Medium" | "High" | "Urgent";
+  expiresAt?: Date;
+  /** Same key = same event for the same person: notified once, however often it is reported */
+  dedupeKey?: string;
+  /** What the push says it is (ORDER_STATUS, NEW_ORDER, ...); defaults to the notification type */
+  pushType?: string;
+  /** The open app already shows this itself (offer popup, store alert): no extra in-app toast */
+  silentInApp?: boolean;
+  /** false: only the bell / live update, no phone or browser push */
+  push?: boolean;
+};
+
+const isDuplicateKeyError = (err: any) => err?.code === 11000;
+
+/** The socket room(s) of one person in their own app */
+const emitToRecipient = (recipientType: string, recipientId: string, event: string, payload: any) => {
+  const io = getSocketIO();
+  if (!io) return;
+  if (recipientType === "Admin") io.to(`admin-${recipientId}`).emit(event, payload);
+  else if (recipientType === "Seller") io.to(`seller-${recipientId}`).emit(event, payload);
+  else if (recipientType === "Delivery") io.to(`delivery-${recipientId}`).emit(event, payload);
+  else if (recipientType === "Customer") io.to(`customer-${recipientId}`).emit(event, payload);
+};
 
 /**
  * Send notification to specific user
@@ -13,58 +42,55 @@ export const sendNotification = async (
   recipientId: string,
   title: string,
   message: string,
-  options?: {
-    type?:
-      | "Info"
-      | "Success"
-      | "Warning"
-      | "Error"
-      | "Order"
-      | "Payment"
-      | "System";
-    link?: string;
-    actionLabel?: string;
-    priority?: "Low" | "Medium" | "High" | "Urgent";
-    expiresAt?: Date;
-  }
+  options?: NotificationOptions
 ) => {
-  const notification = await Notification.create({
-    recipientType,
-    recipientId,
-    title,
-    message,
-    type: options?.type || "Info",
-    link: options?.link,
-    actionLabel: options?.actionLabel,
-    priority: options?.priority || "Medium",
-    expiresAt: options?.expiresAt,
-    isRead: false,
-  });
+  // An event reported twice (retry, two screens, slow request) notifies once
+  if (options?.dedupeKey && (await Notification.exists({ dedupeKey: options.dedupeKey }))) return null;
+
+  let notification: any;
+  try {
+    notification = await Notification.create({
+      recipientType,
+      recipientId,
+      title,
+      message,
+      type: options?.type || "Info",
+      link: options?.link,
+      actionLabel: options?.actionLabel,
+      priority: options?.priority || "Medium",
+      expiresAt: options?.expiresAt,
+      isRead: false,
+      ...(options?.dedupeKey ? { dedupeKey: options.dedupeKey } : {}),
+    });
+  } catch (err) {
+    if (isDuplicateKeyError(err)) return null;
+    throw err;
+  }
 
   try {
-    const io = getSocketIO();
-    if (io) {
-      const socketPayload = {
-        _id: notification._id,
-        title: notification.title,
-        message: notification.message,
-        type: notification.type,
-        link: notification.link,
-        createdAt: notification.createdAt,
-        isRead: false,
-      };
-      if (recipientType === "Admin") {
-        io.to("admin-notifications").to(`admin-${recipientId}`).emit("new-notification", socketPayload);
-      } else if (recipientType === "Seller") {
-        io.to("seller-notifications").to(`seller-${recipientId}`).emit("new-notification", socketPayload);
-      } else if (recipientType === "Delivery") {
-        io.to("delivery-notifications").to(`delivery-${recipientId}`).emit("new-notification", socketPayload);
-      } else if (recipientType === "Customer") {
-        io.to(`customer-${recipientId}`).emit("new-notification", socketPayload);
-      }
-    }
+    emitToRecipient(recipientType, recipientId, "new-notification", {
+      _id: notification._id,
+      title: notification.title,
+      message: notification.message,
+      type: notification.type,
+      link: notification.link,
+      createdAt: notification.createdAt,
+      isRead: false,
+    });
   } catch (err) {
     console.error("Failed to emit socket notification:", err);
+  }
+
+  if (options?.push !== false) {
+    const res = await pushToUsers(recipientType, [String(recipientId)], {
+      title,
+      body: message,
+      link: options?.link,
+      type: options?.pushType || options?.type || "Info",
+      notificationId: String(notification._id),
+      silentInApp: options?.silentInApp,
+    });
+    if (res.sent > 0) await Notification.updateOne({ _id: notification._id }, { $set: { sentAt: new Date() } }).catch(() => undefined);
   }
 
   return notification;
@@ -77,20 +103,7 @@ export const sendBroadcastNotification = async (
   recipientType: "Admin" | "Seller" | "Customer" | "Delivery",
   title: string,
   message: string,
-  options?: {
-    type?:
-      | "Info"
-      | "Success"
-      | "Warning"
-      | "Error"
-      | "Order"
-      | "Payment"
-      | "System";
-    link?: string;
-    actionLabel?: string;
-    priority?: "Low" | "Medium" | "High" | "Urgent";
-    expiresAt?: Date;
-  }
+  options?: NotificationOptions
 ) => {
   // Get all users of the specified type
   let userIds: string[] = [];
@@ -145,18 +158,29 @@ export const sendBroadcastNotification = async (
         createdAt: first.createdAt,
         isRead: false,
       };
+      // Only that app's rooms: a customer broadcast must not pop up in the seller/rider/admin apps
       if (recipientType === "Admin") {
         io.to("admin-notifications").emit("new-notification", socketPayload);
       } else if (recipientType === "Seller") {
-        io.to("seller-notifications").emit("new-notification", socketPayload);
+        for (const id of userIds) io.to(`seller-${id}`).emit("new-notification", socketPayload);
       } else if (recipientType === "Delivery") {
         io.to("delivery-notifications").emit("new-notification", socketPayload);
       } else if (recipientType === "Customer") {
-        io.emit("new-notification", socketPayload);
+        io.to("customer-notifications").emit("new-notification", socketPayload);
       }
     }
   } catch (err) {
     console.error("Failed to emit socket broadcast notification:", err);
+  }
+
+  if (options?.push !== false && notifications.length > 0) {
+    await pushToAudience(recipientType, {
+      title,
+      body: message,
+      link: options?.link,
+      type: options?.pushType || options?.type || "Info",
+      silentInApp: options?.silentInApp,
+    });
   }
 
   return notifications;

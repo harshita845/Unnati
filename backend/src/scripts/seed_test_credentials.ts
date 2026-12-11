@@ -7,7 +7,7 @@ import Customer from '../models/Customer';
 
 dotenv.config();
 
-const MONGODB_URI = process.env.MONGODB_URI || "mongodb+srv://allokfarms_db_user:***REMOVED***@cluster1.moyfuna.mongodb.net/Unnati-ecom?retryWrites=true&w=majority&appName=Cluster1";
+const MONGODB_URI = process.env.MONGODB_URI as string; // Unnati database from backend/.env
 
 async function main() {
   console.log('Connecting to MongoDB...');

@@ -39,6 +39,7 @@ import {
   isPhonePeConfigured,
 } from "../../../services/phonepeService";
 import { completePosOnlinePayment } from "../../pos/completePosOnlinePayment";
+import { notifyOrderStatus, notifyRiderAssigned } from "../../../services/orderPushService";
 
 function tryParseSearchDate(searchStr: string): { start: Date; end: Date } | null {
   const trimmed = searchStr.trim();
@@ -589,6 +590,8 @@ export const updateOrderStatus = asyncHandler(
       }
     }
 
+    await notifyOrderStatus(targetOrderId, order.status);
+
     return res.status(200).json({
       success: true,
       message: "Order status updated successfully",
@@ -1131,6 +1134,8 @@ export const assignDeliveryBoy = asyncHandler(
       // 4. Admin room broadcast
       io.to("admin-notifications").emit("orderUpdated", { orderId: id, order: updatedOrder });
     }
+
+    await notifyRiderAssigned(id, deliveryBoyId, true);
 
     return res.status(200).json({
       success: true,

@@ -9,7 +9,7 @@ import AppSettings from "../../../models/AppSettings";
 import mongoose from "mongoose";
 import { notifySellersOfOrderUpdate } from "../../../services/sellerNotificationService";
 import { notifyAdminsOfNewOrder } from "../../../services/adminNotificationService";
-import { sendBroadcastNotification } from "../../../services/notificationService";
+import { sendBroadcastNotification, sendNotification } from "../../../services/notificationService";
 import { generateDeliveryOtp } from "../../../services/deliveryOtpService";
 import { Server as SocketIOServer } from "socket.io";
 import { getSocketIO, clearOrderCache } from "../../../socket/socketService";
@@ -22,10 +22,13 @@ import {
   getCashfreePaidReference,
   isValidRazorpaySignature,
 } from "../../../services/paymentGatewayService";
+import { notifyOrderStatus, notifySellersNewOrder } from "../../../services/orderPushService";
 
 // Tell the store(s) and admins about a new order. Delivery partners are offered it
 // only after every store has accepted (see seller updateOrderStatus).
 const notifyNewOrder = async (req: Request, orderId: unknown) => {
+    // Bell + push in each store's seller app (works without a live socket)
+    await notifySellersNewOrder(orderId);
     try {
         const io: SocketIOServer = req.app.get("io") as SocketIOServer;
         if (!io) return;
@@ -282,6 +285,7 @@ export const cancelOrder = async (req: Request, res: Response) => {
         } catch (err) {
             console.error("Notification error:", err);
         }
+        await notifyOrderStatus(id, 'Cancelled');
 
         return res.status(200).json({
             success: true,
@@ -697,6 +701,18 @@ const notifyReturnRequested = async (
         }
     } catch (error) {
         console.error("Return request: store notification failed", error);
+    }
+    // Bell + push in the seller app (the open seller app already shows its own alert)
+    if (info.sellerId) {
+        sendNotification("Seller", info.sellerId, title, message, {
+            type: "Order",
+            link: isReplacement ? "/seller/replace-requests" : "/seller/return-requests",
+            actionLabel: "View request",
+            priority: "High",
+            pushType: "RETURN_REQUEST",
+            silentInApp: true,
+            dedupeKey: `return:${info.returnId}:requested:seller`,
+        }).catch((error) => console.error("Return request: store push failed", error));
     }
 };
 

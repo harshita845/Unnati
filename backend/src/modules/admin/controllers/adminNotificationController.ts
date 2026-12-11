@@ -5,7 +5,7 @@ import Customer from "../../../models/Customer";
 import Seller from "../../../models/Seller";
 import Delivery from "../../../models/Delivery";
 import Admin from "../../../models/Admin";
-import { sendPushNotification } from "../../../services/firebaseAdmin";
+import { AUDIENCES, pushToAudience, pushToUsers, toAudience } from "../../../services/pushService";
 
 /**
  * Create a new notification and send real-time push
@@ -31,73 +31,6 @@ export const createNotification = asyncHandler(
       });
     }
 
-    // 1. Fetch Tokens based on recipientType
-    // We use a Map to ensure we only send to one token per unique person (by mobile/phone)
-    // and a global Set to ensure we don't send to duplicate token strings.
-    const tokenMap = new Map<string, string>(); // mobile/phone -> prioritized token
-
-    const fetchTokensFromModel = async (Model: any, targetId?: string) => {
-      const query: any = {
-        $or: [
-          { fcmToken: { $exists: true, $ne: "" } },
-          { fcmTokenMobile: { $exists: true, $ne: "" } }
-        ]
-      };
-
-      // If a specific recipientId is provided, only fetch for that user
-      if (targetId) query._id = targetId;
-
-      const users = await Model.find(query).select('fcmToken fcmTokenMobile mobile phone');
-
-      users.forEach((u: any) => {
-        const identifier = u.mobile || u.phone || u._id.toString();
-
-        // Strategy: If we already have a token for this person (from another role or web),
-        // skip unless we find a high-priority mobile token.
-        // Actually, to truly stop "double" across apps, we should only keep the FIRST token we find for a mobile number.
-        if (tokenMap.has(identifier)) return;
-
-        // Prefer mobile token over web token for push notifications
-        if (u.fcmTokenMobile) {
-          tokenMap.set(identifier, u.fcmTokenMobile);
-        } else if (u.fcmToken) {
-          tokenMap.set(identifier, u.fcmToken);
-        }
-      });
-    };
-
-    if (recipientType === 'All') {
-      await Promise.all([
-        fetchTokensFromModel(Customer),
-        fetchTokensFromModel(Seller),
-        fetchTokensFromModel(Delivery),
-        fetchTokensFromModel(Admin)
-      ]);
-    } else if (recipientType === 'Customer') {
-      await fetchTokensFromModel(Customer, recipientId);
-    } else if (recipientType === 'Seller') {
-      await fetchTokensFromModel(Seller, recipientId);
-    } else if (recipientType === 'Delivery') {
-      await fetchTokensFromModel(Delivery, recipientId);
-    } else if (recipientType === 'Admin') {
-      await fetchTokensFromModel(Admin, recipientId);
-    }
-
-    const targetTokens = Array.from(tokenMap.values());
-
-    // 2. Send Push Notification if tokens found
-    let fcmResult = null;
-    if (targetTokens.length > 0) {
-      console.log(`[ADMIN-NOTIF] Sending to ${targetTokens.length} tokens for ${recipientType}`);
-      fcmResult = await sendPushNotification(targetTokens, {
-        title,
-        body: message,
-        data: { link, type: type || 'Info' }
-      });
-    } else {
-      console.log(`[ADMIN-NOTIF] No active FCM tokens found for ${recipientType}`);
-    }
-
     // 3. Save to Database
     const notification = await Notification.create({
       recipientType,
@@ -111,8 +44,25 @@ export const createNotification = asyncHandler(
       expiresAt: expiresAt ? new Date(expiresAt) : undefined,
       createdBy: req.user?.userId,
       isRead: false,
-      sentAt: fcmResult ? new Date() : undefined
     });
+
+    // Push: each app gets its own copy, shown only in that app (a person who is both a seller and
+    // a customer gets the seller copy in the seller app and the customer copy in the customer app)
+    const pushMsg = { title, body: message, link, type: type || "Info", notificationId: String(notification._id) };
+    const audience = toAudience(recipientType);
+    let pushed = 0;
+    if (recipientType === "All") {
+      for (const a of AUDIENCES) pushed += (await pushToAudience(a, pushMsg)).sent;
+    } else if (audience && recipientId) {
+      pushed = (await pushToUsers(audience, [String(recipientId)], pushMsg)).sent;
+    } else if (audience) {
+      pushed = (await pushToAudience(audience, pushMsg)).sent;
+    }
+    if (pushed > 0) {
+      notification.sentAt = new Date();
+      await notification.save();
+    }
+    const fcmResult = { successCount: pushed };
 
     // 4. Emit Socket Notification for real-time UI updates
     const io = req.app.get('io');
@@ -128,29 +78,34 @@ export const createNotification = asyncHandler(
       };
 
       if (recipientType === 'All') {
-        io.emit('new-notification', socketPayload);
+        // Each app's own room (not every socket on the server)
+        for (const room of ['admin-notifications', 'seller-notifications', 'delivery-notifications', 'customer-notifications']) {
+          io.to(room).emit('new-notification', socketPayload);
+        }
       } else if (recipientType === 'Admin') {
         io.to('admin-notifications').emit('new-notification', socketPayload);
       } else if (recipientType === 'Seller' && recipientId) {
         io.to(`seller-${recipientId}`).emit('new-notification', socketPayload);
       } else if (recipientType === 'Delivery' && recipientId) {
         io.to(`delivery-${recipientId}`).emit('new-notification', socketPayload);
-      } else if (recipientId) {
-        // Fallback for specific user IDs if recipientType is Customer etc.
-        io.to(`user-${recipientId}`).emit('new-notification', socketPayload);
+      } else if (recipientType === 'Customer' && recipientId) {
+        io.to(`customer-${recipientId}`).emit('new-notification', socketPayload);
+      } else if (recipientType === 'Seller') {
+        io.to('seller-notifications').emit('new-notification', socketPayload);
+      } else if (recipientType === 'Delivery') {
+        io.to('delivery-notifications').emit('new-notification', socketPayload);
+      } else if (recipientType === 'Customer') {
+        io.to('customer-notifications').emit('new-notification', socketPayload);
       }
     }
 
     return res.status(201).json({
       success: true,
-      message: fcmResult
+      message: fcmResult.successCount > 0
         ? `Notification sent to ${fcmResult.successCount} devices and saved to DB`
         : "Notification saved to DB (No active devices found)",
       data: notification,
-      fcmStats: fcmResult ? {
-        success: fcmResult.successCount,
-        failure: fcmResult.failureCount
-      } : null
+      fcmStats: { success: fcmResult.successCount }
     });
   }
 );
@@ -326,8 +281,15 @@ export const sendNotification = asyncHandler(
       });
     }
 
-    // Logic to send push notification would go here
-    // e.g. await pushNotificationService.send(notification);
+    const pushMsg = { title: notification.title, body: notification.message, link: notification.link, type: notification.type, notificationId: String(notification._id) };
+    const audience = toAudience(notification.recipientType);
+    if (notification.recipientType === "All") {
+      for (const a of AUDIENCES) await pushToAudience(a, pushMsg);
+    } else if (audience && notification.recipientId) {
+      await pushToUsers(audience, [String(notification.recipientId)], pushMsg);
+    } else if (audience) {
+      await pushToAudience(audience, pushMsg);
+    }
 
     notification.sentAt = new Date();
     await notification.save();

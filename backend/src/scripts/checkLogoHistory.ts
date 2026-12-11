@@ -4,13 +4,8 @@ import path from 'path';
 
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
-const URIS = [
-  process.env.MONGODB_URI,
-  "mongodb+srv://playeronline4076_db_user:***REMOVED***@cluster0.j5ccbjf.mongodb.net/Unnati-ecom?retryWrites=true&w=majority&appName=Cluster0",
-  "mongodb+srv://harshgemini:***REMOVED***@cluster0.qyctmev.mongodb.net/Unnati-ecom?retryWrites=true&w=majority",
-  "mongodb+srv://aryankarma29_db_user:***REMOVED***@cluster0.fi6wvqa.mongodb.net/Unnati-ecom",
-  "mongodb+srv://allokfarms_db_user:***REMOVED***@cluster1.moyfuna.mongodb.net/Unnati-ecom?retryWrites=true&w=majority&appName=Cluster1"
-].filter(Boolean) as string[];
+// Only the Unnati database configured in backend/.env
+const URIS = [process.env.MONGODB_URI].filter(Boolean) as string[];
 
 async function checkLogoHistory() {
   for (const uri of URIS) {

@@ -1,7 +1,11 @@
 import mongoose from 'mongoose';
+import dotenv from 'dotenv';
+import path from 'path';
 import Product from './src/models/Product';
 
-const MURI = 'mongodb+srv://aryankarma29_db_user:***REMOVED***@cluster0.fi6wvqa.mongodb.net/Unnati-ecom';
+// Database address comes from backend/.env (never hardcode credentials here)
+dotenv.config({ path: path.resolve(__dirname, '.env') });
+const MURI = process.env.MONGODB_URI as string;
 
 async function check() {
   try {

@@ -270,6 +270,15 @@ export const BrandingThemeProvider: React.FC<{
         notifyContentSync('products', false);
       });
 
+      // Admin changed app settings or stock: every app refreshes what it shows
+      socket.on("appSettingsUpdated", () => {
+        notifyContentSync('all', false);
+      });
+
+      socket.on("stock-update", () => {
+        notifyContentSync('products', false);
+      });
+
       socket.on("bannersUpdated", () => {
         console.log("[BrandingTheme] Realtime banners update received");
         notifyContentSync('banners', false);

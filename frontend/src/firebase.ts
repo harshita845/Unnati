@@ -1,20 +1,21 @@
 import { initializeApp } from "firebase/app";
-import { getMessaging, getToken, onMessage } from "firebase/messaging";
+import { getMessaging, getToken } from "firebase/messaging";
 
-// Your web app's Firebase configuration
+// Unnati web app's Firebase configuration (project unnati-d7a38).
+// Keep in step with public/firebase-messaging-sw.js, which can't import this file.
+const env = import.meta.env;
 const firebaseConfig = {
-  apiKey: "REMOVED-OLD-FIREBASE-VALUE",
-  authDomain: "old-project-removed.firebaseapp.com",
-  projectId: "old-project-removed",
-  storageBucket: "old-project-removed.firebasestorage.app",
-  messagingSenderId: "000000000000",
-  appId: "REMOVED-OLD-FIREBASE-VALUE",
-  measurementId: "REMOVED-OLD-FIREBASE-VALUE"
+  apiKey: env.VITE_FIREBASE_API_KEY || "AIzaSyB5o8K4XdVw-I5DT3YRWsNZ40EkPnHyKWQ",
+  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || "unnati-d7a38.firebaseapp.com",
+  projectId: env.VITE_FIREBASE_PROJECT_ID || "unnati-d7a38",
+  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || "unnati-d7a38.firebasestorage.app",
+  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || "683067189579",
+  appId: env.VITE_FIREBASE_APP_ID || "1:683067189579:web:1bf1f71eeb12d05969a0ce",
+  measurementId: env.VITE_FIREBASE_MEASUREMENT_ID || "G-G9SJLV1W0D",
 };
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
 const messaging = getMessaging(app);
-console.log('[FCM-DEBUG] Firebase Messaging Initialized');
 
-export { messaging, getToken, onMessage };
+export { messaging, getToken };

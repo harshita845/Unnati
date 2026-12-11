@@ -23,6 +23,8 @@ interface TrackingCallbacks {
     onPartnerAccepted?: (partner: any) => void
     onLocationUpdate?: (location: { lat: number; lng: number }, eta: number, distance: number) => void
     onPaymentUpdate?: (data: { paymentStatus: string; paymentMethod?: string }) => void
+    /** One store's part was collected (multi-store orders stay in the same status until the last one) */
+    onStorePickedUp?: (data: { sellerId: string; storeName: string }) => void
 }
 
 interface TrackingData {
@@ -164,6 +166,10 @@ export const useDeliveryTracking = (
                 deliveryOtp: undefined,
             }))
             callbacksRef.current?.onStatusUpdate?.('Delivered')
+        })
+
+        socket.on('store-picked-up', (data: { sellerId: string; storeName: string }) => {
+            callbacksRef.current?.onStorePickedUp?.(data)
         })
 
         socket.on('order-payment-updated', (data: any) => {
