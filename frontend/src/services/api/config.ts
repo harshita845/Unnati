@@ -171,6 +171,9 @@ let redirectingToLogin = false;
 /** Saved login no longer valid: clear it; panels go to their login page, customers become guests */
 const handleDeadSession = () => {
   const module = detectModuleFromPath();
+  // Tell the signed-in screen too: clearing only the saved token left it "logged in" while every
+  // later request went out without a token (a stream of 401s on checkout, cart and addresses)
+  window.dispatchEvent(new CustomEvent("module-session-ended", { detail: { module } }));
   if (!getCurrentModuleToken()) return;
   removeModuleAuthToken(module);
   const loginPath = LOGIN_PATHS[module];
@@ -230,8 +233,13 @@ api.interceptors.response.use(
     // is cleared: otherwise every request keeps failing with 401 while the panel looks signed in.
     if (error.response?.status === 401) {
       const message = String(error.response?.data?.message || "");
+      const sentToken = Boolean(originalConfig?.headers?.Authorization);
       if (message === "Token has expired" || message === "Invalid token") {
         handleDeadSession();
+      } else if (!sentToken && getCurrentModuleToken() === null) {
+        // No saved login at all (cleared here or in another tab) while the screen still thinks it is
+        // signed in: bring the screen in line instead of repeating the request forever
+        window.dispatchEvent(new CustomEvent("module-session-ended", { detail: { module: detectModuleFromPath() } }));
       } else {
         console.warn("⚠️ Received 401 response. Keeping session intact (manual logout only).");
       }

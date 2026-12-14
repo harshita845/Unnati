@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, AlertCircle, Loader2, Check, ShieldCheck, Phone } from 'lucide-react';
 import { shake, tapSoft, fadeUp, staggerContainer, staggerItem } from '../../lib/motion';
@@ -11,6 +11,12 @@ import { useAppContext } from '../../context/AppContext';
 
 export default function Login() {
   const navigate = useNavigate();
+  const routerLocation = useLocation();
+  // Sent here from a page that needs an account (e.g. checkout): go back there after signing in
+  const returnTo = (() => {
+    const from = (routerLocation.state as any)?.from;
+    return typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') && from !== '/login' ? from : '/';
+  })();
   const { login } = useAuth();
   const { config } = useAppContext();
   const [mobileNumber, setMobileNumber] = useState('');
@@ -64,7 +70,7 @@ export default function Login() {
         // Request notification permission
         await requestNotificationPermission('customer', response.data.token);
 
-        navigate('/');
+        navigate(returnTo, { replace: true });
       }
     } catch (err: any) {
       setError(err.response?.data?.message || 'Invalid OTP. Please try again.');

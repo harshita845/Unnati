@@ -201,10 +201,35 @@ export const updateSeller = asyncHandler(
       }
     }
 
-    const seller = await Seller.findByIdAndUpdate(id, updateData, {
-      new: true,
-      runValidators: true,
-    }).select("-password");
+    // Phone / email are each one seller's login: refuse one another seller already uses
+    if (typeof updateData.mobile === "string") updateData.mobile = updateData.mobile.trim();
+    if (typeof updateData.email === "string") updateData.email = updateData.email.trim().toLowerCase();
+    for (const field of ["mobile", "email"] as const) {
+      if (updateData[field] && (await Seller.exists({ _id: { $ne: id }, [field]: updateData[field] }))) {
+        return res.status(409).json({
+          success: false,
+          message: field === "mobile" ? "This phone number is already used by another seller" : "This email is already used by another seller",
+        });
+      }
+    }
+
+    let seller;
+    try {
+      seller = await Seller.findByIdAndUpdate(id, updateData, {
+        new: true,
+        runValidators: true,
+      }).select("-password");
+    } catch (error: any) {
+      if (error?.name === "ValidationError") {
+        const message = Object.values(error.errors || {}).map((e: any) => e.message).join(", ") || "Invalid seller details";
+        return res.status(400).json({ success: false, message });
+      }
+      if (error?.code === 11000) {
+        const field = Object.keys(error.keyValue || {})[0] || "value";
+        return res.status(409).json({ success: false, message: `This ${field === "mobile" ? "phone number" : field} is already used by another seller` });
+      }
+      throw error;
+    }
 
     if (!seller) {
       return res.status(404).json({

@@ -80,6 +80,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("storage", onStorage);
   }, [token]);
 
+  // The server refused this tab's saved login (expired / signed by another server) and it was
+  // cleared: become signed out here too, so screens stop calling account APIs and guests are sent to login
+  useEffect(() => {
+    const onEnded = (e: Event) => {
+      const module = detectModuleFromPath();
+      if ((e as CustomEvent).detail?.module !== module) return;
+      setToken(null);
+      setUser(null);
+      setIsAuthenticated(false);
+      removeModuleAuthToken(module);
+    };
+    window.addEventListener("module-session-ended", onEnded);
+    return () => window.removeEventListener("module-session-ended", onEnded);
+  }, []);
+
   const login = (newToken: string, userData: User) => {
     const module = detectModuleFromPath();
     setToken(newToken);

@@ -5,6 +5,23 @@ import DeliveryAssignment from "../../../models/DeliveryAssignment";
 import CashCollection from "../../../models/CashCollection";
 
 /**
+ * The admin panel shows availability as "Available" / "Not Available"; the database keeps it as
+ * isOnline (the same switch the rider uses in the delivery app).
+ */
+const withAvailability = (doc: any) => {
+  if (!doc) return doc;
+  const o = typeof doc.toObject === "function" ? doc.toObject() : doc;
+  return { ...o, available: o.isOnline ? "Available" : "Not Available" };
+};
+
+/** Fields the admin may change from the delivery boy details screen */
+const EDITABLE_FIELDS = [
+  "name", "mobile", "email", "dateOfBirth", "address", "city", "pincode",
+  "accountName", "bankName", "accountNumber", "ifscCode",
+  "vehicleNumber", "vehicleType", "bonusType",
+] as const;
+
+/**
  * Create a new delivery boy
  */
 export const createDeliveryBoy = asyncHandler(
@@ -80,7 +97,8 @@ export const getAllDeliveryBoys = asyncHandler(
     const query: any = {};
 
     if (status) query.status = status;
-    if (available) query.available = available;
+    if (available === "Available") query.isOnline = true;
+    else if (available === "Not Available") query.isOnline = { $ne: true };
     if (search) {
       query.$or = [
         { name: { $regex: search as string, $options: "i" } },
@@ -91,7 +109,7 @@ export const getAllDeliveryBoys = asyncHandler(
     }
 
     const sort: any = {};
-    sort[sortBy as string] = sortOrder === "asc" ? 1 : -1;
+    sort[sortBy === "available" ? "isOnline" : (sortBy as string)] = sortOrder === "asc" ? 1 : -1;
 
     const skip = (parseInt(page as string) - 1) * parseInt(limit as string);
 
@@ -107,7 +125,7 @@ export const getAllDeliveryBoys = asyncHandler(
     return res.status(200).json({
       success: true,
       message: "Delivery boys fetched successfully",
-      data: deliveryBoys,
+      data: deliveryBoys.map(withAvailability),
       pagination: {
         page: parseInt(page as string),
         limit: parseInt(limit as string),
@@ -137,7 +155,7 @@ export const getDeliveryBoyById = asyncHandler(
     return res.status(200).json({
       success: true,
       message: "Delivery boy fetched successfully",
-      data: deliveryBoy,
+      data: withAvailability(deliveryBoy),
     });
   }
 );
@@ -148,15 +166,43 @@ export const getDeliveryBoyById = asyncHandler(
 export const updateDeliveryBoy = asyncHandler(
   async (req: Request, res: Response) => {
     const { id } = req.params;
-    const updateData = req.body;
+    // Only the profile fields; money, status, location and password have their own screens
+    const updateData: Record<string, any> = {};
+    for (const field of EDITABLE_FIELDS) {
+      if (req.body[field] !== undefined) {
+        updateData[field] = typeof req.body[field] === "string" ? req.body[field].trim() : req.body[field];
+      }
+    }
+    if (typeof updateData.email === "string") updateData.email = updateData.email.toLowerCase();
+    if (typeof updateData.ifscCode === "string") updateData.ifscCode = updateData.ifscCode.toUpperCase();
+    if (updateData.dateOfBirth === "") updateData.dateOfBirth = null;
 
-    // Don't allow password update through this endpoint
-    delete updateData.password;
+    // Mobile / email are the rider's login: one rider each
+    for (const field of ["mobile", "email"] as const) {
+      if (updateData[field] && (await Delivery.exists({ _id: { $ne: id }, [field]: updateData[field] }))) {
+        return res.status(409).json({
+          success: false,
+          message: field === "mobile" ? "This mobile number is already used by another delivery boy" : "This email is already used by another delivery boy",
+        });
+      }
+    }
 
-    const deliveryBoy = await Delivery.findByIdAndUpdate(id, updateData, {
-      new: true,
-      runValidators: true,
-    }).select("-password");
+    let deliveryBoy;
+    try {
+      deliveryBoy = await Delivery.findByIdAndUpdate(id, updateData, {
+        new: true,
+        runValidators: true,
+      }).select("-password");
+    } catch (error: any) {
+      if (error?.name === "ValidationError") {
+        const message = Object.values(error.errors || {}).map((e: any) => e.message).join(", ") || "Invalid details";
+        return res.status(400).json({ success: false, message });
+      }
+      if (error?.code === 11000) {
+        return res.status(409).json({ success: false, message: "This mobile number or email is already used by another delivery boy" });
+      }
+      throw error;
+    }
 
     if (!deliveryBoy) {
       return res.status(404).json({
@@ -168,7 +214,7 @@ export const updateDeliveryBoy = asyncHandler(
     return res.status(200).json({
       success: true,
       message: "Delivery boy updated successfully",
-      data: deliveryBoy,
+      data: withAvailability(deliveryBoy),
     });
   }
 );
@@ -271,7 +317,7 @@ export const updateDeliveryBoyAvailability = asyncHandler(
 
     const deliveryBoy = await Delivery.findByIdAndUpdate(
       id,
-      { available },
+      { isOnline: available === "Available" },
       { new: true, runValidators: true }
     ).select("-password");
 
@@ -285,7 +331,7 @@ export const updateDeliveryBoyAvailability = asyncHandler(
     return res.status(200).json({
       success: true,
       message: "Delivery boy availability updated successfully",
-      data: deliveryBoy,
+      data: withAvailability(deliveryBoy),
     });
   }
 );

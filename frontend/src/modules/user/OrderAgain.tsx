@@ -32,13 +32,13 @@ const getCustomerStatusInfo = (status: string) => {
     case 'Pending':
       return {
         label: 'Order Placed',
-        className: 'bg-amber-50 text-amber-800 border border-amber-200/60',
+        className: 'text-amber-700',
       };
     case 'Accepted':
     case 'Processed':
       return {
         label: 'Preparing',
-        className: 'bg-blue-50 text-blue-800 border border-blue-200/60',
+        className: 'text-blue-700',
       };
     case 'Shipped':
     case 'Picked up':
@@ -46,29 +46,29 @@ const getCustomerStatusInfo = (status: string) => {
     case 'On the way':
       return {
         label: 'Out for Delivery',
-        className: 'bg-emerald-50 text-emerald-800 border border-emerald-200/60',
+        className: 'text-emerald-700',
       };
     case 'Delivered':
       return {
         label: 'Delivered',
-        className: 'bg-[var(--brand-leaf-tint,#EAF5E0)] text-[var(--brand-green,#236B34)] border border-[var(--brand-leaf,#5FA82E)]/30',
+        className: 'text-emerald-700',
       };
     case 'Cancelled':
     case 'Rejected':
       return {
         label: 'Cancelled',
-        className: 'bg-red-50 text-red-700 border border-red-200/60',
+        className: 'text-red-600',
       };
     case 'Returned':
     case 'Return Requested':
       return {
         label: 'Returned',
-        className: 'bg-neutral-100 text-neutral-800 border border-neutral-200/60',
+        className: 'text-neutral-500',
       };
     default:
       return {
         label: status || 'Order Placed',
-        className: 'bg-neutral-100 text-neutral-800 border border-neutral-200/60',
+        className: 'text-neutral-500',
       };
   }
 };
@@ -247,7 +247,7 @@ export default function OrderAgain() {
         {/* Orders Section - Show when orders exist */}
         {hasOrders && (
           <div className="mb-8">
-            <h2 className="text-xl md:text-2xl font-display font-bold text-[var(--brand-green-deep,#14401F)] mb-4 tracking-tight">
+            <h2 className="text-lg md:text-xl font-semibold text-neutral-900 mb-3">
               Your Previous Orders
             </h2>
 
@@ -273,9 +273,8 @@ export default function OrderAgain() {
                     key={order.id}
                     variants={cardVariants}
                     whileTap={shouldReduceMotion ? undefined : { scale: 0.985 }}
-                    whileHover={shouldReduceMotion ? undefined : { y: -2 }}
-                    transition={{ duration: 0.2 }}
-                    className="block bg-white rounded-2xl border border-[var(--brand-border,#E9E2D3)] p-4 shadow-[0_4px_16px_rgba(35,107,52,0.05)] hover:shadow-md transition-shadow cursor-pointer"
+                                        transition={{ duration: 0.2 }}
+                    className="block bg-white rounded-xl border border-neutral-200 p-4 cursor-pointer"
                     onClick={() => navigate(`/orders/${order.id}`)}
                   >
                     {/* Top Row: Order ID & Date on left, Status on right */}
@@ -289,7 +288,7 @@ export default function OrderAgain() {
                         </div>
                       </div>
                       <span
-                        className={`px-2.5 py-1 rounded-full text-xs font-semibold ${statusInfo.className}`}
+                        className={`text-xs font-medium ${statusInfo.className}`}
                       >
                         {statusInfo.label}
                       </span>
@@ -301,14 +300,14 @@ export default function OrderAgain() {
                         {itemCount} {itemCount === 1 ? 'item' : 'items'}
                       </div>
                       <div className="flex items-center gap-3">
-                        <div className="text-lg font-display font-price font-bold text-[var(--brand-green,#236B34)]">
+                        <div className="text-base font-semibold text-neutral-900 tabular-nums">
                           ₹{formatAmount(order.totalAmount || order.subtotal || 0)}
                         </div>
                         <div onClick={(e) => e.stopPropagation()}>
                           <button
                             onClick={(e) => handleOrderAgain(order, e)}
                             disabled={addedOrders.has(order.id) || reorderingId === order.id}
-                            className={`text-xs font-bold px-3.5 py-2 rounded-xl transition-all shadow-sm active:scale-95 flex items-center gap-1.5 whitespace-nowrap ${
+                            className={`text-xs font-semibold px-3.5 py-2 rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap ${
                               addedOrders.has(order.id)
                                 ? 'bg-[var(--brand-leaf-tint,#EAF5E0)] text-[var(--brand-green,#236B34)] border border-[var(--brand-leaf,#5FA82E)]/40 cursor-default'
                                 : 'bg-[var(--brand-green,#236B34)] text-white hover:bg-[var(--brand-green-dark,#1B5128)] cursor-pointer'

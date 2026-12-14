@@ -40,6 +40,13 @@ export default function CheckoutAddress() {
   const [orderingFor, setOrderingFor] = useState<'myself' | 'someone-else'>('myself');
   const [addressType, setAddressType] = useState<'home' | 'work' | 'hotel' | 'other'>('home');
 
+  // Saving an address needs a signed-in customer: send guests (or a login that just ended) to login first
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate('/login', { replace: true, state: { from: '/checkout' } });
+    }
+  }, [isAuthenticated, navigate]);
+
   // Fetch all addresses on mount
   useEffect(() => {
     if (isAuthenticated) {

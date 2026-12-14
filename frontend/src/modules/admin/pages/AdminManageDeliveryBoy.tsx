@@ -7,6 +7,7 @@ import {
     type DeliveryBoy,
 } from '../../../services/api/admin/adminDeliveryService';
 import { useAuth } from '../../../context/AuthContext';
+import DeliveryBoyDetailsModal from '../components/DeliveryBoyDetailsModal';
 
 export default function AdminManageDeliveryBoy() {
     const { isAuthenticated, token } = useAuth();
@@ -24,6 +25,7 @@ export default function AdminManageDeliveryBoy() {
     const [totalPages, setTotalPages] = useState(1);
     const [totalDeliveryBoys, setTotalDeliveryBoys] = useState(0);
     const [successMessage, setSuccessMessage] = useState('');
+    const [viewingId, setViewingId] = useState<string | null>(null);
 
     // Debounce search term and fetch delivery boys
     useEffect(() => {
@@ -416,6 +418,15 @@ export default function AdminManageDeliveryBoy() {
                         </div>
                     </div>
 
+                    {/* What the action buttons do */}
+                    <div className="px-4 sm:px-6 pb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-neutral-500">
+                        <span className="font-medium text-neutral-600">Actions:</span>
+                        <span className="flex items-center gap-1"><span className="text-[var(--primary-color)]">✎</span> View / edit details</span>
+                        <span className="flex items-center gap-1"><span className="text-red-600">⊘</span> Deactivate (can't log in or get orders) · <span className="text-[var(--primary-color)]">✓</span> Activate</span>
+                        <span className="flex items-center gap-1"><span className="text-yellow-600">◉</span> Mark Available / Not Available for new orders</span>
+                        <span className="flex items-center gap-1"><span className="text-red-600">🗑</span> Delete</span>
+                    </div>
+
                     {/* Table */}
                     <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse">
@@ -522,7 +533,11 @@ export default function AdminManageDeliveryBoy() {
                                     displayedDeliveryBoys.map((deliveryBoy) => (
                                         <tr key={deliveryBoy._id} className="hover:bg-neutral-50 transition-colors text-sm text-neutral-700 border-b border-neutral-200">
                                             <td className="p-4 align-middle">{deliveryBoy._id.slice(-6)}</td>
-                                            <td className="p-4 align-middle">{deliveryBoy.name}</td>
+                                            <td className="p-4 align-middle">
+                                                <button onClick={() => setViewingId(deliveryBoy._id)} className="font-medium text-[var(--primary-color)] hover:underline text-left">
+                                                    {deliveryBoy.name}
+                                                </button>
+                                            </td>
                                             <td className="p-4 align-middle">{deliveryBoy.mobile}</td>
                                             <td className="p-4 align-middle">{deliveryBoy.address}</td>
                                             <td className="p-4 align-middle">{deliveryBoy.city}</td>
@@ -556,11 +571,21 @@ export default function AdminManageDeliveryBoy() {
                                                     ? 'bg-[var(--primary-color)]/10 text-[var(--primary-color)]'
                                                     : 'bg-red-100 text-red-800'
                                                     }`}>
-                                                    {deliveryBoy.available}
+                                                    {deliveryBoy.available || (deliveryBoy.isOnline ? 'Available' : 'Not Available')}
                                                 </span>
                                             </td>
                                             <td className="p-4 align-middle">
                                                 <div className="flex items-center gap-2">
+                                                    <button
+                                                        onClick={() => setViewingId(deliveryBoy._id)}
+                                                        className="p-1.5 rounded text-[var(--primary-color)] hover:bg-[var(--primary-color)]/10 transition-colors"
+                                                        title="View / Edit details"
+                                                    >
+                                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                                            <path d="M12 20h9"></path>
+                                                            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                                                        </svg>
+                                                    </button>
                                                     <button
                                                         onClick={() => handleStatusChange(deliveryBoy._id, deliveryBoy.status === 'Active' ? 'Inactive' : 'Active')}
                                                         disabled={processing === deliveryBoy._id}
@@ -708,6 +733,16 @@ export default function AdminManageDeliveryBoy() {
                 Copyright © 2025. Developed By{' '}
                 <a href="#" className="text-[var(--primary-color)] hover:underline">Ecommerce - 10 Minute App</a>
             </footer>
+            {viewingId && (
+                <DeliveryBoyDetailsModal
+                    deliveryBoyId={viewingId}
+                    onClose={() => setViewingId(null)}
+                    onSaved={(updated) => {
+                        setDeliveryBoys((prev) => prev.map((d) => (d._id === updated._id ? { ...d, ...updated } : d)));
+                        setSuccessMessage('Delivery boy details updated successfully!');
+                    }}
+                />
+            )}
         </div>
     );
 }

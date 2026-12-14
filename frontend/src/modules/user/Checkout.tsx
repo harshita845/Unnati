@@ -91,8 +91,16 @@ export default function Checkout() {
     }
   }, [cart.items.length, cartLoading, navigate, showOrderSuccess]);
 
+  // Checkout needs a signed-in customer (addresses, cart and the order are all per account)
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate('/login', { replace: true, state: { from: '/checkout' } });
+    }
+  }, [isAuthenticated, navigate]);
+
   // Load addresses and coupons
   useEffect(() => {
+    if (!isAuthenticated) return;
     const fetchInitialData = async () => {
       try {
         const [addressResponse, couponResponse] = await Promise.all([
@@ -202,7 +210,7 @@ export default function Checkout() {
       }
     };
     fetchInitialData();
-  }, [location.key, userLocation]);
+  }, [location.key, userLocation, isAuthenticated]);
 
   // Fetch similar products dynamically
   useEffect(() => {

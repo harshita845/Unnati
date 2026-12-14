@@ -86,8 +86,9 @@
   font-optical-sizing: auto;
 }
 
+/* Prices use the normal app font (the serif looked decorative on amounts) */
 .font-price {
-  font-family: 'Fraunces', Georgia, serif !important;
+  font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, sans-serif !important;
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum';
 }

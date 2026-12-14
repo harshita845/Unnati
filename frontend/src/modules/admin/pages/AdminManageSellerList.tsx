@@ -129,6 +129,8 @@ export default function AdminManageSellerList() {
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [isUpdatingRadius, setIsUpdatingRadius] = useState(false);
     const [newRadius, setNewRadius] = useState<number>(10);
+    const [isSavingDetails, setIsSavingDetails] = useState(false);
+    const [detailsMessage, setDetailsMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
     // Fetch sellers from backend
     useEffect(() => {
@@ -277,6 +279,7 @@ export default function AdminManageSellerList() {
         if (seller) {
             setEditingSeller(seller);
             setNewRadius(seller.serviceRadiusKm || 10);
+            setDetailsMessage(null);
             setIsEditModalOpen(true);
         }
     };
@@ -310,6 +313,71 @@ export default function AdminManageSellerList() {
             setTimeout(() => setError(''), 3000);
         } finally {
             setIsUpdatingRadius(false);
+        }
+    };
+
+    /** Field change in the edit form (a working copy; saved with "Save Changes") */
+    const setField = (field: keyof Seller, value: any) => {
+        setEditingSeller(prev => prev ? ({ ...prev, [field]: value }) : null);
+    };
+
+    const handleSaveDetails = async () => {
+        if (!editingSeller) return;
+        const name = (editingSeller.name || '').trim();
+        const storeName = (editingSeller.storeName || '').trim();
+        const email = (editingSeller.email || '').trim();
+        const phone = (editingSeller.phone || '').replace(/\D/g, '');
+        const commission = Number(editingSeller.commission);
+        const problem =
+            !name ? 'Seller name is required' :
+            !storeName ? 'Store name is required' :
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? 'Please enter a valid email address' :
+            !/^[0-9]{10}$/.test(phone) ? 'Phone number must be 10 digits' :
+            !(editingSeller.address || '').trim() ? 'Address is required' :
+            (isNaN(commission) || commission < 0 || commission > 100) ? 'Commission must be between 0 and 100' :
+            null;
+        if (problem) {
+            setDetailsMessage({ type: 'error', text: problem });
+            return;
+        }
+
+        const updateData: any = {
+            sellerName: name,
+            storeName,
+            email,
+            mobile: phone,
+            commission,
+            address: (editingSeller.address || '').trim(),
+            panCard: editingSeller.panCard || '',
+            taxName: editingSeller.taxName || '',
+            taxNumber: editingSeller.taxNumber || '',
+            accountName: editingSeller.accountName || '',
+            bankName: editingSeller.bankName || '',
+            branch: editingSeller.branch || '',
+            accountNumber: editingSeller.accountNumber || '',
+            ifsc: (editingSeller.ifsc || '').toUpperCase(),
+            requireProductApproval: !!editingSeller.requireProductApproval,
+            viewCustomerDetails: !!editingSeller.viewCustomerDetails,
+        };
+
+        try {
+            setIsSavingDetails(true);
+            setDetailsMessage(null);
+            const response = await updateSeller(editingSeller._id, updateData);
+            if (response.success) {
+                const saved = { ...editingSeller, name, storeName, email, phone, commission, ifsc: updateData.ifsc, address: updateData.address };
+                setEditingSeller(saved);
+                setSellers(prev => prev.map(s => s._id === editingSeller._id ? { ...s, ...saved } : s));
+                setDetailsMessage({ type: 'success', text: 'Seller details saved' });
+                setSuccessMessage('Seller details updated successfully');
+                setTimeout(() => setSuccessMessage(''), 3000);
+            } else {
+                setDetailsMessage({ type: 'error', text: response.message || 'Could not save seller details' });
+            }
+        } catch (err: any) {
+            setDetailsMessage({ type: 'error', text: err?.response?.data?.message || 'Could not save seller details' });
+        } finally {
+            setIsSavingDetails(false);
         }
     };
 
@@ -967,7 +1035,7 @@ export default function AdminManageSellerList() {
                         <div className="bg-[var(--primary-color)] text-white px-6 py-4 rounded-t-lg flex items-center justify-between">
                             <div>
                                 <h3 className="text-lg font-semibold">Edit Seller - {editingSeller.name}</h3>
-                                <p className="text-sm text-white/80 mt-1">View and manage seller details</p>
+                                <p className="text-sm text-white/80 mt-1">Edit the details and click "Save Changes"</p>
                             </div>
                             <button
                                 onClick={handleCloseEditModal}
@@ -1033,27 +1101,27 @@ export default function AdminManageSellerList() {
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         <div>
                                             <label className="text-xs text-neutral-500">Seller Name</label>
-                                            <p className="text-sm font-medium text-neutral-900">{editingSeller.name}</p>
+                                            <input type="text" value={(editingSeller.name as any) ?? ''} onChange={(e) => setField('name', e.target.value)} className="w-full mt-1 px-3 py-2 border border-neutral-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-[var(--primary-color)] focus:border-[var(--primary-color)]" />
                                         </div>
                                         <div>
                                             <label className="text-xs text-neutral-500">Store Name</label>
-                                            <p className="text-sm font-medium text-neutral-900">{editingSeller.storeName}</p>
+                                            <input type="text" value={(editingSeller.storeName as any) ?? ''} onChange={(e) => setField('storeName', e.target.value)} className="w-full mt-1 px-3 py-2 border border-neutral-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-[var(--primary-color)] focus:border-[var(--primary-color)]" />
                                         </div>
                                         <div>
                                             <label className="text-xs text-neutral-500">Email</label>
-                                            <p className="text-sm font-medium text-neutral-900">{editingSeller.email}</p>
+                                            <input type="email" value={(editingSeller.email as any) ?? ''} onChange={(e) => setField('email', e.target.value)} className="w-full mt-1 px-3 py-2 border border-neutral-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-[var(--primary-color)] focus:border-[var(--primary-color)]" />
                                         </div>
                                         <div>
                                             <label className="text-xs text-neutral-500">Phone</label>
-                                            <p className="text-sm font-medium text-neutral-900">{editingSeller.phone}</p>
+                                            <input type="tel" inputMode="numeric" maxLength={10} value={editingSeller.phone || ''} onChange={(e) => setField('phone', e.target.value.replace(/\D/g, '').slice(0, 10))} className="w-full mt-1 px-3 py-2 border border-neutral-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-[var(--primary-color)] focus:border-[var(--primary-color)]" />
                                         </div>
                                         <div>
                                             <label className="text-xs text-neutral-500">Category</label>
                                             <p className="text-sm font-medium text-neutral-900">{editingSeller.category || 'N/A'}</p>
                                         </div>
                                         <div>
-                                            <label className="text-xs text-neutral-500">Commission</label>
-                                            <p className="text-sm font-medium text-neutral-900">{editingSeller.commission.toFixed(2)}%</p>
+                                            <label className="text-xs text-neutral-500">Commission (%)</label>
+                                            <input type="number" min="0" max="100" step="0.01" value={Number.isFinite(Number(editingSeller.commission)) ? editingSeller.commission : ''} onChange={(e) => setField('commission', e.target.value === '' ? ('' as any) : parseFloat(e.target.value))} className="w-full mt-1 px-3 py-2 border border-neutral-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-[var(--primary-color)] focus:border-[var(--primary-color)]" />
                                         </div>
                                         <div>
                                             <label className="text-xs text-neutral-500">Date of Joining</label>
@@ -1068,7 +1136,7 @@ export default function AdminManageSellerList() {
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         <div className="md:col-span-2">
                                             <label className="text-xs text-neutral-500">Address</label>
-                                            <p className="text-sm font-medium text-neutral-900">{editingSeller.address || 'N/A'}</p>
+                                            <input type="text" value={(editingSeller.address as any) ?? ''} onChange={(e) => setField('address', e.target.value)} className="w-full mt-1 px-3 py-2 border border-neutral-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-[var(--primary-color)] focus:border-[var(--primary-color)]" />
                                         </div>
                                         <div className="md:col-span-2">
                                             <label className="text-xs text-neutral-500 mb-1 block">City</label>
@@ -1197,86 +1265,66 @@ export default function AdminManageSellerList() {
                                     </div>
 
                                 {/* Tax Information */}
-                                {(editingSeller.panCard || editingSeller.taxName || editingSeller.taxNumber) && (
-                                    <div className="bg-neutral-50 rounded-lg p-4">
-                                        <h4 className="text-sm font-semibold text-neutral-700 mb-3">Tax Information</h4>
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                            {editingSeller.panCard && (
-                                                <div>
-                                                    <label className="text-xs text-neutral-500">PAN Card</label>
-                                                    <p className="text-sm font-medium text-neutral-900">{editingSeller.panCard}</p>
-                                                </div>
-                                            )}
-                                            {editingSeller.taxName && (
-                                                <div>
-                                                    <label className="text-xs text-neutral-500">Tax Name</label>
-                                                    <p className="text-sm font-medium text-neutral-900">{editingSeller.taxName}</p>
-                                                </div>
-                                            )}
-                                            {editingSeller.taxNumber && (
-                                                <div className="md:col-span-2">
-                                                    <label className="text-xs text-neutral-500">Tax Number</label>
-                                                    <p className="text-sm font-medium text-neutral-900">{editingSeller.taxNumber}</p>
-                                                </div>
-                                            )}
+                                <div className="bg-neutral-50 rounded-lg p-4">
+                                    <h4 className="text-sm font-semibold text-neutral-700 mb-3">Tax Information</h4>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="text-xs text-neutral-500">PAN Card</label>
+                                            <input type="text" value={(editingSeller.panCard as any) ?? ''} onChange={(e) => setField('panCard', e.target.value)} className="w-full mt-1 px-3 py-2 border border-neutral-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-[var(--primary-color)] focus:border-[var(--primary-color)]" />
+                                        </div>
+                                        <div>
+                                            <label className="text-xs text-neutral-500">Tax Name</label>
+                                            <input type="text" value={(editingSeller.taxName as any) ?? ''} onChange={(e) => setField('taxName', e.target.value)} className="w-full mt-1 px-3 py-2 border border-neutral-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-[var(--primary-color)] focus:border-[var(--primary-color)]" />
+                                        </div>
+                                        <div className="md:col-span-2">
+                                            <label className="text-xs text-neutral-500">Tax Number</label>
+                                            <input type="text" value={(editingSeller.taxNumber as any) ?? ''} onChange={(e) => setField('taxNumber', e.target.value)} className="w-full mt-1 px-3 py-2 border border-neutral-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-[var(--primary-color)] focus:border-[var(--primary-color)]" />
                                         </div>
                                     </div>
-                                )}
+                                </div>
 
                                 {/* Bank Information */}
-                                {(editingSeller.accountName || editingSeller.bankName || editingSeller.accountNumber) && (
-                                    <div className="bg-neutral-50 rounded-lg p-4">
-                                        <h4 className="text-sm font-semibold text-neutral-700 mb-3">Bank Information</h4>
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                            {editingSeller.accountName && (
-                                                <div>
-                                                    <label className="text-xs text-neutral-500">Account Name</label>
-                                                    <p className="text-sm font-medium text-neutral-900">{editingSeller.accountName}</p>
-                                                </div>
-                                            )}
-                                            {editingSeller.bankName && (
-                                                <div>
-                                                    <label className="text-xs text-neutral-500">Bank Name</label>
-                                                    <p className="text-sm font-medium text-neutral-900">{editingSeller.bankName}</p>
-                                                </div>
-                                            )}
-                                            {editingSeller.branch && (
-                                                <div>
-                                                    <label className="text-xs text-neutral-500">Branch</label>
-                                                    <p className="text-sm font-medium text-neutral-900">{editingSeller.branch}</p>
-                                                </div>
-                                            )}
-                                            {editingSeller.accountNumber && (
-                                                <div>
-                                                    <label className="text-xs text-neutral-500">Account Number</label>
-                                                    <p className="text-sm font-medium text-neutral-900">{editingSeller.accountNumber}</p>
-                                                </div>
-                                            )}
-                                            {editingSeller.ifsc && (
-                                                <div>
-                                                    <label className="text-xs text-neutral-500">IFSC Code</label>
-                                                    <p className="text-sm font-medium text-neutral-900">{editingSeller.ifsc}</p>
-                                                </div>
-                                            )}
+                                <div className="bg-neutral-50 rounded-lg p-4">
+                                    <h4 className="text-sm font-semibold text-neutral-700 mb-3">Bank Information</h4>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="text-xs text-neutral-500">Account Name</label>
+                                            <input type="text" value={(editingSeller.accountName as any) ?? ''} onChange={(e) => setField('accountName', e.target.value)} className="w-full mt-1 px-3 py-2 border border-neutral-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-[var(--primary-color)] focus:border-[var(--primary-color)]" />
+                                        </div>
+                                        <div>
+                                            <label className="text-xs text-neutral-500">Bank Name</label>
+                                            <input type="text" value={(editingSeller.bankName as any) ?? ''} onChange={(e) => setField('bankName', e.target.value)} className="w-full mt-1 px-3 py-2 border border-neutral-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-[var(--primary-color)] focus:border-[var(--primary-color)]" />
+                                        </div>
+                                        <div>
+                                            <label className="text-xs text-neutral-500">Branch</label>
+                                            <input type="text" value={(editingSeller.branch as any) ?? ''} onChange={(e) => setField('branch', e.target.value)} className="w-full mt-1 px-3 py-2 border border-neutral-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-[var(--primary-color)] focus:border-[var(--primary-color)]" />
+                                        </div>
+                                        <div>
+                                            <label className="text-xs text-neutral-500">Account Number</label>
+                                            <input type="text" value={(editingSeller.accountNumber as any) ?? ''} onChange={(e) => setField('accountNumber', e.target.value)} className="w-full mt-1 px-3 py-2 border border-neutral-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-[var(--primary-color)] focus:border-[var(--primary-color)]" />
+                                        </div>
+                                        <div>
+                                            <label className="text-xs text-neutral-500">IFSC Code</label>
+                                            <input type="text" value={(editingSeller.ifsc as any) ?? ''} onChange={(e) => setField('ifsc', e.target.value)} className="w-full mt-1 px-3 py-2 border border-neutral-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-[var(--primary-color)] focus:border-[var(--primary-color)]" />
                                         </div>
                                     </div>
-                                )}
+                                </div>
 
                                 {/* Settings */}
                                 <div className="bg-neutral-50 rounded-lg p-4">
                                     <h4 className="text-sm font-semibold text-neutral-700 mb-3">Settings</h4>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         <div>
-                                            <label className="text-xs text-neutral-500">Require Product Approval</label>
-                                            <p className="text-sm font-medium text-neutral-900">
-                                                {editingSeller.requireProductApproval ? 'Yes' : 'No'}
-                                            </p>
+                                            <label className="flex items-center gap-2 text-sm text-neutral-800 cursor-pointer">
+                                                <input type="checkbox" checked={!!editingSeller.requireProductApproval} onChange={(e) => setField('requireProductApproval', e.target.checked)} className="h-4 w-4 accent-[var(--primary-color)]" />
+                                                Require Product Approval
+                                            </label>
                                         </div>
                                         <div>
-                                            <label className="text-xs text-neutral-500">View Customer Details</label>
-                                            <p className="text-sm font-medium text-neutral-900">
-                                                {editingSeller.viewCustomerDetails ? 'Yes' : 'No'}
-                                            </p>
+                                            <label className="flex items-center gap-2 text-sm text-neutral-800 cursor-pointer">
+                                                <input type="checkbox" checked={!!editingSeller.viewCustomerDetails} onChange={(e) => setField('viewCustomerDetails', e.target.checked)} className="h-4 w-4 accent-[var(--primary-color)]" />
+                                                View Customer Details
+                                            </label>
                                         </div>
                                         <div>
                                             <label className="text-xs text-neutral-500">Balance</label>
@@ -1309,7 +1357,19 @@ export default function AdminManageSellerList() {
                         </div>
 
                         {/* Modal Footer */}
-                        <div className="px-6 py-4 border-t border-neutral-200 flex justify-end gap-2">
+                        <div className="px-6 py-4 border-t border-neutral-200 flex items-center justify-end gap-2">
+                            {detailsMessage && (
+                                <p className={`mr-auto text-sm ${detailsMessage.type === 'error' ? 'text-red-600' : 'text-[var(--primary-color)]'}`}>
+                                    {detailsMessage.text}
+                                </p>
+                            )}
+                            <button
+                                onClick={handleSaveDetails}
+                                disabled={isSavingDetails}
+                                className="px-4 py-2 bg-[var(--primary-color)] hover:bg-[var(--primary-dark)] text-white rounded text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                                {isSavingDetails ? 'Saving...' : 'Save Changes'}
+                            </button>
                             <button
                                 onClick={handleCloseEditModal}
                                 className="px-4 py-2 bg-neutral-200 hover:bg-neutral-300 text-neutral-700 rounded text-sm font-medium transition-colors"

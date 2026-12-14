@@ -7,6 +7,11 @@ export interface DeliveryBoy {
   _id: string;
   name: string;
   mobile: string;
+  email?: string;
+  accountNumber?: string;
+  vehicleNumber?: string;
+  vehicleType?: string;
+  isOnline?: boolean;
   dateOfBirth?: string;
   address: string;
   city: string;
@@ -60,6 +65,10 @@ export interface CreateDeliveryBoyData {
 export interface UpdateDeliveryBoyData {
   name?: string;
   mobile?: string;
+  email?: string;
+  accountNumber?: string;
+  vehicleNumber?: string;
+  vehicleType?: string;
   dateOfBirth?: string;
   address?: string;
   city?: string;
