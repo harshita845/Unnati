@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { sendOTP, verifyOTP } from '../../../services/api/auth/adminAuthService';
-import OTPInput from '../../../components/OTPInput';
+import { login as adminLogin } from '../../../services/api/auth/adminAuthService';
 import { useAuth } from '../../../context/AuthContext';
 import { useAppContext } from '../../../context/AppContext';
 
@@ -9,39 +8,24 @@ export default function AdminLogin() {
   const navigate = useNavigate();
   const { login } = useAuth();
   const { config } = useAppContext();
-  const [mobileNumber, setMobileNumber] = useState('');
-  const [showOTP, setShowOTP] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const handleMobileLogin = async () => {
-    if (mobileNumber.length !== 10) return;
+  const canSubmit = email.trim().length > 0 && password.length > 0 && !loading;
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!canSubmit) return;
 
     setLoading(true);
     setError("");
 
     try {
-      await sendOTP(mobileNumber);
-      setShowOTP(true);
-    } catch (err: any) {
-      const errorMsg = err.response?.data?.message ||
-        (err.code === 'ECONNABORTED' || err.message?.includes('Network Error')
-          ? "Server is waking up or connection timed out. Please try again."
-          : "Failed to send OTP. Please try again.");
-      setError(errorMsg);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleOTPComplete = async (otp: string) => {
-    setLoading(true);
-    setError("");
-
-    try {
-      const response = await verifyOTP(mobileNumber, otp);
+      const response = await adminLogin(email.trim(), password);
       if (response.success && response.data) {
-        // Update AuthContext with token and user data
         login(response.data.token, {
           ...response.data.user,
           userType: "Admin",
@@ -49,20 +33,15 @@ export default function AdminLogin() {
         navigate("/admin");
       }
     } catch (err: any) {
-      setError(err.response?.data?.message || "Invalid OTP. Please try again.");
+      setError(
+        err.response?.data?.message ||
+          (err.code === 'ECONNABORTED' || err.message?.includes('Network Error')
+            ? "Couldn't reach the server. Please try again."
+            : "Login failed. Please try again.")
+      );
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleEcommerceStoresLogin = () => {
-    // Handle Ecommerce login logic here
-    navigate("/admin");
-  };
-
-  const handleSellerLogin = () => {
-    // Navigate to seller login page
-    navigate("/seller/login");
   };
 
   const handleStaffLogin = () => {
@@ -110,88 +89,67 @@ export default function AdminLogin() {
 
             {/* Login Form */}
             <div className="w-full space-y-3 px-4">
-              {!showOTP ? (
-                /* Mobile Login Form */
-                <div className="space-y-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-neutral-600 mb-1.5">
-                      Mobile Number
-                    </label>
-                    <div className="flex items-center bg-white border border-neutral-300 rounded-lg overflow-hidden focus-within:border-[var(--primary-color)] transition-colors">
-                      <div className="px-3 py-2 sm:py-2.5 text-sm font-medium text-neutral-400 border-r border-neutral-300 bg-white">
-                        +91
-                      </div>
-                      <input
-                        type="tel"
-                        value={mobileNumber}
-                        onChange={(e) => setMobileNumber(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                        placeholder="Enter mobile number"
-                        className="flex-1 px-3 py-2 sm:py-2.5 text-sm placeholder:text-neutral-400 focus:outline-none bg-white text-black"
-                        style={{ backgroundColor: '#ffffff' }}
-                        maxLength={10}
-                        disabled={loading}
-                      />
-                    </div>
-                  </div>
-
-                  {error && (
-                    <div className="text-xs text-red-600 bg-red-50 p-2 rounded">
-                      {error}
-                    </div>
-                  )}
-
-                  <button
-                    onClick={handleMobileLogin}
-                    disabled={mobileNumber.length !== 10 || loading}
-                    className={`w-full py-2 sm:py-2.5 rounded-lg font-semibold text-sm transition-all active:scale-[0.98] ${mobileNumber.length === 10 && !loading
-                      ? 'bg-gradient-to-r from-[var(--primary-color)] to-[var(--primary-dark)] text-white hover:shadow-sm'
-                      : 'bg-neutral-300 text-neutral-500 cursor-not-allowed'
-                      }`}
-                  >
-                    {loading ? 'Sending...' : 'Continue'}
-                  </button>
+              <form onSubmit={handleLogin} className="space-y-3" noValidate>
+                <div>
+                  <label htmlFor="admin-email" className="block text-xs font-semibold text-neutral-600 mb-1.5">
+                    Email
+                  </label>
+                  <input
+                    id="admin-email"
+                    type="email"
+                    autoComplete="username"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Enter email"
+                    className="w-full px-3 py-2 sm:py-2.5 text-sm bg-white text-black border border-neutral-300 rounded-lg placeholder:text-neutral-400 focus:outline-none focus:border-[var(--primary-color)] transition-colors"
+                    disabled={loading}
+                    autoFocus
+                  />
                 </div>
-              ) : (
-                /* OTP Verification Form */
-                <div className="space-y-3">
-                  <div className="text-center">
-                    <p className="text-xs text-neutral-600 mb-2">
-                      Enter the 4-digit OTP sent to
-                    </p>
-                    <p className="text-xs font-semibold text-neutral-800">+91 {mobileNumber}</p>
-                  </div>
 
-                  <div className="flex justify-center">
-                    <OTPInput onComplete={handleOTPComplete} disabled={loading} />
-                  </div>
-
-                  {error && (
-                    <div className="text-xs text-red-600 bg-red-50 p-2 rounded text-center">
-                      {error}
-                    </div>
-                  )}
-
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => {
-                        setShowOTP(false);
-                        setError('');
-                      }}
+                <div>
+                  <label htmlFor="admin-password" className="block text-xs font-semibold text-neutral-600 mb-1.5">
+                    Password
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="admin-password"
+                      type={showPassword ? 'text' : 'password'}
+                      autoComplete="current-password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Enter password"
+                      className="w-full px-3 py-2 sm:py-2.5 text-sm bg-white text-black border border-neutral-300 rounded-lg placeholder:text-neutral-400 focus:outline-none focus:border-[var(--primary-color)] transition-colors pr-14"
                       disabled={loading}
-                      className="flex-1 py-2 rounded-lg font-semibold text-xs bg-neutral-100 text-neutral-700 hover:bg-neutral-200 transition-colors border border-neutral-300"
-                    >
-                      Back
-                    </button>
+                    />
                     <button
-                      onClick={handleMobileLogin}
-                      disabled={loading}
-                      className="flex-1 py-2 rounded-lg font-semibold text-xs bg-gradient-to-r from-[var(--primary-color)] to-[var(--primary-dark)] text-white hover:bg-[var(--primary-dark)] transition-all active:scale-[0.98]"
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      className="absolute inset-y-0 right-0 px-3 text-xs font-medium text-neutral-500 hover:text-neutral-800"
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
                     >
-                      {loading ? 'Verifying...' : 'Resend OTP'}
+                      {showPassword ? 'Hide' : 'Show'}
                     </button>
                   </div>
                 </div>
-              )}
+
+                {error && (
+                  <div className="text-xs text-red-600 bg-red-50 p-2 rounded">
+                    {error}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={!canSubmit}
+                  className={`w-full py-2 sm:py-2.5 rounded-lg font-semibold text-sm transition-all active:scale-[0.98] ${canSubmit
+                    ? 'bg-gradient-to-r from-[var(--primary-color)] to-[var(--primary-dark)] text-white hover:shadow-sm'
+                    : 'bg-neutral-300 text-neutral-500 cursor-not-allowed'
+                    }`}
+                >
+                  {loading ? 'Logging in...' : 'Login'}
+                </button>
+              </form>
 
               <button
                 onClick={handleStaffLogin}

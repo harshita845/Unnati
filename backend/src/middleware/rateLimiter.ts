@@ -1,4 +1,5 @@
 // import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
+import rateLimit from "express-rate-limit";
 import { Request, Response, NextFunction } from 'express';
 
 // TODO: Uncomment rate limiting when deploying to production
@@ -60,3 +61,17 @@ export const loginRateLimiter = (req: Request, _res: Response, next: NextFunctio
   next();
 };
 
+
+/**
+ * Admin email/password login: at most 10 failed attempts per IP in 15 minutes.
+ * Successful logins don't count. Needs `trust proxy` (set in server.ts) so the client IP
+ * comes from Nginx's X-Forwarded-For instead of 127.0.0.1.
+ */
+export const adminLoginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  skipSuccessfulRequests: true,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Too many failed login attempts. Please try again after 15 minutes.' },
+});

@@ -48,43 +48,14 @@ export interface RegisterResponse {
 }
 
 /**
- * Send OTP to admin mobile number
+ * Admin login with email + password
  */
-export const sendOTP = async (mobile: string): Promise<SendOTPResponse> => {
-  const response = await api.post<SendOTPResponse>('/auth/admin/send-otp', { mobile });
-  return response.data;
-};
-
-/**
- * Verify OTP and login admin
- */
-export const verifyOTP = async (mobile: string, otp: string): Promise<VerifyOTPResponse> => {
-  const response = await api.post<VerifyOTPResponse>('/auth/admin/verify-otp', { mobile, otp });
+export const login = async (email: string, password: string): Promise<VerifyOTPResponse> => {
+  const response = await api.post<VerifyOTPResponse>('/auth/admin/login', { email, password });
 
   if (response.data.success && response.data.data.token) {
     const module = detectModuleFromPath();
     setAuthToken(response.data.data.token);
-    // Add userType for consistency with other modules
-    const userData = {
-      ...response.data.data.user,
-      userType: 'Admin' as const
-    };
-    setModuleUserData(userData, module);
-  }
-
-  return response.data;
-};
-
-/**
- * Register new admin
- */
-export const register = async (data: RegisterData): Promise<RegisterResponse> => {
-  const response = await api.post<RegisterResponse>('/auth/admin/register', data);
-
-  if (response.data.success && response.data.data.token) {
-    const module = detectModuleFromPath();
-    setAuthToken(response.data.data.token);
-    // Add userType for consistency with other modules
     const userData = {
       ...response.data.data.user,
       userType: 'Admin' as const

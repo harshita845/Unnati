@@ -70,11 +70,15 @@ function normalizeMobileNumber(mobile: string): string {
 }
 
 /**
- * Build DLT-compliant message
+ * Build the OTP SMS. It must match the DLT template approved on SMS India HUB character for character
+ * (template "App Login", id in SMS_INDIA_HUB_DLT_TEMPLATE_ID), or the operator drops the message:
+ *   "Welcome to ##var##, powered by ##var##. Your OTP for registration ##var##. This OTP is valid for
+ *    10 minutes. Please do not share it with anyone.BGADPL"
  */
 function buildOtpMessage(otp: string): string {
   const appName = process.env.APP_NAME || 'Unnati Stores';
-  return `Welcome to the ${appName} powered by SMSINDIAHUB. Your OTP for registration is ${otp}`;
+  const poweredBy = process.env.SMS_POWERED_BY || 'SMSINDIAHUB';
+  return `Welcome to ${appName}, powered by ${poweredBy}. Your OTP for registration ${otp}. This OTP is valid for 10 minutes. Please do not share it with anyone.BGADPL`;
 }
 
 /**
@@ -154,7 +158,7 @@ async function saveOtpToDb(mobile: string, otp: string, userType: UserType): Pro
     mobile: normalizedMobile,
     otp: otp.trim(),
     userType,
-    expiresAt: new Date(Date.now() + 5 * 60 * 1000), // 5 minutes expiry
+    expiresAt: new Date(Date.now() + 10 * 60 * 1000), // 10 minutes, as the SMS text says
   });
 }
 
@@ -219,6 +223,8 @@ const SPECIAL_BYPASS_NUMBERS: Record<string, string> = {
  * Check if special bypass should be used
  */
 function isSpecialBypass(mobile: string): boolean {
+  // Fixed test OTPs are for development. On the live server they only work if ALLOW_TEST_OTP=true.
+  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_TEST_OTP !== 'true') return false;
   const clean = mobile.replace(/\D/g, '');
   if (clean in SPECIAL_BYPASS_NUMBERS) return true;
   if (clean.startsWith('91119')) return true;

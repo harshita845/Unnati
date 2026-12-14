@@ -1,6 +1,8 @@
 import { Request, Response } from "express";
 import mongoose from "mongoose";
 import cloudinary from "../../config/cloudinary";
+import { isLocalPublicId } from "../../services/localUploadStorage";
+import { deleteImage } from "../../services/cloudinaryService";
 import { asyncHandler } from "../../utils/asyncHandler";
 import CustomerDisplayBanner from "../../models/CustomerDisplayBanner";
 import CustomerDisplayCampaign from "../../models/CustomerDisplayCampaign";
@@ -187,7 +189,9 @@ export const deleteBanner = asyncHandler(async (req: Request, res: Response) => 
   if (!isObjectId(req.params.id)) return fail(res, 400, "Invalid banner id");
   const banner = await CustomerDisplayBanner.findByIdAndDelete(req.params.id);
   if (!banner) return fail(res, 404, "Banner not found");
-  if (banner.mediaPublicId) {
+  if (banner.mediaPublicId && isLocalPublicId(banner.mediaPublicId)) {
+    deleteImage(banner.mediaPublicId).catch((err: any) => console.warn("Customer display: could not delete media", err?.message));
+  } else if (banner.mediaPublicId) {
     cloudinary.uploader
       .destroy(banner.mediaPublicId, { resource_type: banner.mediaType === "video" ? "video" : "image" })
       .catch((err: any) => console.warn("Customer display: could not delete media", err?.message));

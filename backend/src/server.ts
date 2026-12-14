@@ -31,6 +31,8 @@ import { runBackup } from "./services/backupService";
 dotenv.config();
 
 const app: Application = express();
+// Behind Nginx on the same machine: take the client IP from X-Forwarded-For (used by rate limits).
+app.set("trust proxy", "loopback");
 const httpServer = createServer(app);
 
 // Comprehensive CORS configuration

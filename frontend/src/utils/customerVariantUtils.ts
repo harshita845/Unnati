@@ -151,11 +151,16 @@ export function getProductCardImage(product: Product | null | undefined): string
 
   // Handle relative image paths from backend uploads (e.g. starting with /uploads or uploads)
   if (mainImage.startsWith('/') || (!mainImage.startsWith('http') && mainImage.includes('upload'))) {
-    // Determine backend URL from VITE_API_BASE_URL or default to http://localhost:5000
+    // Served by the API's host. A relative API address (/api, production behind Nginx) means this
+    // same website, so the path is used as it is (splitting "/api" gave "/api/uploads/...", a 404)
     const apiBase = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api/v1';
-    const serverOrigin = apiBase.split('/api/')[0] || 'http://localhost:5000';
     const cleanPath = mainImage.startsWith('/') ? mainImage : `/${mainImage}`;
-    return `${serverOrigin}${cleanPath}`;
+    if (!/^https?:\/\//i.test(apiBase)) return cleanPath;
+    try {
+      return `${new URL(apiBase).origin}${cleanPath}`;
+    } catch {
+      return cleanPath;
+    }
   }
 
   return mainImage;
