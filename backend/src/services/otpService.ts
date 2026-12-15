@@ -220,12 +220,31 @@ const SPECIAL_BYPASS_NUMBERS: Record<string, string> = {
 };
 
 /**
+ * Test logins for the live server: numbers listed in TEST_LOGIN_NUMBERS (comma separated) log in with
+ * the fixed code TEST_LOGIN_OTP, and no SMS is sent. Lets the client test several stores and riders
+ * without a real phone for each. Remove the numbers from the setting to turn it off.
+ */
+function testLoginNumbers(): Set<string> {
+  return new Set(
+    String(process.env.TEST_LOGIN_NUMBERS || '')
+      .split(',')
+      .map((n) => n.replace(/\D/g, '').slice(-10))
+      .filter((n) => n.length === 10)
+  );
+}
+function testLoginOtp(): string | null {
+  const code = String(process.env.TEST_LOGIN_OTP || '').trim();
+  return /^\d{4}$/.test(code) ? code : null; // no valid 4-digit code: test logins stay off
+}
+
+/**
  * Check if special bypass should be used
  */
 function isSpecialBypass(mobile: string): boolean {
+  const clean = mobile.replace(/\D/g, '');
+  if (testLoginOtp() && testLoginNumbers().has(clean)) return true;
   // Fixed test OTPs are for development. On the live server they only work if ALLOW_TEST_OTP=true.
   if (process.env.NODE_ENV === 'production' && process.env.ALLOW_TEST_OTP !== 'true') return false;
-  const clean = mobile.replace(/\D/g, '');
   if (clean in SPECIAL_BYPASS_NUMBERS) return true;
   if (clean.startsWith('91119')) return true;
   return false;
@@ -236,6 +255,8 @@ function isSpecialBypass(mobile: string): boolean {
  */
 function getSpecialBypassOtp(mobile: string): string {
   const clean = mobile.replace(/\D/g, '');
+  const testOtp = testLoginOtp();
+  if (testOtp && testLoginNumbers().has(clean)) return testOtp;
   return SPECIAL_BYPASS_NUMBERS[clean] || '1234';
 }
 
