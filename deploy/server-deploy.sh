@@ -17,7 +17,10 @@ npm run build
 
 echo "==> Website: publish"
 mkdir -p "$WEB"
-rsync -a --delete dist/ "$WEB/"
+# Keep page files (assets/) from earlier deploys for 7 days: tabs opened before this deploy still load them
+rsync -a --delete --exclude 'assets/' dist/ "$WEB/"
+rsync -a dist/assets/ "$WEB/assets/"
+find "$WEB/assets" -type f -mtime +7 -delete
 
 echo "==> Uploads folder"
 mkdir -p /var/www/uploads
