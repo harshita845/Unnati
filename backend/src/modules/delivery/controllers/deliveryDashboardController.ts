@@ -5,6 +5,7 @@ import Delivery from "../../../models/Delivery";
 import Order from "../../../models/Order";
 import { RIDER_ACTIVE_STATUSES, riderCanServeOrder, riderVisibleOrdersFilter } from "../../../services/orderFlowService";
 import mongoose from "mongoose";
+import { COD_PAYMENT_METHODS } from "../../../services/orderLifecycleService";
 
 /**
  * Get Dashboard Stats
@@ -104,7 +105,8 @@ export const getDashboardStats = asyncHandler(async (req: Request, res: Response
                                     // Only orders this rider delivered: unassigned orders are matched above for the
                                     // pending counts, but their money and deliveries are not this rider's
                                     { $eq: ["$deliveryBoy", objectId] },
-                                    { $eq: ["$paymentMethod", "COD"] },
+                                    // Cash orders only: delivery rewrites "COD" to "Cash on Delivery", so match every cash spelling
+                                    { $in: ["$paymentMethod", COD_PAYMENT_METHODS] },
                                     { $gte: ["$deliveredAt", todayStart] },
                                     { $lte: ["$deliveredAt", todayEnd] }
                                 ]
