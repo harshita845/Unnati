@@ -216,7 +216,8 @@ export default function SellerSignUp() {
         } as any);
 
         // Request notification permission
-        await requestNotificationPermission('seller', response.data.token);
+        // Set up push in the background: getting the Firebase token can take seconds, so don't hold up the login.
+        void requestNotificationPermission('seller', response.data.token).catch(() => {});
 
         // A plan was chosen: go straight to paying for it (the store stays locked until it's active)
         navigate(selectedPlanId ? `/seller/subscriptions?plan=${selectedPlanId}` : '/seller', { replace: true });

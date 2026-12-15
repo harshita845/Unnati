@@ -68,7 +68,8 @@ export default function Login() {
         });
 
         // Request notification permission
-        await requestNotificationPermission('customer', response.data.token);
+        // Set up push in the background: getting the Firebase token can take seconds, so don't hold up the login.
+        void requestNotificationPermission('customer', response.data.token).catch(() => {});
 
         navigate(returnTo, { replace: true });
       }

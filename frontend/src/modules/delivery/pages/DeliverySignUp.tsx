@@ -257,7 +257,8 @@ export default function DeliverySignUp() {
         });
 
         // Request notification permission
-        await requestNotificationPermission('delivery', response.data.token);
+        // Set up push in the background: getting the Firebase token can take seconds, so don't hold up the login.
+        void requestNotificationPermission('delivery', response.data.token).catch(() => {});
 
         navigate("/delivery");
       }
