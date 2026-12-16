@@ -540,6 +540,24 @@ button[class*="border-[#0d055a]"][class*="group"]:hover {
   }
   .customer-auth-wrapper .login-section-container {
     overflow-y: auto;
+    /* The card is capped at 90vh; cap the form too so long forms (seller/delivery sign up)
+       scroll inside the card instead of being cut off below the Sign Up button. */
+    max-height: 90vh;
+    justify-content: flex-start;
+    scrollbar-width: thin !important;
+    scrollbar-color: #c7cfc4 transparent;
+  }
+  .customer-auth-wrapper .login-section-container > * {
+    margin-top: auto;
+    margin-bottom: auto;
+  }
+  .customer-auth-wrapper .login-section-container::-webkit-scrollbar {
+    display: block !important;
+    width: 6px !important;
+  }
+  .customer-auth-wrapper .login-section-container::-webkit-scrollbar-thumb {
+    background: #c7cfc4 !important;
+    border-radius: 9999px;
   }
 }
 
