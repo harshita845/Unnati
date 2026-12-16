@@ -38,6 +38,7 @@ import * as couponController from "../modules/admin/controllers/adminCouponContr
 import * as notificationController from "../modules/admin/controllers/adminNotificationController";
 
 // Wallet Controllers
+import * as fundTransferController from "../modules/admin/controllers/adminFundTransferController";
 import * as walletController from "../modules/admin/controllers/adminWalletController";
 
 // Tax Controllers
@@ -317,6 +318,8 @@ router.delete("/customers/:id", customerController.deleteCustomer);
 // ==================== Delivery Routes ====================
 router.post("/delivery", deliveryController.createDeliveryBoy);
 router.get("/delivery", deliveryController.getAllDeliveryBoys);
+router.get("/delivery/fund-transfers", fundTransferController.getFundTransfers);
+router.post("/delivery/fund-transfers", fundTransferController.createFundTransfer);
 router.get("/delivery/:id", deliveryController.getDeliveryBoyById);
 router.put("/delivery/:id", deliveryController.updateDeliveryBoy);
 router.patch("/delivery/:id/status", deliveryController.updateDeliveryStatus);

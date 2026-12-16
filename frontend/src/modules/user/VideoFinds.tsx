@@ -184,7 +184,7 @@ const ReelItem = ({
       try {
         await navigator.share({
           title: product.title,
-          text: `Check out ${product.title} on Ecommerce!`,
+          text: `Check out ${product.title}${document.title ? ` on ${document.title}` : ""}!`,
           url: window.location.href,
         });
       } catch (err) {

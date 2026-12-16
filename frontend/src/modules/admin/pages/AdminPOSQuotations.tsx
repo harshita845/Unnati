@@ -12,6 +12,7 @@ const AdminPOSQuotations: React.FC = () => {
   const [selectedQuote, setSelectedQuote] = useState<PurchaseEntryRecord | null>(null);
   const [showActionSheet, setShowActionSheet] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [rangeDays, setRangeDays] = useState<number>(0);
 
   const loadQuotations = async () => {
     try {
@@ -280,10 +281,12 @@ const AdminPOSQuotations: React.FC = () => {
     };
   }, [quotations]);
 
+  const rangeStart = rangeDays > 0 ? Date.now() - rangeDays * 24 * 60 * 60 * 1000 : 0;
   const filteredQuotations = quotations.filter(q =>
+    (!rangeStart || new Date((q as any).createdAt || (q as any).date).getTime() >= rangeStart) && (
     q.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
     (q.supplier?.name || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-    q.items.some(i => i.productName.toLowerCase().includes(searchQuery.toLowerCase()))
+    q.items.some(i => i.productName.toLowerCase().includes(searchQuery.toLowerCase())))
   );
 
   return (
@@ -380,14 +383,14 @@ const AdminPOSQuotations: React.FC = () => {
             <div className="flex items-center gap-3">
                <div>
                  <p className="text-[10px] font-bold text-[var(--primary-color)] uppercase tracking-wider">Date Range</p>
-                 <p className="text-pink-700 text-xs font-medium">Last 30 Days</p>
+                 <select value={rangeDays} onChange={(e) => setRangeDays(Number(e.target.value))} className="text-pink-700 text-xs font-medium bg-transparent outline-none cursor-pointer">
+                   <option value={0}>All time</option>
+                   <option value={7}>Last 7 Days</option>
+                   <option value={30}>Last 30 Days</option>
+                   <option value={90}>Last 90 Days</option>
+                 </select>
                </div>
             </div>
-            <button className="p-2 text-[var(--primary-color)] hover:text-[var(--primary-dark)]">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3M4 11h16M5 21h14a1 1 0 001-1V8a1 1 0 00-1-1H5a1 1 0 00-1 1v12a1 1 0 001 1z" />
-              </svg>
-            </button>
           </div>
         </div>
       </div>

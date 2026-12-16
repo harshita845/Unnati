@@ -261,7 +261,7 @@ export default function SellerSignUp() {
             <div className="flex flex-col items-center mb-4">
               <img
                 src={config?.appLogo || "/assets/unnati_logo.png"}
-                alt={config?.appName || "Ecommerce"}
+                alt={config?.appName || "Unnati"}
                 className="h-12 w-auto object-contain mb-1"
               />
               <h1 className="text-lg font-bold text-neutral-800">Seller Sign Up</h1>
@@ -669,7 +669,7 @@ export default function SellerSignUp() {
 
             {/* Footer Text */}
             <p className="mt-4 text-[9px] sm:text-[10px] text-neutral-500 text-center max-w-sm leading-tight">
-              By continuing, you agree to Ecommerce's Terms of Service and Privacy Policy
+              By continuing, you agree to our Terms of Service and Privacy Policy
             </p>
           </div>
         </div>

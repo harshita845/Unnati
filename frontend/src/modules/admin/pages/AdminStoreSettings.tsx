@@ -316,7 +316,7 @@ export default function AdminStoreSettings() {
                                 name="appName"
                                 value={formData.appName}
                                 onChange={handleInputChange}
-                                placeholder="e.g. Ecommerce"
+                                placeholder="e.g. Unnati"
                                 className="w-full rounded-2xl border-neutral-200 bg-neutral-50/30 px-5 py-4 text-neutral-800 font-medium placeholder:text-neutral-400 focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color)]/5 transition-all outline-none"
                             />
                         </div>
@@ -428,11 +428,6 @@ export default function AdminStoreSettings() {
                                 <Trash2 className="h-4 w-4" />
                             </button>
                         </div>
-
-                        <button className="flex items-center gap-2 text-xs font-bold text-[var(--primary-color)] hover:underline transition-all mt-2 ml-1">
-                            <Plus className="h-3 w-3" />
-                            Add More Connections
-                        </button>
                     </div>
                 </div>
 

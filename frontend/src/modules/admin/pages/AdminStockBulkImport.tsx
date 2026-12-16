@@ -1,4 +1,6 @@
-import React, { useState, useRef } from "react";
+import { readProductSheet } from "../../../utils/importSheet";
+import { getSellers } from "../../../services/api/admin/adminSellerService";
+import React, { useState, useRef, useEffect } from "react";
 import axios from "axios";
 import * as XLSX from "xlsx";
 import {
@@ -102,6 +104,14 @@ export default function AdminStockBulkImport({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const uploadInFlightRef = useRef(false);
   const { user } = useAuth(); // To get seller ID if needed, but admin creates for default admin store usually
+  // Which seller's store the products go into (blank = the admin's own store)
+  const [sellers, setSellers] = useState<{ _id: string; storeName?: string; sellerName?: string; status?: string }[]>([]);
+  const [targetSeller, setTargetSeller] = useState("");
+  useEffect(() => {
+    getSellers()
+      .then((res) => setSellers((res.data || []).filter((s: any) => s.status !== "Rejected")))
+      .catch(() => setSellers([]));
+  }, []);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -139,11 +149,8 @@ export default function AdminStockBulkImport({
       };
 
       // Initial parse to check header structure
-      let json = XLSX.utils.sheet_to_json<any>(sheet);
-
-      if (json.length > 0 && isHeaderLikeRow(json[0])) {
-        json = XLSX.utils.sheet_to_json(sheet, { range: 1 });
-      }
+      // Finds the header line (merging the template's second header line) and returns the product rows
+      const json: any[] = readProductSheet(sheet);
 
       // Filter out any leftover header row
       const cleaned = json.filter((r) => !isHeaderLikeRow(r));
@@ -328,6 +335,8 @@ export default function AdminStockBulkImport({
 
     return {
       category: catId || undefined,
+      // A name; the server finds it under this row's category (unknown names are reported back)
+      subcategory: catId ? (rowCell(row, ["Sub Cat", "2. Sub Cat", "PRODUCT_SUB_CATEGORY"]) || "").trim().replace(/^-$/, "") || undefined : undefined,
       subSubCategory: rowCell(row, ["Sub Sub Cat", "3. Sub Sub Cat"]) || undefined,
       productName,
       sku: sku || undefined,
@@ -428,6 +437,7 @@ export default function AdminStockBulkImport({
         Object.assign(productData, fields.payload);
         // Server: a product already in the list is topped up with new options, not copied again
         (productData as any).bulkImport = true;
+        if (targetSeller) (productData as any).seller = targetSeller;
         for (const w of fields.warnings) importNotes.push(`Row ${i + 1} (${String(productData.productName || "")}): ${w.field} ${w.message}`);
 
         // Basic validation
@@ -658,6 +668,23 @@ export default function AdminStockBulkImport({
                     <span className="text-sm text-neutral-500">({previewData.length} rows found)</span>
                  </div>
                  <button onClick={() => setFile(null)} className="text-red-600 hover:text-red-700 text-sm">Remove File</button>
+              </div>
+
+              <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-3">
+                <label className="text-sm font-semibold text-neutral-800" htmlFor="import-seller">Import for seller</label>
+                <select
+                  id="import-seller"
+                  value={targetSeller}
+                  onChange={(e) => setTargetSeller(e.target.value)}
+                  disabled={uploading}
+                  className="min-w-[240px] rounded border border-neutral-300 bg-white px-3 py-2 text-sm"
+                >
+                  <option value="">Admin store (default)</option>
+                  {sellers.map((s) => (
+                    <option key={s._id} value={s._id}>{s.storeName || s.sellerName}{s.sellerName && s.storeName ? ` (${s.sellerName})` : ""}</option>
+                  ))}
+                </select>
+                <span className="text-xs text-neutral-500">The products are added to this seller's store.</span>
               </div>
 
               <ImportImagesPanel rows={previewData} files={imageFiles} onFilesChange={setImageFiles} disabled={uploading} />

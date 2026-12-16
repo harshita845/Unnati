@@ -575,6 +575,7 @@ const isWithinReturnWindow = (order: any, windowDays: number) => {
 };
 
 export default function OrderDetail() {
+  const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const [searchParams] = useSearchParams();
   const confirmed = searchParams.get("confirmed") === "true";
@@ -1525,6 +1526,7 @@ export default function OrderDetail() {
 
         {/* Delivery Partner Safety */}
         <motion.button
+          onClick={() => navigate("/faq")}
           className="w-full bg-white rounded-xl p-4 shadow-sm flex items-center gap-3"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -1556,9 +1558,7 @@ export default function OrderDetail() {
           transition={{ delay: 0.7 }}>
           <SectionItem
             icon={PhoneIcon}
-            title={`${order.address?.name || "Customer"}, ${
-              order.address?.phone || "9XXXXXXXX"
-            }`}
+            title={[order.address?.name || "Customer", order.address?.phone].filter(Boolean).join(", ")}
             subtitle="Delivery partner may call this number"
           />
           <SectionItem

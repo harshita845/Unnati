@@ -1,3 +1,4 @@
+import AppName from "@/components/AppName";
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -417,10 +418,8 @@ export default function SellerPendingOrders() {
 
       <footer className="text-center py-6">
         <p className="text-sm text-neutral-500">
-          Copyright © 2025. Developed By{' '}
-          <Link to="/seller" className="text-[var(--primary-dark)] hover:text-[var(--primary-darker)] font-medium hover:underline">
-            Ecommerce
-          </Link>
+          Copyright © {new Date().getFullYear()}. Developed By{' '}
+          <Link to="/seller" className="text-[var(--primary-dark)] hover:text-[var(--primary-darker)] font-medium hover:underline"><AppName /></Link>
         </p>
       </footer>
     </motion.div>

@@ -1,3 +1,5 @@
+import { downloadCsv } from "../../../utils/shareLink";
+import AppName from "@/components/AppName";
 import { useState, useEffect } from "react";
 import {
   getMiscReturnRequests as getReturnRequests,
@@ -164,8 +166,17 @@ export default function AdminReturnRequest() {
     }
   };
 
+  // Downloads the requests currently listed (with the filters applied) as a CSV file
   const handleExport = () => {
-    alert("Export functionality will be implemented here");
+    if (displayedRequests.length === 0) return alert("Nothing to export");
+    downloadCsv(
+      `return-requests-${new Date().toISOString().slice(0, 10)}`,
+      ["Order Item ID", "User", "Product", "Variant", "Price", "Discounted Price", "Quantity", "Total", "Status", "Requested At"],
+      displayedRequests.map((r: any) => [
+        r.orderItemId, r.userName, r.productName, r.variant, r.price, r.discountedPrice, r.quantity, r.total, r.status,
+        r.requestedAt ? new Date(r.requestedAt).toLocaleString("en-IN") : "",
+      ])
+    );
   };
 
   const handleClearDate = () => {
@@ -808,10 +819,8 @@ export default function AdminReturnRequest() {
 
       {/* Footer */}
       <div className="text-center text-sm text-neutral-500 py-4">
-        Copyright © 2025. Developed By{" "}
-        <a href="#" className="text-[var(--primary-dark)] hover:text-[var(--primary-darker)]">
-          Ecommerce - 10 Minute App
-        </a>
+        Copyright © {new Date().getFullYear()}. Developed By{" "}
+        <span className="text-[var(--primary-dark)] hover:text-[var(--primary-darker)]"><AppName /></span>
       </div>
     </div>
   );

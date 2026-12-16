@@ -1,3 +1,5 @@
+import { getDummyProductImage } from '../../../utils/customerVariantUtils';
+import AppName from "@/components/AppName";
 import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -527,11 +529,11 @@ export default function SellerSubCategory() {
                                 <div key={rawId || index} className="p-3.5 bg-white flex items-center gap-3">
                                     <div className="w-12 h-12 bg-neutral-50 border border-neutral-200 rounded-xl p-0.5 flex-shrink-0 flex items-center justify-center overflow-hidden">
                                         <img
-                                            src={subcategory.subcategoryImage || 'https://images.unsplash.com/photo-1574943320219-553eb213f72d?auto=format&fit=crop&w=160&q=80'}
+                                            src={subcategory.subcategoryImage || getDummyProductImage()}
                                             alt={subcategory.subcategoryName}
                                             className="w-full h-full object-cover rounded-lg"
                                             onError={(e) => {
-                                                (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1574943320219-553eb213f72d?auto=format&fit=crop&w=160&q=80';
+                                                (e.target as HTMLImageElement).src = getDummyProductImage();
                                             }}
                                         />
                                     </div>
@@ -638,11 +640,11 @@ export default function SellerSubCategory() {
                                         <td className="p-4 px-6 align-middle text-center">
                                             <div className="w-14 h-12 bg-neutral-50 border border-neutral-200 rounded-xl p-1 flex items-center justify-center mx-auto shadow-2xs group-hover:scale-105 transition-transform overflow-hidden">
                                                 <img
-                                                    src={subcategory.subcategoryImage || 'https://images.unsplash.com/photo-1574943320219-553eb213f72d?auto=format&fit=crop&w=160&q=80'}
+                                                    src={subcategory.subcategoryImage || getDummyProductImage()}
                                                     alt={subcategory.subcategoryName}
                                                     className="max-w-full max-h-full object-cover rounded-lg"
                                                     onError={(e) => {
-                                                        (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1574943320219-553eb213f72d?auto=format&fit=crop&w=160&q=80';
+                                                        (e.target as HTMLImageElement).src = getDummyProductImage();
                                                     }}
                                                 />
                                             </div>
@@ -703,10 +705,8 @@ export default function SellerSubCategory() {
             {/* Footer */}
             <footer className="text-center py-4">
                 <p className="text-sm text-neutral-500">
-                Copyright © 2025. Developed By{' '}
-                <Link to="/seller" className="text-[var(--primary-dark)] hover:text-[var(--primary-darker)] font-medium hover:underline">
-                    Ecommerce
-                </Link>
+                Copyright © {new Date().getFullYear()}. Developed By{' '}
+                <Link to="/seller" className="text-[var(--primary-dark)] hover:text-[var(--primary-darker)] font-medium hover:underline"><AppName /></Link>
                 </p>
             </footer>
             {isAddModalOpen && (

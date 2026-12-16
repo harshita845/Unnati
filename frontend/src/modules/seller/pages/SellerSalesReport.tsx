@@ -1,3 +1,4 @@
+import AppName from "@/components/AppName";
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { getSalesReport, SalesReport } from '../../../services/api/reportService';
@@ -400,8 +401,8 @@ export default function SellerSalesReport() {
             {/* Footer */}
             <footer className="px-4 sm:px-6 py-4 text-center bg-white border-t border-neutral-200">
                 <p className="text-xs sm:text-sm text-neutral-600">
-                    Copyright © 2025. Developed By{' '}
-                    <span className="font-semibold text-[var(--primary-dark)]">Ecommerce - 10 Minute App</span>
+                    Copyright © {new Date().getFullYear()}. Developed By{' '}
+                    <span className="font-semibold text-[var(--primary-dark)]"><AppName /></span>
                 </p>
             </footer>
         </div>

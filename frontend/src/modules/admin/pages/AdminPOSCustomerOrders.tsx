@@ -529,22 +529,6 @@ const AdminPOSCustomerOrders = () => {
                         </div>
                         <div className="p-2 overflow-y-auto max-h-[70vh]">
                             <div className="space-y-1">
-                                <button
-                                    className="w-full flex items-center gap-3 p-3 hover:bg-gray-50 rounded-xl transition-colors text-left group"
-                                    onClick={() => {
-                                        showToast("Status update feature coming soon", "success");
-                                        setSelectedActionOrder(null);
-                                    }}
-                                >
-                                    <div className="w-10 h-10 rounded-full bg-[var(--primary-color)]/10 text-[var(--primary-color)] flex items-center justify-center group-hover:scale-110 transition-transform">
-                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg>
-                                    </div>
-                                    <div>
-                                        <div className="font-semibold text-gray-700">Change Status</div>
-                                        <div className="text-xs text-gray-400">Update order payment status</div>
-                                    </div>
-                                    <svg className="w-4 h-4 text-gray-300 ml-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" /></svg>
-                                </button>
 
                                 <button
                                     className="w-full flex items-center gap-3 p-3 hover:bg-gray-50 rounded-xl transition-colors text-left group"

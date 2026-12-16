@@ -348,7 +348,7 @@ export default function Login() {
             >
               <ShieldCheck className="w-3.5 h-3.5 text-[var(--brand-green,#236B34)] flex-shrink-0" />
               <p className="text-[10px] sm:text-[11px] text-[var(--brand-ink-muted,#5B6B60)] font-medium leading-tight">
-                Access your saved addresses from Ecommerce automatically!
+                Access your saved addresses automatically!
               </p>
             </motion.div>
           </motion.div>

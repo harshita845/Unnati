@@ -1,3 +1,4 @@
+import { shareLink } from '../../utils/shareLink';
 import { useNavigate, Link } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -75,6 +76,7 @@ export default function ToyStore() {
                 </svg>
               </button>
               <button
+                onClick={() => shareLink({ title: document.title }).then((r) => { if (r === 'copied') alert('Link copied'); })}
                 className="w-9 h-9 rounded-full flex items-center justify-center backdrop-blur-lg bg-white/70 shadow-sm hover:bg-white/80 transition-colors border border-white/20"
                 aria-label="Share"
               >

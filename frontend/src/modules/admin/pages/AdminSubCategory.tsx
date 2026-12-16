@@ -1,3 +1,5 @@
+import { downloadCsv } from "../../../utils/shareLink";
+import AppName from "@/components/AppName";
 import { useState, useEffect } from "react";
 import { uploadImage } from "../../../services/api/uploadService";
 import {
@@ -241,8 +243,16 @@ export default function AdminSubCategory() {
     }
   };
 
+  // Downloads every subcategory matching the current search / category filter as a CSV file
   const handleExport = () => {
-    alert("Export functionality will be implemented here");
+    if (subCategories.length === 0) return alert("Nothing to export");
+    const categoryName = (s: SubCategory) =>
+      typeof s.category === "object" ? s.category?.name : categories.find((c) => c._id === s.category)?.name;
+    downloadCsv(
+      `subcategories-${new Date().toISOString().slice(0, 10)}`,
+      ["ID", "Subcategory", "Category", "Order", "Total Products", "Image"],
+      subCategories.map((s) => [s._id, s.name, categoryName(s) || "", s.order, s.totalProduct ?? 0, s.image || ""])
+    );
   };
 
   return (
@@ -753,10 +763,8 @@ export default function AdminSubCategory() {
 
       {/* Footer */}
       <div className="text-center text-sm text-neutral-500 py-4">
-        Copyright © 2025. Developed By{" "}
-        <a href="#" className="text-[var(--primary-dark)] hover:text-[var(--primary-darker)]">
-          Ecommerce - 10 Minute App
-        </a>
+        Copyright © {new Date().getFullYear()}. Developed By{" "}
+        <span className="text-[var(--primary-dark)] hover:text-[var(--primary-darker)]"><AppName /></span>
       </div>
     </div>
   );

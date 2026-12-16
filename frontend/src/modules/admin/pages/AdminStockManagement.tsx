@@ -1,3 +1,4 @@
+import AppName from "@/components/AppName";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Html5Qrcode } from "html5-qrcode";
@@ -200,7 +201,7 @@ export default function AdminStockManagement() {
   const [isSavingProduct, setIsSavingProduct] = useState(false);
   const [selectedProductIdsForShare, setSelectedProductIdsForShare] = useState<Set<string>>(new Set());
 
-  const LIVE_BASE_URL = "https://Ecommerce.today";
+  const LIVE_BASE_URL = window.location.origin;
   const buildLiveProductUrl = (productId: string) => `${LIVE_BASE_URL}/product/${productId}`;
 
   useEffect(() => {
@@ -1266,7 +1267,7 @@ export default function AdminStockManagement() {
     try {
       if (navigator.share) {
         const data: ShareData = {
-          title: "Ecommerce Product",
+          title: document.title || "Product",
           text,
           ...(singleUrl ? { url: singleUrl } : {}),
         };
@@ -2370,10 +2371,8 @@ export default function AdminStockManagement() {
 
       {/* Footer */}
       <footer className="text-center py-4 text-sm text-neutral-600 border-t border-neutral-200 bg-white">
-        Copyright © 2025. Developed By{" "}
-        <a href="#" className="text-[var(--primary-color)] hover:underline">
-          Ecommerce - 10 Minute App
-        </a>
+        Copyright © {new Date().getFullYear()}. Developed By{" "}
+        <span className="text-[var(--primary-color)] hover:underline"><AppName /></span>
       </footer>
 
 

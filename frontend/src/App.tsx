@@ -105,7 +105,6 @@ const SellerSupport = lazy(() => import("./modules/seller/pages/SellerSupport"))
 const SellerWalletTransactions = lazy(() => import("./modules/seller/pages/SellerWalletTransactions"));
 const SellerWithdrawalRequests = lazy(() => import("./modules/seller/pages/SellerWithdrawalRequests"));
 const SellerSalesReport = lazy(() => import("./modules/seller/pages/SellerSalesReport"));
-const SellerReturnRequest = lazy(() => import("./modules/seller/pages/SellerReturnRequest"));
 const SellerAccountSettings = lazy(() => import("./modules/seller/pages/SellerAccountSettings"));
 const SellerLogin = lazy(() => import("./modules/seller/pages/SellerLogin"));
 const SellerSignUp = lazy(() => import("./modules/seller/pages/SellerSignUp"));

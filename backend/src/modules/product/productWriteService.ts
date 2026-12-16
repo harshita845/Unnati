@@ -277,9 +277,13 @@ export class ProductWriteService {
     if (!sellerId) return null;
 
     const escaped = name.replace(/\s+/g, " ").replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+");
+    // Same seller, category, sub category and name. Without the sub category, items that share a
+    // name across sub categories (a CPVC and a UPVC "REDUCING BUSH-20x15", with their own SKU and
+    // price) were folded into the first one and the second was never created.
     const existing = await Product.findOne({
       seller: sellerId,
       category: normalized.category,
+      ...((normalized as any).subcategory ? { subcategory: (normalized as any).subcategory } : {}),
       productName: new RegExp(`^\\s*${escaped}\\s*$`, "i"),
     });
     if (!existing) return null;

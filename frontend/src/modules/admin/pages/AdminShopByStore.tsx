@@ -1,3 +1,5 @@
+import { downloadCsv } from "../../../utils/shareLink";
+import AppName from "@/components/AppName";
 import { useState, useEffect } from "react";
 import { uploadImage } from "../../../services/api/uploadService";
 import {
@@ -436,8 +438,14 @@ export default function AdminShopByStore() {
 
 
 
+  // Downloads the stores currently listed (search applied) as a CSV file
   const handleExport = () => {
-    setUploadError("Export functionality will be implemented soon.");
+    if (filteredStores.length === 0) return setUploadError("Nothing to export");
+    downloadCsv(
+      `shop-by-store-${new Date().toISOString().slice(0, 10)}`,
+      ["Store ID", "Name", "Products", "Image", "Active"],
+      filteredStores.map((s: any) => [s.storeId || s._id, s.name, s.products?.length || 0, s.image || "", s.isActive === false ? "No" : "Yes"])
+    );
   };
 
   return (
@@ -1041,10 +1049,8 @@ export default function AdminShopByStore() {
 
       {/* Footer */}
       <div className="text-center text-sm text-neutral-500 py-4">
-        Copyright © 2025. Developed By{" "}
-        <a href="#" className="text-[var(--primary-dark)] hover:text-[var(--primary-darker)]">
-          Ecommerce - 10 Minute App
-        </a>
+        Copyright © {new Date().getFullYear()}. Developed By{" "}
+        <span className="text-[var(--primary-dark)] hover:text-[var(--primary-darker)]"><AppName /></span>
       </div>
     </div>
   );

@@ -1,3 +1,4 @@
+import { useAppName } from "@/components/AppName";
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '../../../context/ToastContext';
@@ -37,6 +38,7 @@ interface PurchaseReportEntry {
 }
 
 const SellerPurchaseReport: React.FC = () => {
+  const appName = useAppName();
   const [entries, setEntries] = useState<PurchaseReportEntry[]>([]);
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
   const [editMode, setEditMode] = useState(false);
@@ -236,7 +238,7 @@ const SellerPurchaseReport: React.FC = () => {
         </head>
         <body>
           <div class="header">
-            <h1>Ecommerce Purchase Inward</h1>
+            <h1>${appName} Purchase Inward</h1>
             </div>
           <div class="meta">
             <div class="meta-box">

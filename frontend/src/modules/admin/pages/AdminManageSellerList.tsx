@@ -1,3 +1,4 @@
+import AppName from "@/components/AppName";
 import { useState, useEffect } from 'react';
 import { getAllSellers, updateSellerStatus, deleteSeller, Seller as SellerType, updateSeller, updateSellerEnabled } from '../../../services/api/sellerService';
 
@@ -967,8 +968,8 @@ export default function AdminManageSellerList() {
 
             {/* Footer */}
             <footer className="text-center py-4 text-sm text-neutral-600 border-t border-neutral-200 bg-white">
-                Copyright © 2025. Developed By{' '}
-                <a href="#" className="text-[var(--primary-color)] hover:underline">Ecommerce - 10 Minute App</a>
+                Copyright © {new Date().getFullYear()}. Developed By{' '}
+                <span className="text-[var(--primary-color)] hover:underline"><AppName /></span>
             </footer>
 
             {/* Categories Modal */}

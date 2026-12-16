@@ -6,6 +6,15 @@ import { getHelpSupport } from '../../../services/api/delivery/deliveryService';
 import { useLiveTick } from '../../../utils/liveData';
 
 // Icon mapping helper
+/** tel: / mailto: link for a support contact saved in admin settings */
+const contactHref = (option: any): string => {
+  const value = String(option?.value || '').trim();
+  if (!value) return '';
+  if (option?.icon === 'email' || value.includes('@')) return `mailto:${value}`;
+  if (option?.icon === 'phone' || /^[+\d\s-]{6,}$/.test(value)) return `tel:${value.replace(/[^+\d]/g, '')}`;
+  return '';
+};
+
 const getIcon = (iconName: string) => {
   // You can use the same SVG logic or import shared icons
   if (iconName === 'phone') return '📞'; // Simplified for brevity in this example, or use SVG
@@ -87,13 +96,13 @@ export default function DeliveryHelp() {
           </div>
           <div className="divide-y divide-neutral-200">
             {contacts.map((option, index) => (
-              <div key={index} className="p-4 flex items-center justify-between">
+              <a key={index} href={contactHref(option) || undefined} className="p-4 flex items-center justify-between hover:bg-neutral-50">
                 <div>
                   <p className="text-neutral-900 text-sm font-medium mb-1">{option.label}</p>
                   <p className="text-neutral-500 text-xs">{option.value}</p>
                 </div>
                 <div className="text-2xl">{getIcon(option.icon)}</div>
-              </div>
+              </a>
             ))}
           </div>
         </div>
@@ -114,7 +123,13 @@ export default function DeliveryHelp() {
         </div>
 
         {/* Support Button */}
-        <button className="w-full mt-4 bg-orange-500 text-white rounded-xl py-3 font-semibold hover:bg-orange-600 transition-colors shadow-md active:scale-[0.98]">
+        <button
+          onClick={() => {
+            const first = contacts.map(contactHref).find(Boolean);
+            if (first) window.location.href = first;
+            else navigate('/delivery/support');
+          }}
+          className="w-full mt-4 bg-orange-500 text-white rounded-xl py-3 font-semibold hover:bg-orange-600 transition-colors shadow-md active:scale-[0.98]">
           Contact Support
         </button>
       </div>

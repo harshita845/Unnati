@@ -1,3 +1,4 @@
+import AppName from "@/components/AppName";
 import { useState, useEffect, useMemo } from "react";
 import {
   getCategories,
@@ -631,7 +632,7 @@ export default function AdminCategory() {
       {/* Footer */}
       <div className="text-center py-6 text-xs text-neutral-500 border-t border-neutral-200 mt-auto bg-white">
         <div className="max-w-7xl mx-auto px-4">
-           Copyright © 2025. Developed By <span className="font-semibold text-[var(--primary-color)]">Ecommerce - 10 Minute App</span>
+           Copyright © {new Date().getFullYear()}. Developed By <span className="font-semibold text-[var(--primary-color)]"><AppName /></span>
         </div>
       </div>
 

@@ -1,3 +1,4 @@
+import AppName from "@/components/AppName";
 import { useState, useEffect, useMemo } from 'react';
 import { useReloadOnReturnRequests } from '../../../utils/requestEvents';
 import { Link } from 'react-router-dom';
@@ -851,7 +852,7 @@ export default function SellerReturnRequests() {
       {/* Footer */}
       <footer className="text-center py-6">
         <p className="text-sm text-neutral-500">
-          Copyright © 2025. Developed By <Link to="/seller" className="text-[var(--primary-dark)] hover:text-[var(--primary-darker)] font-medium hover:underline">Ecommerce</Link>
+          Copyright © {new Date().getFullYear()}. Developed By <Link to="/seller" className="text-[var(--primary-dark)] hover:text-[var(--primary-darker)] font-medium hover:underline"><AppName /></Link>
         </p>
       </footer>
     </motion.div>

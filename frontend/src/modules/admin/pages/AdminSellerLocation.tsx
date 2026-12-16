@@ -1,3 +1,4 @@
+import AppName from "@/components/AppName";
 import { useState, useEffect } from 'react';
 import { getAllSellers, Seller as SellerType } from '../../../services/api/sellerService';
 import SellerServiceMap from '../components/SellerServiceMap';
@@ -270,10 +271,8 @@ export default function AdminSellerLocation() {
 
       {/* Footer */}
       <div className="text-center text-sm text-neutral-500 py-4">
-        Copyright © 2025. Developed By{' '}
-        <a href="#" className="text-[var(--primary-color)] hover:text-[var(--primary-dark)]">
-          Ecommerce - 10 Minute App
-        </a>
+        Copyright © {new Date().getFullYear()}. Developed By{' '}
+        <span className="text-[var(--primary-color)] hover:text-[var(--primary-dark)]"><AppName /></span>
       </div>
     </div>
   );

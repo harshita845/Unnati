@@ -116,7 +116,7 @@ export default function AdminFeaturedDeal() {
                                 onClick={() => !isSelected && handleAddProduct(p)}
                                 className={`p-3 border-b flex items-center gap-3 cursor-pointer transition-colors ${isSelected ? 'bg-[var(--primary-color)]/10 opacity-70 cursor-not-allowed' : 'hover:bg-[var(--primary-color)]/5'}`}
                             >
-                                <img src={p.mainImage || p.imageUrl || 'https://via.placeholder.com/40'} className="w-12 h-12 object-cover rounded bg-white border" alt="" />
+                                <img src={p.mainImage || p.imageUrl || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="%23eeeeee"/></svg>'} className="w-12 h-12 object-cover rounded bg-white border" alt="" />
                                 <div className="flex-1">
                                     <p className="font-medium text-sm text-gray-800 line-clamp-1">{p.productName || p.name}</p>
                                     <div className="flex items-center gap-2 mt-0.5">

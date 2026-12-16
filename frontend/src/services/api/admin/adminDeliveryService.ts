@@ -262,3 +262,45 @@ export const getDeliveryBoyCashCollections = async (
   );
   return response.data;
 };
+
+/**
+ * Rider fund transfers: the admin adds to (Credit) or takes from (Debit) a rider's earnings balance.
+ */
+export interface FundTransfer {
+  _id: string;
+  deliveryBoy: { _id: string; name: string; mobile: string } | null;
+  amount: number;
+  type: "Credit" | "Debit";
+  method: "Cash" | "Online";
+  openingBalance: number;
+  closingBalance: number;
+  message?: string;
+  date: string;
+  createdAt: string;
+}
+
+export const getFundTransfers = async (params?: {
+  deliveryBoy?: string;
+  method?: string;
+  type?: string;
+  from?: string;
+  to?: string;
+  search?: string;
+  page?: number;
+  limit?: number;
+}): Promise<ApiResponse<FundTransfer[]> & { pagination?: { page: number; limit: number; total: number; pages: number } }> => {
+  const response = await api.get("/admin/delivery/fund-transfers", { params });
+  return response.data;
+};
+
+export const createFundTransfer = async (data: {
+  deliveryBoy: string;
+  amount: number;
+  type: "Credit" | "Debit";
+  method: "Cash" | "Online";
+  message?: string;
+  date?: string;
+}): Promise<ApiResponse<FundTransfer>> => {
+  const response = await api.post<ApiResponse<FundTransfer>>("/admin/delivery/fund-transfers", data);
+  return response.data;
+};

@@ -1,3 +1,4 @@
+import { useAppName } from "@/components/AppName";
 import React, { useState, useEffect, useRef } from 'react';
 import { currentBillerName } from '../../../utils/posBiller';
 import { flushSync, createPortal } from 'react-dom';
@@ -180,6 +181,7 @@ const SelectedCustomerCard = ({ customer }: { customer: Customer }) => {
 };
 
 const AdminPOSOrders = () => {
+  const appName = useAppName();
    const [searchParams] = useSearchParams();
    const editOrderId = searchParams.get('edit');
   const navigate = useNavigate();
@@ -259,339 +261,6 @@ const AdminPOSOrders = () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
-
-  const DUMMY_POS_CART_ITEMS: CartItem[] = [
-    {
-      _id: 'dummy_pos_item_1',
-      productName: 'CAPITAL BULUBUL NANO RS20',
-      price: 20,
-      compareAtPrice: 20,
-      qty: 6,
-      rackNumber: 'Rack-101',
-      storageLocation: {
-        city: 'Mumbai',
-        warehouse: 'Mumbai Central Warehouse (MC-01)',
-        room: 'Room A',
-        rackNumber: 'Rack-101'
-      },
-      stock: 50,
-      sku: 'CAP-BUL-NANO-20',
-      description: '',
-      category: 'Default',
-      seller: '',
-      galleryImages: [],
-      publish: true,
-      popular: false,
-      dealOfDay: false,
-      status: 'Active',
-      isReturnable: true,
-      tags: [],
-      requiresApproval: false,
-      totalAllowedQuantity: 10,
-      galleryImageUrls: [],
-      variations: []
-    } as any,
-    {
-      _id: 'dummy_pos_item_2',
-      productName: 'CAPITAL BULBUL KHUTI RS20',
-      price: 150,
-      compareAtPrice: 160,
-      qty: 1,
-      rackNumber: 'Rack-205',
-      storageLocation: {
-        city: 'Mumbai',
-        warehouse: 'Andheri Warehouse (AW-02)',
-        room: 'Room C',
-        rackNumber: 'Rack-205'
-      },
-      stock: 20,
-      sku: 'CAP-BUL-KHUTI-20',
-      description: '',
-      category: 'Hardware',
-      seller: '',
-      galleryImages: [],
-      publish: true,
-      popular: false,
-      dealOfDay: false,
-      status: 'Active',
-      isReturnable: true,
-      tags: [],
-      requiresApproval: false,
-      totalAllowedQuantity: 10,
-      galleryImageUrls: [],
-      variations: []
-    } as any,
-    {
-      _id: 'dummy_pos_item_3',
-      productName: 'CAPITAL BULBUL SUPER RS50',
-      price: 50,
-      compareAtPrice: 50,
-      qty: 1,
-      rackNumber: 'Rack-102',
-      storageLocation: {
-        city: 'Delhi',
-        warehouse: 'Okhla Warehouse (OW-01)',
-        room: 'Room B',
-        rackNumber: 'Rack-102'
-      },
-      stock: 35,
-      sku: 'CAP-BUL-SUPER-50',
-      description: '',
-      category: 'Electronics',
-      seller: '',
-      galleryImages: [],
-      publish: true,
-      popular: false,
-      dealOfDay: false,
-      status: 'Active',
-      isReturnable: true,
-      tags: [],
-      requiresApproval: false,
-      totalAllowedQuantity: 10,
-      galleryImageUrls: [],
-      variations: []
-    } as any,
-    {
-      _id: 'dummy_pos_item_4',
-      productName: 'CAPITAL BULBUL CLASSIC RS10',
-      price: 10,
-      compareAtPrice: 10,
-      qty: 2,
-      rackNumber: 'Rack-105',
-      storageLocation: {
-        city: 'Delhi',
-        warehouse: 'Okhla Warehouse (OW-01)',
-        room: 'Room D',
-        rackNumber: 'Rack-105'
-      },
-      stock: 100,
-      sku: 'CAP-BUL-CLASSIC-10',
-      description: '',
-      category: 'Default',
-      seller: '',
-      galleryImages: [],
-      publish: true,
-      popular: false,
-      dealOfDay: false,
-      status: 'Active',
-      isReturnable: true,
-      tags: [],
-      requiresApproval: false,
-      totalAllowedQuantity: 10,
-      galleryImageUrls: [],
-      variations: []
-    } as any,
-    {
-      _id: 'dummy_pos_item_5',
-      productName: 'CAPITAL BULBUL GOLD RS100',
-      price: 90,
-      compareAtPrice: 100,
-      qty: 1,
-      rackNumber: 'Rack-201',
-      storageLocation: {
-        city: 'Mumbai',
-        warehouse: 'Mumbai Central Warehouse (MC-01)',
-        room: 'Room A',
-        rackNumber: 'Rack-201'
-      },
-      stock: 15,
-      sku: 'CAP-BUL-GOLD-100',
-      description: '',
-      category: 'Hardware',
-      seller: '',
-      galleryImages: [],
-      publish: true,
-      popular: false,
-      dealOfDay: false,
-      status: 'Active',
-      isReturnable: true,
-      tags: [],
-      requiresApproval: false,
-      totalAllowedQuantity: 10,
-      galleryImageUrls: [],
-      variations: []
-    } as any,
-    {
-      _id: 'dummy_pos_item_6',
-      productName: 'CAPITAL BULBUL MINI RS5',
-      price: 5,
-      compareAtPrice: 5,
-      qty: 10,
-      rackNumber: 'Rack-108',
-      storageLocation: {
-        city: 'Delhi',
-        warehouse: 'Okhla Warehouse (OW-01)',
-        room: 'Room B',
-        rackNumber: 'Rack-108'
-      },
-      stock: 200,
-      sku: 'CAP-BUL-MINI-5',
-      description: '',
-      category: 'Default',
-      seller: '',
-      galleryImages: [],
-      publish: true,
-      popular: false,
-      dealOfDay: false,
-      status: 'Active',
-      isReturnable: true,
-      tags: [],
-      requiresApproval: false,
-      totalAllowedQuantity: 10,
-      galleryImageUrls: [],
-      variations: []
-    } as any,
-    {
-      _id: 'dummy_pos_item_7',
-      productName: 'CAPITAL BULBUL PRIME RS40',
-      price: 35,
-      compareAtPrice: 40,
-      qty: 2,
-      rackNumber: 'Rack-302',
-      storageLocation: {
-        city: 'Mumbai',
-        warehouse: 'Andheri Warehouse (AW-02)',
-        room: 'Room C',
-        rackNumber: 'Rack-302'
-      },
-      stock: 40,
-      sku: 'CAP-BUL-PRIME-40',
-      description: '',
-      category: 'Electronics',
-      seller: '',
-      galleryImages: [],
-      publish: true,
-      popular: false,
-      dealOfDay: false,
-      status: 'Active',
-      isReturnable: true,
-      tags: [],
-      requiresApproval: false,
-      totalAllowedQuantity: 10,
-      galleryImageUrls: [],
-      variations: []
-    } as any,
-    {
-      _id: 'dummy_pos_item_8',
-      productName: 'CAPITAL BULBUL ULTRA RS150',
-      price: 140,
-      compareAtPrice: 150,
-      qty: 1,
-      rackNumber: 'Rack-401',
-      storageLocation: {
-        city: 'Mumbai',
-        warehouse: 'Mumbai Central Warehouse (MC-01)',
-        room: 'Room D',
-        rackNumber: 'Rack-401'
-      },
-      stock: 10,
-      sku: 'CAP-BUL-ULTRA-150',
-      description: '',
-      category: 'Hardware',
-      seller: '',
-      galleryImages: [],
-      publish: true,
-      popular: false,
-      dealOfDay: false,
-      status: 'Active',
-      isReturnable: true,
-      tags: [],
-      requiresApproval: false,
-      totalAllowedQuantity: 10,
-      galleryImageUrls: [],
-      variations: []
-    } as any,
-    {
-      _id: 'dummy_pos_item_9',
-      productName: 'CAPITAL BULBUL MAX RS200',
-      price: 180,
-      compareAtPrice: 200,
-      qty: 1,
-      rackNumber: 'Rack-110',
-      storageLocation: {
-        city: 'Delhi',
-        warehouse: 'Okhla Warehouse (OW-01)',
-        room: 'Room E',
-        rackNumber: 'Rack-110'
-      },
-      stock: 25,
-      sku: 'CAP-BUL-MAX-200',
-      description: '',
-      category: 'Electronics',
-      seller: '',
-      galleryImages: [],
-      publish: true,
-      popular: false,
-      dealOfDay: false,
-      status: 'Active',
-      isReturnable: true,
-      tags: [],
-      requiresApproval: false,
-      totalAllowedQuantity: 10,
-      galleryImageUrls: [],
-      variations: []
-    } as any,
-    {
-      _id: 'dummy_pos_item_10',
-      productName: 'CAPITAL BULBUL SLIM RS15',
-      price: 15,
-      compareAtPrice: 15,
-      qty: 5,
-      rackNumber: 'Rack-112',
-      storageLocation: {
-        city: 'Delhi',
-        warehouse: 'Okhla Warehouse (OW-01)',
-        room: 'Room F',
-        rackNumber: 'Rack-112'
-      },
-      stock: 80,
-      sku: 'CAP-BUL-SLIM-15',
-      description: '',
-      category: 'Default',
-      seller: '',
-      galleryImages: [],
-      publish: true,
-      popular: false,
-      dealOfDay: false,
-      status: 'Active',
-      isReturnable: true,
-      tags: [],
-      requiresApproval: false,
-      totalAllowedQuantity: 10,
-      galleryImageUrls: [],
-      variations: []
-    } as any,
-    {
-      _id: 'dummy_pos_item_11',
-      productName: 'CAPITAL BULBUL PRO RS80',
-      price: 75,
-      compareAtPrice: 80,
-      qty: 1,
-      rackNumber: 'Rack-208',
-      storageLocation: {
-        city: 'Mumbai',
-        warehouse: 'Andheri Warehouse (AW-02)',
-        room: 'Room A',
-        rackNumber: 'Rack-208'
-      },
-      stock: 30,
-      sku: 'CAP-BUL-PRO-80',
-      description: '',
-      category: 'Hardware',
-      seller: '',
-      galleryImages: [],
-      publish: true,
-      popular: false,
-      dealOfDay: false,
-      status: 'Active',
-      isReturnable: true,
-      tags: [],
-      requiresApproval: false,
-      totalAllowedQuantity: 10,
-      galleryImageUrls: [],
-      variations: []
-    } as any,
-  ];
 
   // Multi-Bill State
   const [bills, setBills] = useState<Bill[]>(() => {
@@ -5992,13 +5661,6 @@ const AdminPOSOrders = () => {
             />
           </div>
           <div className="flex-1 overflow-y-auto bg-gray-50 p-3">
-            <div className="bg-white rounded-xl border border-gray-200 px-3 py-2 flex items-center justify-between mb-3">
-              <label className="flex items-center gap-2 text-sm text-gray-700">
-                <input type="checkbox" defaultChecked />
-                Include Products from BF Inventory
-              </label>
-              <button className="rounded-full px-3 py-1 text-sm bg-[#f3ecff] text-[#7a6ea4]">More</button>
-            </div>
 
             {purchaseSearchLoading ? (
               <div className="flex justify-center py-12">
@@ -6619,7 +6281,7 @@ const AdminPOSOrders = () => {
                 {/* Header */}
                 <div className="bg-[#f3f4f6] px-5 pt-5 pb-2">
                    <div className="flex justify-between items-center mb-4">
-                       <h2 className="text-lg font-bold tracking-widest text-slate-800 uppercase">{posBillSettings?.shopName || 'Ecommerce Store'}</h2>
+                       <h2 className="text-lg font-bold tracking-widest text-slate-800 uppercase">{posBillSettings?.shopName || appName}</h2>
                        <button onClick={() => setShowSuccessModal(false)} className="bg-black text-white px-3 py-1 rounded-full text-[10px] font-bold">Close</button>
                    </div>
 
@@ -6679,9 +6341,9 @@ const AdminPOSOrders = () => {
                    )}
 
                    <div className="text-center mb-4">
-                        <button className="bg-[#f3f4f6] border border-gray-300 rounded-full px-4 py-1.5 text-[9px] font-bold text-gray-500 tracking-wider shadow-sm uppercase">
+                        <span className="inline-block bg-[#f3f4f6] border border-gray-300 rounded-full px-4 py-1.5 text-[9px] font-bold text-gray-500 tracking-wider shadow-sm uppercase">
                            [ STATUS: {lastBillDetails.isQuotation ? 'QUOTATION' : (lastBillDetails.isPaid ? 'PAID' : 'PENDING')} - {lastBillDetails.paymentMethod || paymentMethod} ]
-                       </button>
+                       </span>
                    </div>
                 </div>
 

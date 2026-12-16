@@ -227,7 +227,7 @@ export default function DeliveryLogin() {
 
             {/* Footer Text */}
             <p className="mt-4 text-[9px] sm:text-[10px] text-neutral-500 text-center max-w-sm leading-tight">
-              By continuing, you agree to Ecommerce's Terms of Service and Privacy Policy
+              By continuing, you agree to our Terms of Service and Privacy Policy
             </p>
           </div>
         </div>

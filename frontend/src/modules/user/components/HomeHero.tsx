@@ -827,7 +827,7 @@ export default function HomeHero({ activeTab = 'all', onTabChange }: HomeHeroPro
                   <div className="p-1">
                     <img src={config?.appLogo || "/assets/unnati_logo.png"} className="h-7 w-auto object-contain rounded-md" alt="Logo" />
                   </div>
-                  <span className="text-sm font-bold text-neutral-800">{config?.appName || 'Ecommerce Stores'}</span>
+                  <span className="text-sm font-bold text-neutral-800">{config?.appName || 'Unnati'}</span>
                 </div>
                 <button
                   onClick={() => setIsMenuOpen(false)}

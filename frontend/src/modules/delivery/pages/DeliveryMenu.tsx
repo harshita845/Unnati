@@ -175,7 +175,7 @@ export default function DeliveryMenu() {
           </div>
         ) : (
           <div className="bg-white rounded-xl p-8 min-h-[400px] flex items-center justify-center shadow-sm border border-neutral-200">
-            <p className="text-neutral-500 text-sm">Menu options coming soon</p>
+            <p className="text-neutral-500 text-sm">No menu options available</p>
           </div>
         )}
       </div>

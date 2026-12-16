@@ -163,7 +163,7 @@ const SellerAttributeSetup = () => {
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
                 </div>
-                <button className="w-full sm:w-auto px-6 py-2 bg-[var(--primary-color)] text-white rounded hover:bg-[var(--primary-dark)] transition-colors font-medium text-sm text-center">
+                <button onClick={() => fetchAttributes()} className="w-full sm:w-auto px-6 py-2 bg-[var(--primary-color)] text-white rounded hover:bg-[var(--primary-dark)] transition-colors font-medium text-sm text-center">
                     Search
                 </button>
             </div>

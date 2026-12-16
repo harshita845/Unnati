@@ -23,8 +23,8 @@ interface SellerOption {
   sellerName: string;
 }
 
-const DUMMY_SELLERS: SellerOption[] = [];
-const DUMMY_TRANSACTIONS: Transaction[] = [];
+
+
 
 export default function AdminSellerTransaction() {
   // Reload quietly when another app changes this data

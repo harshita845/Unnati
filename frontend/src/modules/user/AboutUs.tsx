@@ -1,9 +1,17 @@
 import { useNavigate } from 'react-router-dom';
 import { useAppContext } from '../../context/AppContext';
+import { useEffect, useState } from 'react';
+import { getPublicStats, PublicStats } from '../../services/api/appPagesService';
 
 export default function AboutUs() {
     const navigate = useNavigate();
     const { config } = useAppContext();
+    // Real counts from the database (live products, approved sellers, customers)
+    const [stats, setStats] = useState<PublicStats | null>(null);
+    useEffect(() => {
+        getPublicStats().then(setStats).catch(() => setStats(null));
+    }, []);
+    const count = (n?: number) => (typeof n === 'number' ? n.toLocaleString('en-IN') : '—');
 
     return (
         <div className="pb-24 md:pb-8 bg-[var(--brand-cream,#FDF9F2)] min-h-screen">
@@ -71,16 +79,16 @@ export default function AboutUs() {
                     </p>
                     <div className="grid grid-cols-2 gap-3">
                         <div className="bg-white rounded-2xl p-4 border border-[var(--brand-border,#E9E2D3)] shadow-sm">
-                            <div className="font-price text-2xl font-bold text-[var(--brand-green,#236B34)] mb-1">10K+</div>
+                            <div className="font-price text-2xl font-bold text-[var(--brand-green,#236B34)] mb-1">{count(stats?.products)}</div>
                             <div className="text-xs text-[var(--brand-ink-muted,#5B6B60)]">Products</div>
                         </div>
                         <div className="bg-white rounded-2xl p-4 border border-[var(--brand-border,#E9E2D3)] shadow-sm">
-                            <div className="font-price text-2xl font-bold text-[var(--brand-green,#236B34)] mb-1">500+</div>
+                            <div className="font-price text-2xl font-bold text-[var(--brand-green,#236B34)] mb-1">{count(stats?.sellers)}</div>
                             <div className="text-xs text-[var(--brand-ink-muted,#5B6B60)]">Sellers</div>
                         </div>
                         <div className="bg-white rounded-2xl p-4 border border-[var(--brand-border,#E9E2D3)] shadow-sm">
-                            <div className="font-price text-2xl font-bold text-[var(--brand-green,#236B34)] mb-1">50K+</div>
-                            <div className="text-xs text-[var(--brand-ink-muted,#5B6B60)]">Happy Customers</div>
+                            <div className="font-price text-2xl font-bold text-[var(--brand-green,#236B34)] mb-1">{count(stats?.customers)}</div>
+                            <div className="text-xs text-[var(--brand-ink-muted,#5B6B60)]">Customers</div>
                         </div>
                         <div className="bg-white rounded-2xl p-4 border border-[var(--brand-border,#E9E2D3)] shadow-sm">
                             <div className="font-price text-2xl font-bold text-[var(--brand-green,#236B34)] mb-1">24/7</div>

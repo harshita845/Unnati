@@ -1,3 +1,4 @@
+import { useAppName } from "@/components/AppName";
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '../../../context/ToastContext';
@@ -6,6 +7,7 @@ import { getSellerPurchaseEntries as apiGetSellerPurchaseEntries } from '../../.
 import { useLiveReload } from '../../../utils/liveData';
 
 const SellerPOSQuotations: React.FC = () => {
+  const appName = useAppName();
   const navigate = useNavigate();
   const { showToast } = useToast();
   const [quotations, setQuotations] = useState<PurchaseEntryRecord[]>([]);
@@ -91,8 +93,9 @@ const SellerPOSQuotations: React.FC = () => {
     const printWindow = window.open('', '_blank');
     if (!printWindow) return;
 
-    let shopName = 'Ecommerce Agri & Seeds';
-    let shopAddress = 'Nagda, Madhya Pradesh, India - 454001';
+    // Shop name and address come from Bill Settings; until those are saved the app name is shown
+    let shopName = appName;
+    let shopAddress = '';
     let shopPhone = '';
     try {
       const rawSettings = localStorage.getItem('seller_bill_settings');

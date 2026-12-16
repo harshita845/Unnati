@@ -1,3 +1,4 @@
+import AppName from "@/components/AppName";
 import { useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import DeliveryHeader from '../components/DeliveryHeader';
@@ -96,8 +97,8 @@ export default function DeliveryAbout() {
                 />
               </svg>
             </div>
-            <h3 className="text-neutral-900 text-xl font-semibold mb-1">Delivery App</h3>
-            <p className="text-neutral-500 text-sm">Version 1.0.0</p>
+            <h3 className="text-neutral-900 text-xl font-semibold mb-1"><AppName /> Delivery</h3>
+            <p className="text-neutral-500 text-sm">Version {__APP_VERSION__}</p>
           </div>
         </div>
 
@@ -108,7 +109,7 @@ export default function DeliveryAbout() {
           </div>
           <div className="p-4">
             <p className="text-neutral-600 text-sm leading-relaxed mb-4">
-              Delivery App is a comprehensive platform designed to help delivery partners manage their orders efficiently,
+              <AppName /> Delivery is a comprehensive platform designed to help delivery partners manage their orders efficiently,
               track earnings, and provide excellent service to customers.
             </p>
             <p className="text-neutral-600 text-sm leading-relaxed">
@@ -126,22 +127,22 @@ export default function DeliveryAbout() {
           <div className="divide-y divide-neutral-200">
             <div className="p-4 flex justify-between items-center">
               <p className="text-neutral-500 text-sm">Version</p>
-              <p className="text-neutral-900 text-sm font-medium">1.0.0</p>
+              <p className="text-neutral-900 text-sm font-medium">{__APP_VERSION__}</p>
             </div>
             <div className="p-4 flex justify-between items-center">
               <p className="text-neutral-500 text-sm">Build</p>
-              <p className="text-neutral-900 text-sm font-medium">2025.12.05</p>
+              <p className="text-neutral-900 text-sm font-medium">{__BUILD_DATE__.replace(/-/g, ".")}</p>
             </div>
             <div className="p-4 flex justify-between items-center">
               <p className="text-neutral-500 text-sm">Platform</p>
-              <p className="text-neutral-900 text-sm font-medium">Mobile</p>
+              <p className="text-neutral-900 text-sm font-medium">{/Android/i.test(navigator.userAgent) ? "Android" : /iPhone|iPad/i.test(navigator.userAgent) ? "iOS" : "Web"}</p>
             </div>
           </div>
         </div>
 
         {/* Copyright */}
         <div className="mt-6 text-center">
-          <p className="text-neutral-400 text-xs">© 2025 Ecommerce - 10 Minute App. All rights reserved.</p>
+          <p className="text-neutral-400 text-xs">© {new Date().getFullYear()} <AppName />. All rights reserved.</p>
         </div>
       </div>
       <DeliveryBottomNav />

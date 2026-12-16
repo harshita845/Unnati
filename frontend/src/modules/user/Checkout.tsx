@@ -1,3 +1,4 @@
+import AppName from "@/components/AppName";
 import { useMemo, useState, useEffect } from 'react';
 import { useNavigate, useLocation as useRouterLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -1897,7 +1898,7 @@ export default function Checkout() {
               </button>
             </div>
 
-            {/* Made with love by Ecommerce */}
+            {/* Made with love by the app */}
             <div className="w-full flex flex-col items-center justify-center pt-2">
               <div className="flex items-center gap-1.5 text-neutral-500">
                 <span className="text-[10px] md:text-xs font-medium">Made with</span>
@@ -1909,7 +1910,7 @@ export default function Checkout() {
                   ❤️
                 </motion.span>
                 <span className="text-[10px] md:text-xs font-medium">by</span>
-                <span className="text-[10px] md:text-xs font-semibold text-[var(--customer-primary-dark)]">Ecommerce</span>
+                <span className="text-[10px] md:text-xs font-semibold text-[var(--customer-primary-dark)]"><AppName /></span>
               </div>
             </div>
 
@@ -2023,7 +2024,7 @@ export default function Checkout() {
               <div>
                 <h3 className="font-bold text-neutral-900 mb-1.5 md:mb-2">Contact Support</h3>
                 <p>
-                  For any cancellation requests or queries, please contact our customer support team at support@Ecommerce.com or call +91-XXXXX-XXXXX
+                  For any cancellation requests or queries, please contact our customer support team{config.contactEmail ? ` at ${config.contactEmail}` : ''}{config.contactPhone ? ` or call ${config.contactPhone}` : ''}.
                 </p>
               </div>
             </div>

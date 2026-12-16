@@ -246,7 +246,7 @@ export const updateAdminBillSettings = asyncHandler(
 
     if (!settings) {
       settings = await AppSettings.create({
-        appName: "Ecommerce",
+        appName: "Unnati",
         contactEmail: "admin@ecommerce.com",
         contactPhone: "1234567890",
         billSettings,

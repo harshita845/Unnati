@@ -111,22 +111,16 @@ export function hasMultipleVariants(product: Product | null | undefined): boolea
   return normalizeCustomerVariations(product).length > 1;
 }
 
-const DUMMY_IMAGES = [
-  'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=600&q=80',
-  'https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=600&q=80',
-  'https://images.unsplash.com/photo-1543083503-087771d347c8?auto=format&fit=crop&w=600&q=80',
-  'https://images.unsplash.com/photo-1506084868230-bb9d95c24759?auto=format&fit=crop&w=600&q=80',
-  'https://images.unsplash.com/photo-1608686207856-001b95cf60ca?auto=format&fit=crop&w=600&q=80',
-];
+// A product saved without any photo shows a plain grey tile (it used to show a random stock photo,
+// which looked like a real picture of the product)
+const NO_IMAGE =
+  'data:image/svg+xml;utf8,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300"><rect width="300" height="300" fill="#f3f4f6"/><path d="M110 120h80v60h-80z" fill="none" stroke="#c7cbd1" stroke-width="6"/><circle cx="130" cy="140" r="8" fill="#c7cbd1"/><path d="M115 175l25-22 18 15 14-10 18 17" fill="none" stroke="#c7cbd1" stroke-width="6"/></svg>'
+  );
 
-export function getDummyProductImage(productIdOrName: string): string {
-  if (!productIdOrName) return DUMMY_IMAGES[0];
-  let hash = 0;
-  for (let i = 0; i < productIdOrName.length; i++) {
-    hash = productIdOrName.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const index = Math.abs(hash) % DUMMY_IMAGES.length;
-  return DUMMY_IMAGES[index];
+export function getDummyProductImage(_productIdOrName?: string): string {
+  return NO_IMAGE;
 }
 
 export function getProductCardImage(product: Product | null | undefined): string {

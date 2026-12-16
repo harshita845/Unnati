@@ -829,9 +829,11 @@ export const getSubCategories = asyncHandler(
     const sort: any = {};
     sort[sortBy as string] = sortOrder === "desc" ? -1 : 1;
 
+    // Plain objects: spreading a mongoose document below (to add the product count) lost every field
     const legacySubcategories = await SubCategory.find(subQuery)
       .populate("category", "name")
-      .sort(sort);
+      .sort(sort)
+      .lean();
 
     // 2. Fetch hierarchical subcategories from Category model (where parentId matches categoryId)
     const catQuery: any = {};
@@ -888,10 +890,24 @@ export const updateSubCategory = asyncHandler(
     const { id } = req.params;
     const updateData = req.body;
 
-    const subcategory = await SubCategory.findByIdAndUpdate(id, updateData, {
+    let subcategory: any = await SubCategory.findByIdAndUpdate(id, updateData, {
       new: true,
       runValidators: true,
     }).populate("category", "name");
+
+    // Subcategories made in the category tree are child categories: only their position is changed here
+    // (Subcategory Order page); everything else about them is edited on the Category page.
+    if (!subcategory && updateData && Object.keys(updateData).length === 1 && "order" in updateData) {
+      const order = Number(updateData.order);
+      if (Number.isFinite(order)) {
+        const child: any = await Category.findOneAndUpdate(
+          { _id: id, parentId: { $ne: null } },
+          { $set: { order } },
+          { new: true }
+        ).lean();
+        if (child) subcategory = { ...child, category: child.parentId };
+      }
+    }
 
     if (!subcategory) {
       return res.status(404).json({

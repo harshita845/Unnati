@@ -8,7 +8,7 @@ export default function Footer() {
 
   // Use dynamic configuration from AppContext
   const appLogo = config?.appLogo || '/brand/unnati-logo.png';
-  const appName = config?.appName || 'Ecommerce Stores';
+  const appName = config?.appName || 'Unnati';
   // Contact details come from admin settings; a row is hidden when it isn't set
   const contactPhone = config?.contactPhone || '';
   const contactEmail = config?.contactEmail || '';

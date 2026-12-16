@@ -5,7 +5,7 @@ import dashboardRoutes from "./dashboardRoutes";
 import customerAuthRoutes from "./customerAuthRoutes";
 import deliveryRoutes from "./deliveryRoutes";
 import deliveryAuthRoutes from "./deliveryAuthRoutes";
-import fcmRoutes from "../modules/notification/routes/fcmRoutes";
+import fcmRoutes, { fcmTokenAliasRouter } from "../modules/notification/routes/fcmRoutes";
 
 // ... (other imports)
 import { authenticate, requireUserType } from "../middleware/auth";
@@ -142,12 +142,13 @@ import customerFreeGiftRoutes from "./customerFreeGiftRoutes";
 router.use("/customer/free-gift-rules", customerFreeGiftRoutes);
 
 // Public Config Route
-import { getPublicFAQs, getPublicPolicy } from "../modules/customer/controllers/appPagesController";
+import { getPublicFAQs, getPublicStats, getPublicPolicy } from "../modules/customer/controllers/appPagesController";
 import { getPublicConfig } from "../modules/customer/controllers/customerConfigController";
 import { getAvailableCities } from "../modules/customer/controllers/customerHomeController";
 router.get("/customer/config/public", getPublicConfig);
 router.get("/customer/config", getPublicConfig);
 router.get("/customer/faqs", getPublicFAQs);
+router.get("/customer/stats", getPublicStats);
 router.get("/customer/policy/:type", getPublicPolicy);
 router.get("/customer/cities", getAvailableCities);
 
@@ -289,5 +290,6 @@ router.use("/flash-deals", flashDealRoutes);
 
 // Notification routes
 router.use("/notification", fcmRoutes);
+router.use("/fcm-tokens", fcmTokenAliasRouter);
 
 export default router;

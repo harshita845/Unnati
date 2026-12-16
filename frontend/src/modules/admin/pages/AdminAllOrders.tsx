@@ -1,3 +1,4 @@
+import AppName from "@/components/AppName";
 import { useState, useMemo, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
@@ -1032,10 +1033,8 @@ export default function AdminAllOrders() {
 
       {/* Footer */}
       <div className="text-center py-4 text-xs sm:text-sm text-neutral-600">
-        Copyright © 2025. Developed By{" "}
-        <Link to="/" className="text-[var(--primary-color)] hover:text-[var(--primary-dark)]">
-          Ecommerce - 10 Minute App
-        </Link>
+        Copyright © {new Date().getFullYear()}. Developed By{" "}
+        <Link to="/" className="text-[var(--primary-color)] hover:text-[var(--primary-dark)]"><AppName /></Link>
       </div>
     </div>
   );

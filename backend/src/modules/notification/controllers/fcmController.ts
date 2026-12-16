@@ -42,14 +42,15 @@ export const saveFCMToken = async (req: Request, res: Response, next: NextFuncti
       return res.status(400).json({ success: false, message: 'Invalid user type' });
     }
 
-    const allowedPlatforms = ['web', 'app', 'android', 'ios'];
-    if (platform && !allowedPlatforms.includes(platform)) {
+    const allowedPlatforms = ['web', 'app', 'android', 'ios', 'mobile'];
+    if (platform && !allowedPlatforms.includes(String(platform).toLowerCase())) {
       return res.status(400).json({ success: false, message: 'Invalid platform' });
     }
 
     // Default to 'web' if not specified, or validate strictly if required
     // Mapping: 'web' -> fcmToken, others ('app', 'android', 'ios') -> fcmTokenMobile
-    const isMobile = ['app', 'android', 'ios'].includes(platform);
+    // 'mobile' is what the Flutter (APK) apps send
+    const isMobile = ['app', 'android', 'ios', 'mobile'].includes(String(platform || '').toLowerCase());
     const updateField = isMobile ? { fcmTokenMobile: token } : { fcmToken: token };
     console.log(`💾 [BACKEND] Updating ${inferredUserType} (${userId}) with ${platform || 'web'} token`);
 
@@ -66,7 +67,11 @@ export const saveFCMToken = async (req: Request, res: Response, next: NextFuncti
     await Model.updateMany({ _id: { $ne: userId }, [field]: token }, { $unset: { [field]: 1 } });
 
     console.log('✅ [BACKEND] FCM token saved successfully in DB');
-    res.status(200).json({ success: true, message: 'FCM token saved successfully' });
+    res.status(200).json({
+      success: true,
+      message: isMobile ? 'Mobile FCM token saved successfully' : 'FCM token saved successfully',
+      data: { ownerType: inferredUserType, ownerId: String(userId), platform: isMobile ? 'mobile' : 'web' },
+    });
   } catch (error) {
     console.error('🔥 [BACKEND] Error in saveFCMToken:', error);
     next(error);

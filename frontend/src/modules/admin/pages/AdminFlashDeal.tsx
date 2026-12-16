@@ -347,7 +347,7 @@ export default function AdminFlashDeal() {
                                     className={`p-3 border-b border-neutral-50 flex items-center gap-3 cursor-pointer transition-all ${isSelected ? 'bg-neutral-50 opacity-40 cursor-not-allowed' : 'hover:bg-[var(--primary-color)]/5'}`}
                                 >
                                     <div className="w-12 h-12 flex-shrink-0 bg-white border border-neutral-100 rounded-lg overflow-hidden">
-                                        <img src={p.mainImage || p.imageUrl || 'https://via.placeholder.com/40'} className="w-full h-full object-contain" alt="" />
+                                        <img src={p.mainImage || p.imageUrl || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="%23eeeeee"/></svg>'} className="w-full h-full object-contain" alt="" />
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <p className="font-bold text-sm text-gray-800 line-clamp-1">{p.productName || p.name}</p>

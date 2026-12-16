@@ -36,3 +36,8 @@ export const useAppPolicy = (type: 'customer' | 'delivery') => {
   }, [type, liveTick]);
   return { policy, loading };
 };
+
+export interface PublicStats { products: number; sellers: number; customers: number }
+/** Real counts for the About Us page */
+export const getPublicStats = async (): Promise<PublicStats | null> =>
+  (await api.get('/customer/stats')).data.data || null;

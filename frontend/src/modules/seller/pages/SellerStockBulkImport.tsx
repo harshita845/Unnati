@@ -1,3 +1,4 @@
+import { readProductSheet } from "../../../utils/importSheet";
 import React, { useState, useRef, useEffect } from "react";
 import axios from "axios";
 import * as XLSX from "xlsx";
@@ -290,11 +291,8 @@ export default function SellerStockBulkImport({
       };
 
       // Initial parse to check header structure
-      let json = XLSX.utils.sheet_to_json<any>(sheet);
-
-      if (json.length > 0 && isHeaderLikeRow(json[0])) {
-        json = XLSX.utils.sheet_to_json(sheet, { range: 1 });
-      }
+      // Finds the header line (merging the template's second header line) and returns the product rows
+      const json: any[] = readProductSheet(sheet);
 
       const cleaned = json.filter((r) => !isHeaderLikeRow(r));
       setPreviewData(cleaned);
@@ -525,7 +523,7 @@ export default function SellerStockBulkImport({
     uploadInFlightRef.current = true;
     const apiBase =
       import.meta.env.VITE_API_BASE_URL ||
-      (import.meta.env.DEV ? "/api/v1" : "https://api.Ecommerce.today/api/v1");
+      "/api/v1";
 
     setUploading(true);
     setImportFailures([]);
@@ -840,15 +838,23 @@ export default function SellerStockBulkImport({
               );
             }
 
+            const categoryIdFinal = isValidObjectIdString(rawData.categoryId) ? rawData.categoryId : undefined;
+            // "2. Sub Cat" and "23. Brand" are usually names: the server looks them up (sub category under
+            // this row's category) and reports any name it can't find, which is shown after the import.
+            const cellText = (v: unknown) => {
+              const t = String(v ?? "").trim();
+              return t && t !== "-" ? t : undefined;
+            };
+            const subcategoryIdFinal = categoryIdFinal ? cellText(rawData.subcategoryId) : undefined;
+            const brandIdFinal = cellText(rawData.brandId);
+
             const productPayload: CreateProductData = {
                 ...rawWithoutVariations,
                 productName: productNameFinal,
-                categoryId: isValidObjectIdString(rawData.categoryId) ? rawData.categoryId : undefined,
-                subcategoryId: isValidObjectIdString(rawData.subcategoryId)
-                  ? rawData.subcategoryId
-                  : undefined,
+                categoryId: categoryIdFinal,
+                subcategoryId: subcategoryIdFinal,
                 subSubCategoryId: rawData.subSubCategoryId,
-                brandId: isValidObjectIdString(rawData.brandId) ? rawData.brandId : undefined,
+                brandId: brandIdFinal,
                 // Bulk-imported products should appear active immediately.
                 // Active unless the sheet says Inactive / Draft in "39. Status"
                 publish: (rawData as any).publish !== false,

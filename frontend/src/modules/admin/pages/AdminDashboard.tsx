@@ -1,3 +1,4 @@
+import AppName from "@/components/AppName";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import DashboardCard from "../components/DashboardCard";
@@ -655,12 +656,12 @@ export default function AdminDashboard() {
           <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
             <div>
               <p className="text-sm font-semibold text-neutral-900">
-                <span className="font-bold">www.Ecommerce.com</span> URL is available
+                Your store is live at <span className="font-bold">{window.location.host}</span>
               </p>
             </div>
-            <button className="px-6 py-2 rounded-full border-2 border-[var(--primary-color)] text-[var(--primary-color)] text-sm font-bold hover:bg-[var(--primary-color)]/5 transition-colors whitespace-nowrap">
-              Connect domain
-            </button>
+            <a href={storeLink || window.location.origin} target="_blank" rel="noopener noreferrer" className="px-6 py-2 rounded-full border-2 border-[var(--primary-color)] text-[var(--primary-color)] text-sm font-bold hover:bg-[var(--primary-color)]/5 transition-colors whitespace-nowrap">
+              Open store
+            </a>
           </div>
         </div>
       </div>
@@ -1214,10 +1215,8 @@ export default function AdminDashboard() {
 
       {/* Footer */}
       <div className="text-center text-sm text-neutral-500 py-4">
-        Copyright © 2025. Developed By{" "}
-        <a href="#" className="text-[var(--primary-color)] hover:text-[var(--primary-dark)]">
-          Ecommerce - 10 Minute App
-        </a>
+        Copyright © {new Date().getFullYear()}. Developed By{" "}
+        <span className="text-[var(--primary-color)] hover:text-[var(--primary-dark)]"><AppName /></span>
       </div>
     </div>
   );

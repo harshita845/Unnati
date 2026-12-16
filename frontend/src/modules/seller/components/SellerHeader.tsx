@@ -106,7 +106,7 @@ export default function SellerHeader({ onMenuClick, isSidebarOpen }: SellerHeade
           >
             <img
               src={config?.appLogo || "/assets/unnati_logo.png"}
-              alt={config?.appName || "Ecommerce"}
+              alt={config?.appName || "Unnati"}
               className="h-8 w-auto object-contain cursor-pointer"
               style={{ maxWidth: '160px' }}
             />
