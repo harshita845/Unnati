@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import Attribute from "../../../models/Attribute";
+import { escapeRegex } from "../../../utils/escapeRegex";
 
 export const createAttribute = async (req: Request, res: Response) => {
   try {
@@ -19,7 +20,7 @@ export const getAttributes = async (req: Request, res: Response) => {
     const { search } = req.query;
     let query = {};
     if (search) {
-      query = { name: { $regex: search, $options: "i" } };
+      query = { name: { $regex: escapeRegex(search), $options: "i" } };
     }
     const attributes = await Attribute.find(query).sort({ createdAt: -1 });
     res.status(200).json({ success: true, data: attributes });

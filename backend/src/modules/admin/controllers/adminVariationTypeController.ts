@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import VariationType from "../../../models/VariationType";
+import { escapeRegex } from "../../../utils/escapeRegex";
 
 export const createVariationType = async (req: Request, res: Response) => {
   try {
@@ -19,7 +20,7 @@ export const getVariationTypes = async (req: Request, res: Response) => {
     const { search } = req.query;
     let query: any = { createdBy: "Admin" };
     if (search) {
-      query = { ...query, name: { $regex: search, $options: "i" } };
+      query = { ...query, name: { $regex: escapeRegex(search), $options: "i" } };
     }
     const variationTypes = await VariationType.find(query).sort({ createdAt: -1 });
     res.status(200).json({ success: true, data: variationTypes });

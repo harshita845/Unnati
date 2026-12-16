@@ -40,6 +40,7 @@ import {
 } from "../../../services/phonepeService";
 import { completePosOnlinePayment } from "../../pos/completePosOnlinePayment";
 import { notifyOrderStatus, notifyRiderAssigned } from "../../../services/orderPushService";
+import { escapeRegex } from "../../../utils/escapeRegex";
 
 function tryParseSearchDate(searchStr: string): { start: Date; end: Date } | null {
   const trimmed = searchStr.trim();
@@ -336,7 +337,7 @@ export const getPOSOrders = asyncHandler(
     }
 
     if (search) {
-      const searchRegex = { $regex: search as string, $options: "i" };
+      const searchRegex = { $regex: escapeRegex(search), $options: "i" };
       query.$and = query.$and || [];
       query.$and.push({
         $or: [
@@ -1269,14 +1270,14 @@ export const getReturnRequests = asyncHandler(
     if (search) {
       // Find orders matching search first
       const orders = await Order.find({
-        orderNumber: { $regex: search as string, $options: "i" },
+        orderNumber: { $regex: escapeRegex(search), $options: "i" },
       }).select("_id");
       const orderIds = orders.map((o) => o._id);
 
       query.$or = [
         { order: { $in: orderIds } },
-        { reason: { $regex: search as string, $options: "i" } },
-        { description: { $regex: search as string, $options: "i" } },
+        { reason: { $regex: escapeRegex(search), $options: "i" } },
+        { description: { $regex: escapeRegex(search), $options: "i" } },
       ];
     }
 

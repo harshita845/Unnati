@@ -12,6 +12,7 @@ import {
 } from "../../../services/phonepeService";
 
 import Order from "../../../models/Order";
+import { escapeRegex } from "../../../utils/escapeRegex";
 
 /**
  * Get all customers with credit info
@@ -36,8 +37,8 @@ export const getCreditCustomers = asyncHandler(async (req: Request, res: Respons
 
     if (search) {
         query.$or = [
-            { name: { $regex: search, $options: "i" } },
-            { phone: { $regex: search, $options: "i" } }
+            { name: { $regex: escapeRegex(search), $options: "i" } },
+            { phone: { $regex: escapeRegex(search), $options: "i" } }
         ];
     }
 

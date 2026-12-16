@@ -74,6 +74,7 @@ import { withPosImage } from "../../product/variantHelpers";
 import { resolveReferenceNames } from "../../product/referenceResolver";
 import { attachListNames } from "../../product/listNames";
 import { toDetail, toListItem, toListItems } from "../../product/productReadMapper";
+import { escapeRegex } from "../../../utils/escapeRegex";
 
 // ==================== Category Controllers ====================
 
@@ -297,7 +298,7 @@ export const getCategories = asyncHandler(
 
     const query: any = {};
     if (search) {
-      query.name = { $regex: search as string, $options: "i" };
+      query.name = { $regex: escapeRegex(search), $options: "i" };
     }
     if (parentId !== undefined) {
       if (parentId === "null" || parentId === null || parentId === "") {
@@ -823,7 +824,7 @@ export const getSubCategories = asyncHandler(
       subQuery.category = categoryId;
     }
     if (search) {
-      subQuery.name = { $regex: search as string, $options: "i" };
+      subQuery.name = { $regex: escapeRegex(search), $options: "i" };
     }
 
     const sort: any = {};
@@ -844,7 +845,7 @@ export const getSubCategories = asyncHandler(
     }
 
     if (search) {
-      catQuery.name = { $regex: search as string, $options: "i" };
+      catQuery.name = { $regex: escapeRegex(search), $options: "i" };
     }
 
     const hierarchicalCategories = await Category.find(catQuery)
@@ -997,7 +998,7 @@ export const getBrands = asyncHandler(async (req: Request, res: Response) => {
 
   const query: any = {};
   if (search) {
-    query.name = { $regex: search as string, $options: "i" };
+    query.name = { $regex: escapeRegex(search), $options: "i" };
   }
 
   const brands = await Brand.find(query).sort({ name: 1 });
@@ -1210,7 +1211,7 @@ export const getProducts = asyncHandler(async (req: Request, res: Response) => {
   }
 
   if (search && (search as string).trim()) {
-    const searchRegex = new RegExp((search as string).trim(), "i");
+    const searchRegex = new RegExp(escapeRegex(search), "i");
 
     const [matchingCategories, matchingSubCategories, matchingBrands, matchingSellers] = await Promise.all([
       Category.find({ name: searchRegex }).select("_id").lean(),
@@ -1713,7 +1714,7 @@ export const getPOSProducts = asyncHandler(
     const query: any = { status: "Active" };
 
     if (search) {
-        const searchRegex = new RegExp(search as string, "i");
+        const searchRegex = new RegExp(escapeRegex(search), "i");
         query.$or = [
             { productName: searchRegex },
             { sku: searchRegex },

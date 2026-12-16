@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { asyncHandler } from "../../../utils/asyncHandler";
 import Cart from "../../../models/Cart";
+import { escapeRegex } from "../../../utils/escapeRegex";
 
 /**
  * Get all abandoned carts with filters
@@ -58,9 +59,9 @@ export const getAbandonedCarts = asyncHandler(
         pipeline.push({
             $match: {
                 $or: [
-                    { "customerInfo.name": { $regex: search as string, $options: "i" } },
-                    { "customerInfo.phone": { $regex: search as string, $options: "i" } },
-                    { "customerInfo.email": { $regex: search as string, $options: "i" } }
+                    { "customerInfo.name": { $regex: escapeRegex(search), $options: "i" } },
+                    { "customerInfo.phone": { $regex: escapeRegex(search), $options: "i" } },
+                    { "customerInfo.email": { $regex: escapeRegex(search), $options: "i" } }
                 ]
             }
         });

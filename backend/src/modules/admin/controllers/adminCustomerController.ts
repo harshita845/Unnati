@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { asyncHandler } from "../../../utils/asyncHandler";
 import Customer from "../../../models/Customer";
 import Order from "../../../models/Order";
+import { escapeRegex } from "../../../utils/escapeRegex";
 
 /**
  * Get all customers with filters
@@ -42,10 +43,10 @@ export const getAllCustomers = asyncHandler(
 
     if (search) {
       query.$or = [
-        { name: { $regex: search as string, $options: "i" } },
-        { email: { $regex: search as string, $options: "i" } },
-        { phone: { $regex: search as string, $options: "i" } },
-        { refCode: { $regex: search as string, $options: "i" } },
+        { name: { $regex: escapeRegex(search), $options: "i" } },
+        { email: { $regex: escapeRegex(search), $options: "i" } },
+        { phone: { $regex: escapeRegex(search), $options: "i" } },
+        { refCode: { $regex: escapeRegex(search), $options: "i" } },
       ];
     }
 

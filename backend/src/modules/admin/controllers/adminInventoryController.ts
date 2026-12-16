@@ -12,6 +12,7 @@ import "../../../models/Category";
 import "../../../models/Brand";
 import "../../../models/Seller";
 import "../../../models/Tax";
+import { escapeRegex } from "../../../utils/escapeRegex";
 
 const parseQuotationRowId = (
   rowId: string
@@ -124,7 +125,7 @@ export const getStockSummary = asyncHandler(
     }
 
     if (search) {
-      const searchRegex = { $regex: search as string, $options: "i" };
+      const searchRegex = { $regex: escapeRegex(search), $options: "i" };
       query.$or = [
         { productName: searchRegex },
         { sku: searchRegex },
@@ -291,7 +292,7 @@ export const getStockBalanceSummary = asyncHandler(
     }
 
     if (search) {
-      const searchRegex = { $regex: search as string, $options: "i" };
+      const searchRegex = { $regex: escapeRegex(search), $options: "i" };
       query.$or = [
         { productName: searchRegex },
         { sku: searchRegex },
@@ -432,7 +433,7 @@ export const getLowStockSummary = asyncHandler(
       if (dateTo) matchQuery.createdAt.$lte = new Date(dateTo as string);
     }
 
-    const searchRegex = search ? new RegExp(search as string, "i") : null;
+    const searchRegex = search ? new RegExp(escapeRegex(search), "i") : null;
 
     const pipeline: any[] = [
       { $match: matchQuery },
@@ -591,7 +592,7 @@ export const getOutOfStockSummary = asyncHandler(
       if (dateTo) matchQuery.createdAt.$lte = new Date(dateTo as string);
     }
 
-    const searchRegex = search ? new RegExp(search as string, "i") : null;
+    const searchRegex = search ? new RegExp(escapeRegex(search), "i") : null;
 
     const pipeline: any[] = [
       { $match: matchQuery },
@@ -743,7 +744,7 @@ export const getLossSummary = asyncHandler(
       if (dateTo) matchQuery.date.$lte = new Date(dateTo as string);
     }
 
-    const searchRegex = search ? new RegExp(search as string, "i") : null;
+    const searchRegex = search ? new RegExp(escapeRegex(search), "i") : null;
 
     const pipeline: any[] = [
       { $match: matchQuery },
@@ -975,7 +976,7 @@ export const getGSTSalesReport = asyncHandler(
     const limitNum = parseInt(limit as string);
     const skip = (pageNum - 1) * limitNum;
 
-    const searchRegex = search ? new RegExp(search as string, "i") : null;
+    const searchRegex = search ? new RegExp(escapeRegex(search), "i") : null;
     const normalizeDate = (value: any) => {
       if (!value) return "";
       const date = new Date(value);
@@ -1262,7 +1263,7 @@ export const getPaymentReport = asyncHandler(
     const limitNum = parseInt(limit as string);
     const skip = (pageNum - 1) * limitNum;
 
-    const searchRegex = search ? new RegExp(search as string, "i") : null;
+    const searchRegex = search ? new RegExp(escapeRegex(search), "i") : null;
 
     const matchQuery: any = {
       // Scope: hide seller-created POS orders from the admin payment report.

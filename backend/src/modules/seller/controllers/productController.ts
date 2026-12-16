@@ -17,6 +17,7 @@ import { resolveReferenceNames } from "../../product/referenceResolver";
 import { attachListNames, attachSubcategories } from "../../product/listNames";
 import { toDetail, toListItems } from "../../product/productReadMapper";
 import { notifyContentUpdated } from "../../../socket/socketService";
+import { escapeRegex } from "../../../utils/escapeRegex";
 
 /** Excel / bulk import often sends category or brand *names*; only valid 24-char hex IDs may be cast to ObjectId. */
 function isValidObjectIdString(id: unknown): boolean {
@@ -146,7 +147,7 @@ export const getProducts = asyncHandler(async (req: Request, res: Response) => {
 
   // Search filter
   if (search && (search as string).trim()) {
-    const searchRegex = new RegExp((search as string).trim(), "i");
+    const searchRegex = new RegExp(escapeRegex(search), "i");
 
     const [matchingCategories, matchingSubCategories, matchingBrands] = await Promise.all([
       Category.find({ name: searchRegex }).select("_id").lean(),

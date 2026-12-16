@@ -5,6 +5,7 @@ import WithdrawRequest from '../../../models/WithdrawRequest';
 import OrderItem from '../../../models/OrderItem';
 import { asyncHandler } from '../../../utils/asyncHandler';
 import mongoose from 'mongoose';
+import { escapeRegex } from "../../../utils/escapeRegex";
 
 /**
  * Get seller's wallet statistics
@@ -69,8 +70,8 @@ export const getTransactions = asyncHandler(async (req: Request, res: Response) 
     const term = (searchQuery || search) as string;
     if (term) {
         query.$or = [
-            { description: { $regex: term, $options: 'i' } },
-            { reference: { $regex: term, $options: 'i' } }
+            { description: { $regex: escapeRegex(term), $options: 'i' } },
+            { reference: { $regex: escapeRegex(term), $options: 'i' } }
         ];
     }
 
@@ -119,7 +120,7 @@ export const getWithdrawalRequests = asyncHandler(async (req: Request, res: Resp
     if (status && status !== 'All') query.status = status;
 
     if (search) {
-        query.remarks = { $regex: search, $options: 'i' };
+        query.remarks = { $regex: escapeRegex(search), $options: 'i' };
     }
 
     if (fromDate || toDate) {

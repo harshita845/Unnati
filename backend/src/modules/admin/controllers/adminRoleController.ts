@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { asyncHandler } from "../../../utils/asyncHandler";
 import Role from "../../../models/Role";
+import { escapeRegex } from "../../../utils/escapeRegex";
 
 /**
  * Get all roles
@@ -19,7 +20,7 @@ export const getRoles = asyncHandler(async (req: Request, res: Response) => {
 
     // Search filter
     if (search) {
-        query.name = { $regex: search, $options: "i" };
+        query.name = { $regex: escapeRegex(search), $options: "i" };
     }
 
     // Type filter

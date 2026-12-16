@@ -3,6 +3,7 @@ import Category from "../../../models/Category";
 import SubCategory from "../../../models/SubCategory";
 import Product from "../../../models/Product";
 import { asyncHandler } from "../../../utils/asyncHandler";
+import { escapeRegex } from "../../../utils/escapeRegex";
 
 /**
  * Get all categories (parent categories only by default)
@@ -21,7 +22,7 @@ export const getCategories = asyncHandler(
 
     // Search filter
     if (search) {
-      query.name = { $regex: search, $options: "i" };
+      query.name = { $regex: escapeRegex(search), $options: "i" };
     }
 
     const categories = await Category.find(query)
@@ -149,7 +150,7 @@ export const getSubcategories = asyncHandler(
 
     // Build search query
     const searchQuery = search
-      ? { $regex: search as string, $options: "i" }
+      ? { $regex: escapeRegex(search), $options: "i" }
       : undefined;
 
     // 1. Get subcategories from new Category model (where parentId = category id)
@@ -344,7 +345,7 @@ export const getAllSubcategories = asyncHandler(
 
     // Search filter
     if (search) {
-      query.name = { $regex: search, $options: "i" };
+      query.name = { $regex: escapeRegex(search), $options: "i" };
     }
 
     // Pagination
@@ -444,7 +445,7 @@ export const getSubSubCategories = asyncHandler(
     }
 
     if (search) {
-      query.name = { $regex: search as string, $options: "i" };
+      query.name = { $regex: escapeRegex(search), $options: "i" };
     }
 
     const subSubCategories = await Category.find(query)

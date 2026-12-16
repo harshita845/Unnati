@@ -10,6 +10,7 @@ import WalletTransaction from "../../../models/WalletTransaction";
 import WithdrawRequest from "../../../models/WithdrawRequest";
 import Delivery from "../../../models/Delivery";
 import mongoose from "mongoose";
+import { escapeRegex } from "../../../utils/escapeRegex";
 
 /**
  * Get wallet transactions - Updated to be fully dynamic using WalletTransaction model
@@ -35,8 +36,8 @@ export const getWalletTransactions = asyncHandler(
     // Case-insensitive search on description or reference
     if (search) {
       query.$or = [
-        { description: { $regex: search, $options: "i" } },
-        { reference: { $regex: search, $options: "i" } }
+        { description: { $regex: escapeRegex(search), $options: "i" } },
+        { reference: { $regex: escapeRegex(search), $options: "i" } }
       ];
     }
 
@@ -112,8 +113,8 @@ export const getWithdrawalRequests = asyncHandler(
     if (search) {
       const sellers = await Seller.find({
         $or: [
-          { storeName: { $regex: search, $options: 'i' } },
-          { sellerName: { $regex: search, $options: 'i' } }
+          { storeName: { $regex: escapeRegex(search), $options: 'i' } },
+          { sellerName: { $regex: escapeRegex(search), $options: 'i' } }
         ]
       }).select('_id');
       query.sellerId = { $in: sellers.map(s => s._id) };
@@ -866,7 +867,7 @@ export const getSellerCommissions = asyncHandler(
 
     // If search is provided, we might need to find matching orders or products
     if (search) {
-      const searchRegex = { $regex: search as string, $options: "i" };
+      const searchRegex = { $regex: escapeRegex(search), $options: "i" };
 
       // Find orders matching search
       const orders = await Order.find({

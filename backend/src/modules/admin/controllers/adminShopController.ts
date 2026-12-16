@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { asyncHandler } from "../../../utils/asyncHandler";
 import Shop from "../../../models/Shop";
+import { escapeRegex } from "../../../utils/escapeRegex";
 
 /**
  * Create a new shop
@@ -66,8 +67,8 @@ export const getAllShops = asyncHandler(async (req: Request, res: Response) => {
     // Search filter
     if (search) {
         query.$or = [
-            { name: { $regex: search, $options: 'i' } },
-            { storeId: { $regex: search, $options: 'i' } },
+            { name: { $regex: escapeRegex(search), $options: 'i' } },
+            { storeId: { $regex: escapeRegex(search), $options: 'i' } },
         ];
     }
 

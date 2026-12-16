@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import mongoose from 'mongoose';
 import GSTReportEntry from '../../../models/GSTReportEntry';
 import SupplierLedger from '../../../models/SupplierLedger';
+import { escapeRegex } from "../../../utils/escapeRegex";
 
 // Whitelist of fields that can be updated via PATCH (inline-edit safe)
 const UPDATABLE_FIELDS = [
@@ -34,10 +35,10 @@ export const listGSTReport = async (req: Request, res: Response): Promise<void> 
 
         if (search) {
             query.$or = [
-                { supplierName: { $regex: search, $options: 'i' } },
-                { billNo: { $regex: search, $options: 'i' } },
-                { supplierGstNumber: { $regex: search, $options: 'i' } },
-                { itemCategory: { $regex: search, $options: 'i' } },
+                { supplierName: { $regex: escapeRegex(search), $options: 'i' } },
+                { billNo: { $regex: escapeRegex(search), $options: 'i' } },
+                { supplierGstNumber: { $regex: escapeRegex(search), $options: 'i' } },
+                { itemCategory: { $regex: escapeRegex(search), $options: 'i' } },
             ];
         }
 

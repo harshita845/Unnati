@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { asyncHandler } from "../../../utils/asyncHandler";
 import Coupon from "../../../models/Coupon";
 import { notifyContentUpdated } from "../../../socket/socketService";
+import { escapeRegex } from "../../../utils/escapeRegex";
 
 /**
  * Create a new coupon
@@ -100,8 +101,8 @@ export const getCoupons = asyncHandler(async (req: Request, res: Response) => {
   if (isActive !== undefined) query.isActive = isActive === "true";
   if (search) {
     query.$or = [
-      { code: { $regex: search as string, $options: "i" } },
-      { description: { $regex: search as string, $options: "i" } },
+      { code: { $regex: escapeRegex(search), $options: "i" } },
+      { description: { $regex: escapeRegex(search), $options: "i" } },
     ];
   }
 

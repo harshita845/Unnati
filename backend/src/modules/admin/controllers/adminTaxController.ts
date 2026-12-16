@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { asyncHandler } from "../../../utils/asyncHandler";
 import Tax from "../../../models/Tax";
+import { escapeRegex } from "../../../utils/escapeRegex";
 
 /**
  * Get all taxes
@@ -19,7 +20,7 @@ export const getTaxes = asyncHandler(async (req: Request, res: Response) => {
 
     // Search filter
     if (search) {
-        query.name = { $regex: search, $options: "i" };
+        query.name = { $regex: escapeRegex(search), $options: "i" };
     }
 
     // Status filter

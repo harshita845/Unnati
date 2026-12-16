@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { asyncHandler } from "../../../utils/asyncHandler";
 import Policy from "../../../models/Policy";
+import { escapeRegex } from "../../../utils/escapeRegex";
 
 /**
  * Create a new policy
@@ -41,9 +42,9 @@ export const getPolicies = asyncHandler(async (req: Request, res: Response) => {
     if (isActive !== undefined) query.isActive = isActive === "true";
     if (search) {
         query.$or = [
-            { title: { $regex: search as string, $options: "i" } },
-            { content: { $regex: search as string, $options: "i" } },
-            { version: { $regex: search as string, $options: "i" } },
+            { title: { $regex: escapeRegex(search), $options: "i" } },
+            { content: { $regex: escapeRegex(search), $options: "i" } },
+            { version: { $regex: escapeRegex(search), $options: "i" } },
         ];
     }
 

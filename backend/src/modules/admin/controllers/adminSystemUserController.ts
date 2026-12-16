@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { asyncHandler } from "../../../utils/asyncHandler";
 import Admin from "../../../models/Admin";
+import { escapeRegex } from "../../../utils/escapeRegex";
 
 /**
  * Get all system users (admins) with filters and pagination
@@ -26,10 +27,10 @@ export const getAllSystemUsers = asyncHandler(
     // Search filter
     if (search) {
       query.$or = [
-        { firstName: { $regex: search as string, $options: "i" } },
-        { lastName: { $regex: search as string, $options: "i" } },
-        { email: { $regex: search as string, $options: "i" } },
-        { mobile: { $regex: search as string, $options: "i" } },
+        { firstName: { $regex: escapeRegex(search), $options: "i" } },
+        { lastName: { $regex: escapeRegex(search), $options: "i" } },
+        { email: { $regex: escapeRegex(search), $options: "i" } },
+        { mobile: { $regex: escapeRegex(search), $options: "i" } },
       ];
     }
 

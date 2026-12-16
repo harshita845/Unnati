@@ -25,6 +25,7 @@ import {
 } from "../../product/variantHelpers";
 import { initiatePosOnlineOrderCore } from "../../pos/initiatePosOnlineOrder";
 import { completePosOnlinePayment } from "../../pos/completePosOnlinePayment";
+import { escapeRegex } from "../../../utils/escapeRegex";
 
 // ... existing code ...
 
@@ -46,7 +47,7 @@ export const getPOSProducts = asyncHandler(
     // query.seller = (req as any).user.userId;
 
     if (search) {
-        const searchRegex = new RegExp(search as string, "i");
+        const searchRegex = new RegExp(escapeRegex(search), "i");
         query.$or = [
             { productName: searchRegex },
             { sku: searchRegex },

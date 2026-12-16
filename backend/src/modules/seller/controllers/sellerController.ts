@@ -5,6 +5,7 @@ import { offloadInlineImages, InlineImageUploadError } from "../../../services/i
 import { asyncHandler } from "../../../utils/asyncHandler";
 import { resolveAllCategoryNamesForHeader } from "../../../utils/categoryHierarchy";
 import { notifyContentUpdated } from "../../../socket/socketService";
+import { escapeRegex } from "../../../utils/escapeRegex";
 
 /**
  * Get all sellers (Admin only)
@@ -20,10 +21,10 @@ export const getAllSellers = asyncHandler(
     }
     if (search) {
       query.$or = [
-        { sellerName: { $regex: search, $options: "i" } },
-        { storeName: { $regex: search, $options: "i" } },
-        { email: { $regex: search, $options: "i" } },
-        { mobile: { $regex: search, $options: "i" } },
+        { sellerName: { $regex: escapeRegex(search), $options: "i" } },
+        { storeName: { $regex: escapeRegex(search), $options: "i" } },
+        { email: { $regex: escapeRegex(search), $options: "i" } },
+        { mobile: { $regex: escapeRegex(search), $options: "i" } },
       ];
     }
 

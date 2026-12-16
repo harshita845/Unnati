@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import StorageLocation, { IStorageLocation } from "../../../models/StorageLocation";
+import { escapeRegex } from "../../../utils/escapeRegex";
 
 export const getStorageLocations = async (req: Request, res: Response) => {
   try {
@@ -13,11 +14,11 @@ export const getStorageLocations = async (req: Request, res: Response) => {
 
     if (search) {
       query.$or = [
-        { name: { $regex: search, $options: "i" } },
-        { city: { $regex: search, $options: "i" } },
-        { warehouse: { $regex: search, $options: "i" } },
-        { room: { $regex: search, $options: "i" } },
-        { rackNumber: { $regex: search, $options: "i" } },
+        { name: { $regex: escapeRegex(search), $options: "i" } },
+        { city: { $regex: escapeRegex(search), $options: "i" } },
+        { warehouse: { $regex: escapeRegex(search), $options: "i" } },
+        { room: { $regex: escapeRegex(search), $options: "i" } },
+        { rackNumber: { $regex: escapeRegex(search), $options: "i" } },
       ];
     }
 

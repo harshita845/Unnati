@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { asyncHandler } from "../../../utils/asyncHandler";
 import FAQ from "../../../models/FAQ";
+import { escapeRegex } from "../../../utils/escapeRegex";
 
 /**
  * Get all FAQs
@@ -21,8 +22,8 @@ export const getFAQs = asyncHandler(async (req: Request, res: Response) => {
     // Search filter
     if (search) {
         query.$or = [
-            { question: { $regex: search, $options: "i" } },
-            { answer: { $regex: search, $options: "i" } },
+            { question: { $regex: escapeRegex(search), $options: "i" } },
+            { answer: { $regex: escapeRegex(search), $options: "i" } },
         ];
     }
 

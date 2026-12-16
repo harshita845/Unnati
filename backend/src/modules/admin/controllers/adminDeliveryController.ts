@@ -3,6 +3,7 @@ import { asyncHandler } from "../../../utils/asyncHandler";
 import Delivery from "../../../models/Delivery";
 import DeliveryAssignment from "../../../models/DeliveryAssignment";
 import CashCollection from "../../../models/CashCollection";
+import { escapeRegex } from "../../../utils/escapeRegex";
 
 /**
  * The admin panel shows availability as "Available" / "Not Available"; the database keeps it as
@@ -101,10 +102,10 @@ export const getAllDeliveryBoys = asyncHandler(
     else if (available === "Not Available") query.isOnline = { $ne: true };
     if (search) {
       query.$or = [
-        { name: { $regex: search as string, $options: "i" } },
-        { mobile: { $regex: search as string, $options: "i" } },
-        { email: { $regex: search as string, $options: "i" } },
-        { address: { $regex: search as string, $options: "i" } },
+        { name: { $regex: escapeRegex(search), $options: "i" } },
+        { mobile: { $regex: escapeRegex(search), $options: "i" } },
+        { email: { $regex: escapeRegex(search), $options: "i" } },
+        { address: { $regex: escapeRegex(search), $options: "i" } },
       ];
     }
 

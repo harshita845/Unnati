@@ -8,6 +8,7 @@ import "../../../models/Category";
 import "../../../models/Brand";
 import "../../../models/Seller";
 import "../../../models/Tax";
+import { escapeRegex } from "../../../utils/escapeRegex";
 
 /**
  * Get Stock Summary Report for Seller
@@ -32,7 +33,7 @@ export const getStockSummary = asyncHandler(
     }
 
     if (search) {
-      const searchRegex = { $regex: search as string, $options: "i" };
+      const searchRegex = { $regex: escapeRegex(search), $options: "i" };
       query.$or = [
         { productName: searchRegex },
         { sku: searchRegex },
@@ -198,7 +199,7 @@ export const getStockBalanceSummary = asyncHandler(
     }
 
     if (search) {
-      const searchRegex = { $regex: search as string, $options: "i" };
+      const searchRegex = { $regex: escapeRegex(search), $options: "i" };
       query.$or = [
         { productName: searchRegex },
         { sku: searchRegex },
@@ -338,7 +339,7 @@ export const getLowStockSummary = asyncHandler(
       if (dateTo) matchQuery.createdAt.$lte = new Date(dateTo as string);
     }
 
-    const searchRegex = search ? new RegExp(search as string, "i") : null;
+    const searchRegex = search ? new RegExp(escapeRegex(search), "i") : null;
 
     const pipeline: any[] = [
       { $match: matchQuery },
@@ -494,7 +495,7 @@ export const getOutOfStockSummary = asyncHandler(
       if (dateTo) matchQuery.createdAt.$lte = new Date(dateTo as string);
     }
 
-    const searchRegex = search ? new RegExp(search as string, "i") : null;
+    const searchRegex = search ? new RegExp(escapeRegex(search), "i") : null;
 
     const pipeline: any[] = [
       { $match: matchQuery },
@@ -643,7 +644,7 @@ export const getLossSummary = asyncHandler(
       if (dateTo) matchQuery.date.$lte = new Date(dateTo as string);
     }
 
-    const searchRegex = search ? new RegExp(search as string, "i") : null;
+    const searchRegex = search ? new RegExp(escapeRegex(search), "i") : null;
 
     const pipeline: any[] = [
       { $match: matchQuery },

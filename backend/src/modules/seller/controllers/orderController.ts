@@ -17,6 +17,7 @@ import {
 import { notifyDeliveryBoysOfNewOrder } from "../../../services/orderNotificationService";
 import { getSocketIO } from "../../../socket/socketService";
 import { notifyOrderStatus } from "../../../services/orderPushService";
+import { escapeRegex } from "../../../utils/escapeRegex";
 
 // Dates are shown in Indian time, DD/MM/YYYY (en-US formatting showed 2 Oct as "10/02")
 const formatDateIN = (date?: Date | null) =>
@@ -92,9 +93,9 @@ export const getOrders = asyncHandler(
     // Search filter — wrap in $and to avoid overwriting the top-level $or
     if (search) {
       const searchOr = [
-        { orderNumber: { $regex: search, $options: "i" } },
-        { customerName: { $regex: search, $options: "i" } },
-        { customerPhone: { $regex: search, $options: "i" } },
+        { orderNumber: { $regex: escapeRegex(search), $options: "i" } },
+        { customerName: { $regex: escapeRegex(search), $options: "i" } },
+        { customerPhone: { $regex: escapeRegex(search), $options: "i" } },
       ];
       query.$and = [...(query.$and || []), { $or: searchOr }];
     }
@@ -474,10 +475,10 @@ export const getOnlineOrders = asyncHandler(
     // Search filter
     if (search) {
       query.$or = [
-        { orderNumber: { $regex: search, $options: "i" } },
-        { customerName: { $regex: search, $options: "i" } },
-        { customerPhone: { $regex: search, $options: "i" } },
-       // { 'deliveryAddress.phone': { $regex: search, $options: "i" } },
+        { orderNumber: { $regex: escapeRegex(search), $options: "i" } },
+        { customerName: { $regex: escapeRegex(search), $options: "i" } },
+        { customerPhone: { $regex: escapeRegex(search), $options: "i" } },
+       // { 'deliveryAddress.phone': { $regex: escapeRegex(search), $options: "i" } },
       ];
     }
 
@@ -568,9 +569,9 @@ export const getSellerPOSOrders = asyncHandler(
     // Search filter
     if (search) {
       query.$or = [
-        { orderNumber: { $regex: search, $options: "i" } },
-        { customerName: { $regex: search, $options: "i" } },
-        { customerPhone: { $regex: search, $options: "i" } },
+        { orderNumber: { $regex: escapeRegex(search), $options: "i" } },
+        { customerName: { $regex: escapeRegex(search), $options: "i" } },
+        { customerPhone: { $regex: escapeRegex(search), $options: "i" } },
       ];
     }
 

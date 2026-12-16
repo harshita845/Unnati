@@ -297,7 +297,7 @@ export const getProducts = async (req: Request, res: Response) => {
     }
 
     if (search) {
-      const searchRegex = { $regex: search as string, $options: "i" };
+      const searchRegex = { $regex: escapeRegex(String(search).trim()), $options: "i" };
       andConditions.push({
         $or: [
           { productName: searchRegex },

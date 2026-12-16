@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import SupplierLedger from '../../../models/SupplierLedger';
 import SupplierTransaction, { SupplierTransactionType } from '../../../models/SupplierTransaction';
 import mongoose from 'mongoose';
+import { escapeRegex } from "../../../utils/escapeRegex";
 
 export const getAllSuppliers = async (req: Request, res: Response): Promise<void> => {
     try {
@@ -16,8 +17,8 @@ export const getAllSuppliers = async (req: Request, res: Response): Promise<void
 
         if (search) {
             query.$or = [
-                { name: { $regex: search, $options: 'i' } },
-                { phone: { $regex: search, $options: 'i' } }
+                { name: { $regex: escapeRegex(search), $options: 'i' } },
+                { phone: { $regex: escapeRegex(search), $options: 'i' } }
             ];
         }
 
