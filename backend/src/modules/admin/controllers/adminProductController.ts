@@ -1146,6 +1146,7 @@ export const getProducts = asyncHandler(async (req: Request, res: Response) => {
     status,
     publish,
     redundant,
+    ids,
   } = req.query;
 
   const query: any = {};
@@ -1184,6 +1185,12 @@ export const getProducts = asyncHandler(async (req: Request, res: Response) => {
     }
 
     query._id = { $in: [...new Set(duplicateIds)] };
+  }
+
+  // Exactly these products (comma-separated ids), e.g. the ones saved in a deal
+  if (typeof ids === "string" && ids.trim()) {
+    const wanted = ids.split(",").map((id) => id.trim()).filter((id) => mongoose.isValidObjectId(id));
+    query.$and = [...(query.$and || []), { _id: { $in: wanted } }];
   }
 
   if (search && (search as string).trim()) {

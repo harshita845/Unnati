@@ -32,7 +32,7 @@ export default function AdminFlashDeal() {
             // Load selected product objects
             const ids = data.flashDealProductIds || [];
             if (ids.length > 0) {
-                 const res = await getProducts({ limit: 100 });
+                 const res = await getProducts({ ids: ids.join(','), limit: ids.length });
                  if (res.success && res.data) {
                      const allProducts = (res.data as any).products || res.data;
                      const found = allProducts.filter((p: any) => ids.includes(p._id || p.id));

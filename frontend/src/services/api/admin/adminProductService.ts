@@ -318,6 +318,8 @@ export interface GetProductsParams {
   status?: "Active" | "Inactive" | "Pending" | "Rejected";
   publish?: boolean;
   redundant?: boolean | string;
+  /** Comma-separated product ids: return exactly these products */
+  ids?: string;
 }
 
 export interface BulkImportProductsData {
