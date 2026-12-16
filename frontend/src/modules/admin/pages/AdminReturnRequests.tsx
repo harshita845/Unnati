@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { useReloadOnReturnRequests } from "../../../utils/requestEvents";
 import {
   getReturnRequests,
@@ -19,6 +20,7 @@ export default function AdminReturnRequests() {
   const [selectedDeliveryBoy, setSelectedDeliveryBoy] = useState("");
   // "approve" = first approval (rider optional: picked automatically); "reassign" = change the rider
   const [assignMode, setAssignMode] = useState<"approve" | "reassign">("approve");
+  const [viewRequest, setViewRequest] = useState<ReturnRequest | null>(null);
 
   useEffect(() => {
     fetchRequests();
@@ -218,7 +220,10 @@ export default function AdminReturnRequests() {
                            </button>
                        )}
                        {request.status !== 'Pending' && (
-                           <button className="px-3 py-1 bg-gray-100 text-gray-600 text-xs rounded hover:bg-gray-200 transition-colors">
+                           <button
+                              onClick={() => setViewRequest(request)}
+                              className="px-3 py-1 bg-gray-100 text-gray-600 text-xs rounded hover:bg-gray-200 transition-colors"
+                           >
                             View
                            </button>
                        )}
@@ -235,6 +240,129 @@ export default function AdminReturnRequests() {
           )}
         </div>
       </div>
+
+      {/* Details Modal */}
+      {viewRequest && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4"
+          onClick={() => setViewRequest(null)}
+        >
+          <div
+            className="bg-white rounded-xl shadow-xl max-w-lg w-full max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between px-6 py-4 border-b border-gray-100">
+              <div>
+                <h3 className="text-lg font-bold text-gray-900">{viewRequest.requestType || "Return"} request</h3>
+                <p className="text-xs text-gray-500">
+                  Order {viewRequest.orderNumber}
+                  {viewRequest.requestedAt && ` · ${new Date(viewRequest.requestedAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}`}
+                </p>
+              </div>
+              <button onClick={() => setViewRequest(null)} className="text-gray-400 hover:text-gray-600 text-2xl leading-none" aria-label="Close">
+                ×
+              </button>
+            </div>
+
+            <div className="px-6 py-4 space-y-4 text-sm">
+              <div className="flex gap-3 items-center">
+                {viewRequest.productImage && (
+                  <img src={viewRequest.productImage} alt="" className="h-14 w-14 rounded border object-cover" />
+                )}
+                <div>
+                  <div className="font-medium text-gray-900">{viewRequest.productName}</div>
+                  <div className="text-gray-500 text-xs">
+                    {viewRequest.variant ? `${viewRequest.variant} · ` : ""}Qty {viewRequest.quantity}
+                    {viewRequest.price ? ` × ₹${viewRequest.price}` : ""}
+                    {viewRequest.total ? ` = ₹${viewRequest.total}` : ""}
+                  </div>
+                </div>
+              </div>
+
+              <dl className="grid grid-cols-3 gap-x-3 gap-y-2">
+                <dt className="text-gray-500">Status</dt>
+                <dd className="col-span-2 font-medium text-gray-900">{viewRequest.status}</dd>
+                <dt className="text-gray-500">Customer</dt>
+                <dd className="col-span-2 text-gray-900">
+                  {viewRequest.userName}
+                  {viewRequest.userPhone && (
+                    <a href={`tel:${viewRequest.userPhone}`} className="block text-xs text-[var(--primary-dark)]">{viewRequest.userPhone}</a>
+                  )}
+                </dd>
+                <dt className="text-gray-500">Reason</dt>
+                <dd className="col-span-2 text-gray-900">{viewRequest.reason}</dd>
+                {viewRequest.description && (
+                  <>
+                    <dt className="text-gray-500">Details</dt>
+                    <dd className="col-span-2 text-gray-900 whitespace-pre-line">{viewRequest.description}</dd>
+                  </>
+                )}
+                {viewRequest.riderName && (
+                  <>
+                    <dt className="text-gray-500">Pickup rider</dt>
+                    <dd className="col-span-2 text-gray-900">
+                      {viewRequest.riderName}
+                      {viewRequest.riderPhone && (
+                        <a href={`tel:${viewRequest.riderPhone}`} className="block text-xs text-[var(--primary-dark)]">{viewRequest.riderPhone}</a>
+                      )}
+                    </dd>
+                  </>
+                )}
+                {viewRequest.rejectionReason && (
+                  <>
+                    <dt className="text-gray-500">Rejected because</dt>
+                    <dd className="col-span-2 text-red-700">{viewRequest.rejectionReason}</dd>
+                  </>
+                )}
+                {typeof viewRequest.refundAmount === "number" && viewRequest.refundAmount > 0 && (
+                  <>
+                    <dt className="text-gray-500">Refund</dt>
+                    <dd className="col-span-2 text-gray-900">₹{viewRequest.refundAmount}</dd>
+                  </>
+                )}
+                {viewRequest.processedAt && (
+                  <>
+                    <dt className="text-gray-500">Processed</dt>
+                    <dd className="col-span-2 text-gray-900">
+                      {new Date(viewRequest.processedAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
+                    </dd>
+                  </>
+                )}
+              </dl>
+
+              {viewRequest.images && viewRequest.images.length > 0 && (
+                <div>
+                  <div className="text-gray-500 mb-1">Customer photos</div>
+                  <div className="flex flex-wrap gap-2">
+                    {viewRequest.images.map((img) => (
+                      <a key={img} href={img} target="_blank" rel="noreferrer" title="Open photo">
+                        <img src={img} alt="Customer photo" className="h-20 w-20 rounded border object-cover" />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="flex gap-3 px-6 py-4 border-t border-gray-100">
+              {viewRequest.orderId && (
+                <Link
+                  to={`/admin/orders/${viewRequest.orderId}`}
+                  className="flex-1 text-center px-4 py-2 border rounded-lg text-gray-700 hover:bg-gray-50 font-medium"
+                >
+                  Open order
+                </Link>
+              )}
+              <button
+                onClick={() => setViewRequest(null)}
+                className="flex-1 px-4 py-2 bg-[var(--primary-dark)] text-white rounded-lg hover:bg-[var(--primary-darker)] font-medium"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Assign Modal */}
       {showAssignModal && (

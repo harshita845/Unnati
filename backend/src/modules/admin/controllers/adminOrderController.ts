@@ -1323,6 +1323,10 @@ export const getReturnRequests = asyncHandler(
       orderItemId: req.orderItem?._id, // Frontend displays this
       userId: req.customer?._id,
       userName: req.customer?.name || "Unknown",
+      userPhone: req.customer?.phone || "",
+      userEmail: req.customer?.email || "",
+      productImage: req.orderItem?.productImage || req.orderItem?.product?.mainImage || "",
+      refundAmount: req.refundAmount,
       // product info from orderItem
       productId: req.orderItem?.product?._id,
       productName: req.orderItem?.productName || "Unknown Product",

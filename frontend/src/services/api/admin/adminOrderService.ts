@@ -122,6 +122,13 @@ export interface ReturnRequest {
   /** Rider collecting the item, once the pickup has been offered */
   riderName?: string;
   riderPhone?: string;
+  orderId?: string;
+  userPhone?: string;
+  userEmail?: string;
+  productImage?: string;
+  variant?: string;
+  price?: number;
+  total?: number;
 }
 
 export interface ProcessReturnRequestData {
