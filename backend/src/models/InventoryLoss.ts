@@ -1,4 +1,5 @@
 import mongoose, { Document, Schema } from "mongoose";
+import { announceDataOn } from "../socket/dataBroadcast";
 
 export interface IInventoryLoss extends Document {
   product: mongoose.Types.ObjectId;
@@ -59,6 +60,9 @@ InventoryLossSchema.index({ date: -1 });
 InventoryLossSchema.index({ product: 1 });
 InventoryLossSchema.index({ admin: 1 });
 InventoryLossSchema.index({ seller: 1 });
+
+// Changes here refresh the open apps live
+announceDataOn(InventoryLossSchema, "stock", { to: ["admin", "seller"] });
 
 const InventoryLoss = mongoose.models.InventoryLoss || mongoose.model<IInventoryLoss>("InventoryLoss", InventoryLossSchema);
 

@@ -6,6 +6,7 @@ import {
 } from "../../../services/api/admin/adminOrderService";
 import { useAuth } from "../../../context/AuthContext";
 import AssignDeliveryBoyModal from "../components/AssignDeliveryBoyModal";
+import { useLiveTick, isLiveRefresh } from "../../../utils/liveData";
 
 type SortField =
   | "orderId"
@@ -20,6 +21,8 @@ type SortDirection = "asc" | "desc";
 
 export default function AdminPendingOrders() {
   const { isAuthenticated, token } = useAuth();
+  // Reload quietly when another app changes this data
+  const liveTick = useLiveTick(["orders"]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [dateRange, setDateRange] = useState("");
   const [seller, setSeller] = useState("All Sellers");
@@ -43,7 +46,7 @@ export default function AdminPendingOrders() {
 
     const fetchOrders = async () => {
       try {
-        setLoading(true);
+        setLoading(!isLiveRefresh());
         setError(null);
 
         const params: any = {
@@ -129,6 +132,7 @@ export default function AdminPendingOrders() {
     entriesPerPage,
     searchQuery,
     dateRange,
+    liveTick,
   ]);
 
   const handleClearDate = () => {

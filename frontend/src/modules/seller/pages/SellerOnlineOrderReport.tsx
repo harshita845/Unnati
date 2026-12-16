@@ -6,125 +6,13 @@ import autoTable from 'jspdf-autotable';
 import { deleteSellerOrder, getOnlineOrders, updateOrderStatus, ReportOrder } from "../../../services/api/orderService";
 import { useAuth } from "../../../context/AuthContext";
 import { toast } from "react-hot-toast";
+import { useLiveReload, isLiveRefresh } from "../../../utils/liveData";
 
 type DateFilterType = 'today' | 'last7days' | 'last30days' | 'alltime' | 'custom';
 
-const DUMMY_ONLINE_ORDERS: ReportOrder[] = [
-  {
-    _id: "ord_onl_101",
-    orderNumber: "ORD-88201",
-    orderDate: "2026-09-08T10:30:00.000Z",
-    customerName: "Mukesh Patel (Krishi Kendra)",
-    customerPhone: "+91 98291 82341",
-    total: 14500,
-    paymentMethod: "UPI",
-    paymentStatus: "Paid",
-    status: "Delivered",
-  },
-  {
-    _id: "ord_onl_102",
-    orderNumber: "ORD-88202",
-    orderDate: "2026-09-08T09:15:00.000Z",
-    customerName: "Rajesh Choudhary (Organic Farm)",
-    customerPhone: "+91 98765 43210",
-    total: 28200,
-    paymentMethod: "Net Banking",
-    paymentStatus: "Paid",
-    status: "Out for Delivery",
-  },
-  {
-    _id: "ord_onl_103",
-    orderNumber: "ORD-88203",
-    orderDate: "2026-09-07T16:45:00.000Z",
-    customerName: "Rameshwar Sharma",
-    customerPhone: "+91 94140 12345",
-    total: 6400,
-    paymentMethod: "Cash on Delivery",
-    paymentStatus: "Pending",
-    status: "Shipped",
-  },
-  {
-    _id: "ord_onl_104",
-    orderNumber: "ORD-88204",
-    orderDate: "2026-09-07T14:20:00.000Z",
-    customerName: "Suresh Kumar Gurjar",
-    customerPhone: "+91 97821 45632",
-    total: 19800,
-    paymentMethod: "UPI",
-    paymentStatus: "Paid",
-    status: "Processed",
-  },
-  {
-    _id: "ord_onl_105",
-    orderNumber: "ORD-88205",
-    orderDate: "2026-09-06T18:00:00.000Z",
-    customerName: "Balram Singh (Agro Traders)",
-    customerPhone: "+91 98295 54321",
-    total: 34500,
-    paymentMethod: "Card",
-    paymentStatus: "Paid",
-    status: "Delivered",
-  },
-  {
-    _id: "ord_onl_106",
-    orderNumber: "ORD-88206",
-    orderDate: "2026-09-06T11:30:00.000Z",
-    customerName: "Harish Meena",
-    customerPhone: "+91 96023 41567",
-    total: 8900,
-    paymentMethod: "UPI",
-    paymentStatus: "Paid",
-    status: "Received",
-  },
-  {
-    _id: "ord_onl_107",
-    orderNumber: "ORD-88207",
-    orderDate: "2026-09-05T15:10:00.000Z",
-    customerName: "Govind Ram Mandi",
-    customerPhone: "+91 94132 89012",
-    total: 12500,
-    paymentMethod: "Cash on Delivery",
-    paymentStatus: "Pending",
-    status: "Pending",
-  },
-  {
-    _id: "ord_onl_108",
-    orderNumber: "ORD-88208",
-    orderDate: "2026-09-05T12:00:00.000Z",
-    customerName: "Dilip Soni (Green Plantations)",
-    customerPhone: "+91 98284 56789",
-    total: 22400,
-    paymentMethod: "Net Banking",
-    paymentStatus: "Paid",
-    status: "Delivered",
-  },
-  {
-    _id: "ord_onl_109",
-    orderNumber: "ORD-88209",
-    orderDate: "2026-09-04T17:40:00.000Z",
-    customerName: "Kailash Chand Verma",
-    customerPhone: "+91 97834 56123",
-    total: 5300,
-    paymentMethod: "UPI",
-    paymentStatus: "Refunded",
-    status: "Cancelled",
-  },
-  {
-    _id: "ord_onl_110",
-    orderNumber: "ORD-88210",
-    orderDate: "2026-09-04T10:15:00.000Z",
-    customerName: "Vikram Singh Rathore",
-    customerPhone: "+91 98291 23456",
-    total: 47200,
-    paymentMethod: "UPI",
-    paymentStatus: "Paid",
-    status: "Delivered",
-  },
-];
-
 const SellerOnlineOrderReport = () => {
   const { isAuthenticated, token } = useAuth();
-  const [orders, setOrders] = useState<ReportOrder[]>(DUMMY_ONLINE_ORDERS);
+  const [orders, setOrders] = useState<ReportOrder[]>([]);
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [dateFilterType, setDateFilterType] = useState<DateFilterType>('alltime');
@@ -133,10 +21,12 @@ const SellerOnlineOrderReport = () => {
   const [statusFilter, setStatusFilter] = useState("All Status");
   const [selectedRows, setSelectedRows] = useState<Set<string>>(new Set());
   const [editMode, setEditMode] = useState(false);
+  // Reload quietly when another app changes this data, but never under someone's typing
+  useLiveReload(["orders"], () => fetchOrders(), { minIntervalMs: 15000, paused: editMode });
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
   const [pagination, setPagination] = useState({
     page: 1,
-    total: DUMMY_ONLINE_ORDERS.length,
+    total: 0,
     pages: 1,
     limit: 20
   });
@@ -156,7 +46,7 @@ const SellerOnlineOrderReport = () => {
 
   const fetchOrders = async () => {
     try {
-      setLoading(true);
+      setLoading(!isLiveRefresh());
 
       const params: any = {
         page: pagination.page,
@@ -184,7 +74,7 @@ const SellerOnlineOrderReport = () => {
       }
 
       const response = await getOnlineOrders(params);
-      if (response.success && Array.isArray(response.data) && response.data.length > 0) {
+      if (response.success && Array.isArray(response.data)) {
         setOrders(response.data);
         if (response.pagination) {
           setPagination(prev => ({
@@ -193,43 +83,9 @@ const SellerOnlineOrderReport = () => {
             pages: response.pagination!.pages
           }));
         }
-      } else {
-        // Fallback filter on dummy orders
-        let filtered = [...DUMMY_ONLINE_ORDERS];
-        if (statusFilter !== "All Status") {
-          filtered = filtered.filter(o => o.status.toLowerCase() === statusFilter.toLowerCase());
-        }
-        if (debouncedSearchTerm.trim()) {
-          const q = debouncedSearchTerm.toLowerCase();
-          filtered = filtered.filter(o =>
-            o.orderNumber.toLowerCase().includes(q) ||
-            o.customerName.toLowerCase().includes(q) ||
-            o.customerPhone.includes(q) ||
-            o.paymentMethod.toLowerCase().includes(q)
-          );
-        }
-        setOrders(filtered);
-        setPagination(prev => ({
-          ...prev,
-          total: filtered.length,
-          pages: Math.ceil(filtered.length / prev.limit) || 1
-        }));
       }
-    } catch (error) {
-      console.warn("Using sample online order dataset:", error);
-      let filtered = [...DUMMY_ONLINE_ORDERS];
-      if (statusFilter !== "All Status") {
-        filtered = filtered.filter(o => o.status.toLowerCase() === statusFilter.toLowerCase());
-      }
-      if (debouncedSearchTerm.trim()) {
-        const q = debouncedSearchTerm.toLowerCase();
-        filtered = filtered.filter(o =>
-          o.orderNumber.toLowerCase().includes(q) ||
-          o.customerName.toLowerCase().includes(q) ||
-          o.customerPhone.includes(q)
-        );
-      }
-      setOrders(filtered);
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || "Could not load the orders");
     } finally {
       setLoading(false);
     }

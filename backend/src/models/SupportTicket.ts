@@ -1,4 +1,5 @@
 import mongoose, { Document, Schema } from "mongoose";
+import { announceDataOn } from "../socket/dataBroadcast";
 
 export const TICKET_RAISER_TYPES = ["Customer", "Seller", "Delivery"] as const;
 export const TICKET_STATUSES = ["Open", "In Progress", "Resolved", "Closed"] as const;
@@ -83,6 +84,9 @@ const SupportTicketSchema = new Schema<ISupportTicket>(
 
 SupportTicketSchema.index({ "raisedBy.userType": 1, "raisedBy.userId": 1, lastMessageAt: -1 });
 SupportTicketSchema.index({ status: 1, lastMessageAt: -1 });
+
+// Changes here refresh the open apps live
+announceDataOn(SupportTicketSchema, "support", { to: ["admin", "seller", "delivery"] });
 
 const SupportTicket = mongoose.model<ISupportTicket>("SupportTicket", SupportTicketSchema);
 export default SupportTicket;

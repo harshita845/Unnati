@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { getSellerCommissions, addManualFundTransfer } from "../../../services/api/admin/adminWalletService";
 import { getSellers } from "../../../services/api/admin/adminSellerService";
 import toast from "react-hot-toast";
+import { useLiveReload, isLiveRefresh } from "../../../utils/liveData";
 
 interface Transaction {
   id: string;
@@ -26,6 +27,8 @@ const DUMMY_SELLERS: SellerOption[] = [];
 const DUMMY_TRANSACTIONS: Transaction[] = [];
 
 export default function AdminSellerTransaction() {
+  // Reload quietly when another app changes this data
+  useLiveReload(["wallet", "orders"], () => fetchTransactions(), { minIntervalMs: 5000 });
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [filterBySeller, setFilterBySeller] = useState("All Seller");
@@ -67,7 +70,7 @@ export default function AdminSellerTransaction() {
 
   const fetchTransactions = useCallback(async () => {
     try {
-      setLoading(true);
+      setLoading(!isLiveRefresh());
       const params = {
         page: currentPage,
         limit: perPage,

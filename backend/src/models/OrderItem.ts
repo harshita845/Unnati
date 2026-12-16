@@ -1,4 +1,5 @@
 import mongoose, { Document, Schema } from "mongoose";
+import { announceDataOn } from "../socket/dataBroadcast";
 
 export interface IOrderItem extends Document {
   order: mongoose.Types.ObjectId;
@@ -150,6 +151,9 @@ const OrderItemSchema = new Schema<IOrderItem>(
 OrderItemSchema.index({ order: 1 });
 OrderItemSchema.index({ product: 1 });
 OrderItemSchema.index({ seller: 1 });
+
+// Changes here refresh the open apps live
+announceDataOn(OrderItemSchema, "orders", { to: ["admin", "seller"] });
 
 const OrderItem = mongoose.models.OrderItem || mongoose.model<IOrderItem>("OrderItem", OrderItemSchema);
 

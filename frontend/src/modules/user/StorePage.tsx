@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { getStoreProducts } from '../../services/api/customerHomeService';
 import { useLocation } from '../../hooks/useLocation';
 import ProductCard from './components/ProductCard';
+import { useLiveTick, isLiveRefresh } from '../../utils/liveData';
 
 const isMongoId = (val?: string | null): boolean => {
     if (!val) return false;
@@ -16,6 +17,8 @@ export default function StorePage() {
     const routerLocation = useRouterLocation();
     const locationState = (routerLocation.state as any) || {};
     const { location } = useLocation();
+    // Reload quietly when another app changes this data
+    const liveTick = useLiveTick(['products', 'home']);
     const [products, setProducts] = useState<Product[]>([]);
     const [shopData, setShopData] = useState<any>(null);
     const [loading, setLoading] = useState(true);
@@ -29,7 +32,7 @@ export default function StorePage() {
         const fetchData = async () => {
             if (!slug) return;
             try {
-                setLoading(true);
+                setLoading(!isLiveRefresh());
                 setNotice(null);
 
                 // Fetch shop data and products using the shop API endpoint
@@ -69,7 +72,7 @@ export default function StorePage() {
         };
 
         fetchData();
-    }, [slug, location, currentPage]);
+    }, [slug, location, currentPage, liveTick]);
 
     useEffect(() => {
         setCurrentPage(1); // Reset page when store changes

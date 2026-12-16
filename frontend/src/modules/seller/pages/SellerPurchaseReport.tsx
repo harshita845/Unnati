@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '../../../context/ToastContext';
 import {
@@ -6,6 +6,7 @@ import {
   getSellerPurchaseEntries as apiGetSellerPurchaseEntries,
   upsertSellerPurchaseEntry,
 } from '../../../services/api/seller/sellerPurchaseService';
+import { useLiveReload } from '../../../utils/liveData';
 
 interface PurchaseItemRow {
   productName: string;
@@ -35,189 +36,12 @@ interface PurchaseReportEntry {
   billAttachment?: string;
 }
 
-const DUMMY_PURCHASE_ENTRIES: PurchaseReportEntry[] = [
-  {
-    id: 'PUR-84910',
-    type: 'purchase',
-    supplier: { name: 'Kisan Agro Chemicals Ltd', gstNumber: '23AABCK8942F1Z4' },
-    paymentMode: 'Online',
-    date: '2026-09-08',
-    items: [
-      { productName: 'NPK 19:19:19 Soluble Fertilizer (25kg)', qty: 30, purchasePrice: 1450, gstPercent: 5 },
-      { productName: 'Zinc Sulphate Monohydrate 33% (25kg)', qty: 15, purchasePrice: 950, gstPercent: 12 },
-    ],
-    totals: {
-      gross: 57750,
-      grossAmount: 57750,
-      discount: 750,
-      discountAmount: 750,
-      tax: 3885,
-      taxAmount: 3885,
-      roundOff: 0,
-      net: 60885,
-      netAmount: 60885,
-    },
-  },
-  {
-    id: 'PUR-84911',
-    type: 'purchase',
-    supplier: { name: 'Mahalaxmi Seed Corporation', gstNumber: '27AAACM1245G1ZP' },
-    paymentMode: 'Credit',
-    date: '2026-09-07',
-    items: [
-      { productName: 'Hybrid Bt Cotton Seeds (450g packet)', qty: 50, purchasePrice: 780, gstPercent: 5 },
-      { productName: 'Paddy Hybrid Seeds PR-126 (10kg pack)', qty: 25, purchasePrice: 1120, gstPercent: 5 },
-    ],
-    totals: {
-      gross: 67000,
-      grossAmount: 67000,
-      discount: 1000,
-      discountAmount: 1000,
-      tax: 3350,
-      taxAmount: 3350,
-      roundOff: 0,
-      net: 69350,
-      netAmount: 69350,
-    },
-  },
-  {
-    id: 'PUR-84912',
-    type: 'purchase',
-    supplier: { name: 'National Fertilizer Trading Co', gstNumber: '09AAACN7721H1ZG' },
-    paymentMode: 'Cash',
-    date: '2026-09-07',
-    items: [
-      { productName: 'DAP 18:46:0 Fertilizer (50kg bag)', qty: 40, purchasePrice: 1350, gstPercent: 5 },
-      { productName: 'Urea Neem Coated Granules (45kg bag)', qty: 60, purchasePrice: 268, gstPercent: 5 },
-    ],
-    totals: {
-      gross: 70080,
-      grossAmount: 70080,
-      discount: 580,
-      discountAmount: 580,
-      tax: 3504,
-      taxAmount: 3504,
-      roundOff: 0,
-      net: 73004,
-      netAmount: 73004,
-    },
-  },
-  {
-    id: 'PUR-84913',
-    type: 'purchase',
-    supplier: { name: 'Krishi Tools & Machinery Hub', gstNumber: '24AAGCK3319K1ZS' },
-    paymentMode: 'Online',
-    date: '2026-09-06',
-    items: [
-      { productName: 'Knapsack Battery Sprayer 16L 12V-12Ah', qty: 12, purchasePrice: 2450, gstPercent: 18 },
-      { productName: 'Heavy Duty Multi-Cutter Brush Cutter 52cc', qty: 4, purchasePrice: 8900, gstPercent: 18 },
-    ],
-    totals: {
-      gross: 65000,
-      grossAmount: 65000,
-      discount: 1500,
-      discountAmount: 1500,
-      tax: 11700,
-      taxAmount: 11700,
-      roundOff: 0,
-      net: 75200,
-      netAmount: 75200,
-    },
-  },
-  {
-    id: 'PUR-84914',
-    type: 'purchase',
-    supplier: { name: 'Greenfield Bio Pesticides Ltd', gstNumber: '23AABCG5510E1Z6' },
-    paymentMode: 'Online',
-    date: '2026-09-05',
-    items: [
-      { productName: 'Chlorpyriphos 20% EC (1 Litre Bottle)', qty: 45, purchasePrice: 420, gstPercent: 18 },
-      { productName: 'Imidacloprid 17.8% SL (500ml Bottle)', qty: 30, purchasePrice: 610, gstPercent: 18 },
-    ],
-    totals: {
-      gross: 37200,
-      grossAmount: 37200,
-      discount: 400,
-      discountAmount: 400,
-      tax: 6696,
-      taxAmount: 6696,
-      roundOff: 0,
-      net: 43496,
-      netAmount: 43496,
-    },
-  },
-  {
-    id: 'PUR-84915',
-    type: 'purchase',
-    supplier: { name: 'Drip & Irrigation Tech Solutions', gstNumber: '27AAACD9918B1ZT' },
-    paymentMode: 'Credit',
-    date: '2026-09-04',
-    items: [
-      { productName: 'Drip Lateral Pipe 16mm Class-2 (500m Bundle)', qty: 8, purchasePrice: 3800, gstPercent: 12 },
-      { productName: 'Screen Filter 2 Inch - 120 Mesh', qty: 6, purchasePrice: 1650, gstPercent: 12 },
-    ],
-    totals: {
-      gross: 40300,
-      grossAmount: 40300,
-      discount: 800,
-      discountAmount: 800,
-      tax: 4836,
-      taxAmount: 4836,
-      roundOff: 0,
-      net: 44336,
-      netAmount: 44336,
-    },
-  },
-  {
-    id: 'PUR-84916',
-    type: 'purchase',
-    supplier: { name: 'Bio-Care Micro Nutrients Co', gstNumber: '23AAECB4412P1ZM' },
-    paymentMode: 'Cash',
-    date: '2026-09-03',
-    items: [
-      { productName: 'Chelated Micronutrient Fertilizer Mixture (5kg)', qty: 25, purchasePrice: 620, gstPercent: 12 },
-      { productName: 'Humic Acid 98% Water Soluble Granules (1kg)', qty: 40, purchasePrice: 320, gstPercent: 12 },
-    ],
-    totals: {
-      gross: 28300,
-      grossAmount: 28300,
-      discount: 300,
-      discountAmount: 300,
-      tax: 3396,
-      taxAmount: 3396,
-      roundOff: 0,
-      net: 31396,
-      netAmount: 31396,
-    },
-  },
-  {
-    id: 'PUR-84917',
-    type: 'purchase',
-    supplier: { name: 'Shree Ram Seed & Fertilizer Depot', gstNumber: '23AAYCS9120R1ZV' },
-    paymentMode: 'Online',
-    date: '2026-09-02',
-    items: [
-      { productName: 'Mustard Seeds Pusa Bold (5kg Bag)', qty: 35, purchasePrice: 450, gstPercent: 5 },
-      { productName: 'Single Super Phosphate SSP (50kg Bag)', qty: 50, purchasePrice: 420, gstPercent: 5 },
-    ],
-    totals: {
-      gross: 36750,
-      grossAmount: 36750,
-      discount: 550,
-      discountAmount: 550,
-      tax: 1837.5,
-      taxAmount: 1837.5,
-      roundOff: 0.5,
-      net: 38038,
-      netAmount: 38038,
-    },
-  },
-];
-
 const SellerPurchaseReport: React.FC = () => {
   const [entries, setEntries] = useState<PurchaseReportEntry[]>([]);
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
   const [editMode, setEditMode] = useState(false);
+  // Reload quietly when another app changes this data, but never under someone's typing
+  useLiveReload(['ledger'], () => fetchEntries(), { paused: editMode });
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -227,33 +51,31 @@ const SellerPurchaseReport: React.FC = () => {
   const navigate = useNavigate();
   const { showToast } = useToast();
 
+  // Entries changed in edit mode, saved together when editing ends
+  const changedIdsRef = useRef(new Set<string>());
+  useEffect(() => {
+    if (editMode || changedIdsRef.current.size === 0) return;
+    const changed = entries.filter((entry) => changedIdsRef.current.has(entry.id));
+    changedIdsRef.current.clear();
+    Promise.all(changed.map((entry) => upsertSellerPurchaseEntry(entry)))
+      .then(() => showToast('Changes saved', 'success'))
+      .catch((e: any) => {
+        showToast(e?.response?.data?.message || 'Could not save the changes', 'error');
+        void fetchEntries();
+      });
+  }, [editMode]);
+
   const fetchEntries = async () => {
     try {
       const res = await apiGetSellerPurchaseEntries();
-      if (res.success && Array.isArray(res.data) && res.data.length > 0) {
+      if (res.success && Array.isArray(res.data)) {
         setEntries(res.data);
         localStorage.setItem('seller_pos_purchase_entries', JSON.stringify(res.data));
         return;
       }
     } catch {
-      // fallback to local cache or dummy
+      showToast('Could not load purchase entries. Please refresh the page.', 'error');
     }
-
-    try {
-      const raw = localStorage.getItem('seller_pos_purchase_entries');
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setEntries(parsed);
-          return;
-        }
-      }
-    } catch {
-      // ignore
-    }
-
-    // Default to realistic dummy data so seller purchase report is never empty
-    setEntries(DUMMY_PURCHASE_ENTRIES);
   };
 
   useEffect(() => {
@@ -575,6 +397,7 @@ const SellerPurchaseReport: React.FC = () => {
       localStorage.setItem('seller_pos_purchase_entries', JSON.stringify(nextEntries));
       return nextEntries;
     });
+    changedIdsRef.current.add(entryId);
   };
 
   const handleDeleteSelected = async () => {
@@ -652,11 +475,9 @@ const SellerPurchaseReport: React.FC = () => {
       localStorage.setItem('seller_pos_purchase_entries', JSON.stringify(nextEntries));
       setSelectedRowKeys([]);
       showToast('Selected items deleted', 'success');
-    } catch {
-      setEntries(nextEntries);
-      localStorage.setItem('seller_pos_purchase_entries', JSON.stringify(nextEntries));
-      setSelectedRowKeys([]);
-      showToast('Selected items deleted locally', 'success');
+    } catch (e: any) {
+      showToast(e?.response?.data?.message || 'Could not delete the selected items', 'error');
+      void fetchEntries();
     }
   };
 

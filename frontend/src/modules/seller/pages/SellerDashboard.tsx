@@ -6,11 +6,14 @@ import DashboardCard from '../components/DashboardCard';
 import OrderChart from '../components/OrderChart';
 import AlertCard from '../components/AlertCard';
 import { getSellerDashboardStats, DashboardStats, NewOrder } from '../../../services/api/dashboardService';
+import { useLiveTick, isLiveRefresh } from '../../../utils/liveData';
 
 export default function SellerDashboard() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const isEnabled = user?.isEnabled !== false;
+  // Reload quietly when another app changes this data
+  const liveTick = useLiveTick(['orders', 'returns', 'products', 'wallet'], { minIntervalMs: 15000 });
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [newOrders, setNewOrders] = useState<NewOrder[]>([]);
   const [loading, setLoading] = useState(true);
@@ -21,7 +24,7 @@ export default function SellerDashboard() {
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
-        setLoading(true);
+        setLoading(!isLiveRefresh());
         const response = await getSellerDashboardStats();
         if (response.success) {
           setStats(response.data.stats);
@@ -37,7 +40,7 @@ export default function SellerDashboard() {
     };
 
     fetchDashboardData();
-  }, []);
+  }, [liveTick]);
 
   const getStatusBadgeClass = (status: NewOrder['status']) => {
     switch (status) {

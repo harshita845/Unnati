@@ -7,6 +7,7 @@ import {
 } from "../../../services/api/admin/adminOrderService";
 import { useAuth } from "../../../context/AuthContext";
 import { useToast } from "../../../context/ToastContext";
+import { useLiveTick, isLiveRefresh } from "../../../utils/liveData";
 
 type SortField =
   | "orderId"
@@ -25,6 +26,8 @@ export default function AdminAllOrders() {
   const [searchParams] = useSearchParams();
   const initialStatus = searchParams.get("status") || "All Status";
 
+  // Reload quietly when another app changes this data
+  const liveTick = useLiveTick(["orders"]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
   const [startDate, setStartDate] = useState("");
@@ -59,7 +62,7 @@ export default function AdminAllOrders() {
 
     const fetchOrders = async () => {
       try {
-        setLoading(true);
+        setLoading(!isLiveRefresh());
         setError(null);
 
         const params: any = {
@@ -119,6 +122,7 @@ export default function AdminAllOrders() {
     searchQuery,
     startDate,
     endDate,
+    liveTick,
   ]);
 
   const handleClearDate = () => {

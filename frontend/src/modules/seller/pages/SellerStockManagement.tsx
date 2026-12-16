@@ -5,6 +5,7 @@ import { getCategories } from '../../../services/api/categoryService';
 import { useAuth } from '../../../context/AuthContext';
 import ThemedDropdown from '../components/ThemedDropdown';
 import QRScannerModal from '../../../components/QRScannerModal';
+import { useLiveTick, isLiveRefresh } from '../../../utils/liveData';
 
 interface StockItem {
     variationId: string;
@@ -22,6 +23,8 @@ export default function SellerStockManagement() {
     const navigate = useNavigate();
     const { user } = useAuth();
     const isEnabled = user?.isEnabled !== false;
+    // Reload quietly when another app changes this data
+    const liveTick = useLiveTick(['products', 'stock'], { minIntervalMs: 3000 });
     const [stockItems, setStockItems] = useState<StockItem[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string>('');
@@ -85,7 +88,7 @@ export default function SellerStockManagement() {
     // Fetch products and convert to stock items
     useEffect(() => {
         const fetchStockItems = async () => {
-            setLoading(true);
+            setLoading(!isLiveRefresh());
             setError('');
             try {
                 const params: any = {
@@ -158,7 +161,7 @@ export default function SellerStockManagement() {
         const intervalId = setInterval(fetchStockItems, 30000);
 
         return () => clearInterval(intervalId);
-    }, [currentPage, rowsPerPage, categoryFilter, statusFilter, searchTerm, user]);
+    }, [currentPage, rowsPerPage, categoryFilter, statusFilter, searchTerm, user, liveTick]);
 
     // Handle stock update
     const handleStockUpdate = async (productId: string, variationId: string, newStock: number) => {

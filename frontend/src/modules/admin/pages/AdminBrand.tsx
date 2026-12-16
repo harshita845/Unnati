@@ -9,9 +9,12 @@ import {
   type Brand,
 } from "../../../services/api/admin/adminProductService";
 import { useAuth } from "../../../context/AuthContext";
+import { useLiveTick, isLiveRefresh } from "../../../utils/liveData";
 
 export default function AdminBrand() {
   const { isAuthenticated, token } = useAuth();
+  // Reload quietly when another app changes this data
+  const liveTick = useLiveTick(["categories"]);
   const [brands, setBrands] = useState<Brand[]>([]);
   const [brandName, setBrandName] = useState("");
   const [brandImageFile, setBrandImageFile] = useState<File | null>(null);
@@ -37,7 +40,7 @@ export default function AdminBrand() {
 
     const fetchBrands = async () => {
       try {
-        setLoading(true);
+        setLoading(!isLiveRefresh());
         setError(null);
         const response = await getBrands({ search: searchTerm });
         if (response.success) {
@@ -62,7 +65,7 @@ export default function AdminBrand() {
     };
 
     fetchBrands();
-  }, [isAuthenticated, token, searchTerm]);
+  }, [isAuthenticated, token, searchTerm, liveTick]);
 
   const handleSort = (column: string) => {
     if (sortColumn === column) {

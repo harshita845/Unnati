@@ -1637,6 +1637,7 @@ export const createPOSOrder = asyncHandler(
           customerPhone: (isWalkIn && walkInContact.phone) || customer.phone,
           sellerName: resolvedSellerName,
           staffName: req.body.staffName || resolvedSellerName,
+          staffId: req.body.createdBy || undefined,
           deliveryAddress: {
             address: customer.address || "POS Order",
             city: customer.city || "POS",
@@ -1996,6 +1997,8 @@ export const initiatePOSOnlineOrder = asyncHandler(
       tax: Number(taxTotal.toFixed(2)),
       total: subtotal, // GST is inclusive in unit prices, so grand total stays at subtotal.
       paymentMethod: gateway,
+      staffName: req.body.staffName || undefined,
+      staffId: req.body.createdBy || undefined,
       paymentStatus: "Pending",
       status: "Pending",
       adminNotes: `POS Online Order via ${gateway}`

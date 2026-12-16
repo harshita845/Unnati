@@ -1,4 +1,5 @@
 import mongoose, { Document, Schema } from 'mongoose';
+import { announceDataOn } from '../socket/dataBroadcast';
 
 export interface IWalletTransaction extends Document {
     sellerId: mongoose.Types.ObjectId;
@@ -51,6 +52,9 @@ const WalletTransactionSchema = new Schema<IWalletTransaction>(
 
 WalletTransactionSchema.index({ sellerId: 1 });
 WalletTransactionSchema.index({ createdAt: -1 });
+
+// Changes here refresh the open apps live
+announceDataOn(WalletTransactionSchema, 'wallet', { to: ['admin', 'seller', 'delivery'] });
 
 const WalletTransaction = mongoose.model<IWalletTransaction>('WalletTransaction', WalletTransactionSchema);
 

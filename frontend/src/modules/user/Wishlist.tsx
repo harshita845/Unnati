@@ -8,18 +8,21 @@ import { useToast } from '../../context/ToastContext';
 import Button from '../../components/ui/button';
 import { motion } from 'framer-motion';
 import { calculateProductPrice } from '../../utils/priceUtils';
+import { useLiveReload, isLiveRefresh } from '../../utils/liveData';
 
 export default function Wishlist() {
   const navigate = useNavigate();
   const { location } = useLocation();
   const { addToCart } = useCart();
   const { showToast } = useToast();
+  // Reload quietly when another app changes this data
+  useLiveReload(['products'], () => fetchWishlist());
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchWishlist = async () => {
     try {
-      setLoading(true);
+      setLoading(!isLiveRefresh());
       const res = await getWishlist({
         latitude: location?.latitude,
         longitude: location?.longitude

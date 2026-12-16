@@ -44,6 +44,7 @@ import * as walletController from "../modules/admin/controllers/adminWalletContr
 import * as taxController from "../modules/admin/controllers/adminTaxController";
 
 // Cash Collection Controllers
+import { getStaffBills } from "../modules/pos/staffBillsController";
 import * as cashCollectionController from "../modules/admin/controllers/adminCashCollectionController";
 
 // FAQ Controllers
@@ -256,6 +257,7 @@ router.post("/orders/pos", orderController.createPOSOrder);
 router.post("/orders/pos/online", orderController.initiatePOSOnlineOrder);
 router.post("/orders/pos/verify", orderController.verifyPOSPayment);
 router.get("/pos/report", orderController.getPOSReport);
+router.get("/pos/staff-bills", getStaffBills);
 router.get("/pos/stock-ledger", orderController.getPOSStockLedger);
 router.put("/pos/stock-ledger/:id", updateStockLedgerController.updateStockLedgerEntry);
 router.post("/pos/exchange", orderController.processPOSExchange);

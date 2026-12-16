@@ -2,9 +2,12 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getBrands, Brand } from '../../services/api/brandService';
 import IconLoader from '../../components/loaders/IconLoader';
+import { useLiveTick, isLiveRefresh } from '../../utils/liveData';
 
 export default function Brands() {
   const navigate = useNavigate();
+  // Reload quietly when another app changes this data
+  const liveTick = useLiveTick(['categories']);
   const [brands, setBrands] = useState<Brand[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -12,7 +15,7 @@ export default function Brands() {
   useEffect(() => {
     const fetchBrands = async () => {
       try {
-        setLoading(true);
+        setLoading(!isLiveRefresh());
         const response = await getBrands();
         if (response.success) {
           setBrands(response.data);
@@ -28,7 +31,7 @@ export default function Brands() {
     };
 
     fetchBrands();
-  }, []);
+  }, [liveTick]);
 
   // Function to generate deterministic pastel color based on string
   const getBackgroundColor = (name: string) => {

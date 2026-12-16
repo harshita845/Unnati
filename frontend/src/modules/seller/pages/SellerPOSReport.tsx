@@ -51,10 +51,13 @@ const FiLoader = ({ className }: { className?: string }) => (
 );
 
 import { useNavigate } from "react-router-dom";
+import { useLiveReload, isLiveRefresh } from '../../../utils/liveData';
 
 const SellerPOSReport = () => {
     const navigate = useNavigate();
     const { showToast } = useToast();
+    // Reload quietly when another app changes this data
+    useLiveReload(['orders', 'ledger'], () => fetchData(dateRange.start || undefined, dateRange.end || undefined), { minIntervalMs: 15000 });
     const [loading, setLoading] = useState(true);
     const [reportData, setReportData] = useState<any>(null);
     const [ledgerData, setLedgerData] = useState<any[]>([]);
@@ -74,7 +77,7 @@ const SellerPOSReport = () => {
     const [dateRange, setDateRange] = useState<{start: Date | null, end: Date | null}>({ start: null, end: null });
 
     const fetchData = async (start?: Date, end?: Date) => {
-        setLoading(true);
+        setLoading(!isLiveRefresh());
         try {
             let query = "";
             if (start && end) {
@@ -224,7 +227,7 @@ const SellerPOSReport = () => {
 
         if (window.confirm("Are you sure you want to delete this POS order?")) {
             try {
-                setLoading(true);
+                setLoading(!isLiveRefresh());
                 const response = await deleteSellerPOSOrder(order._id);
                 if (response.success) {
                     showToast("Order deleted successfully", "success");
@@ -277,7 +280,7 @@ const SellerPOSReport = () => {
         const idSet = new Set(ids);
 
         try {
-            setLoading(true);
+            setLoading(!isLiveRefresh());
             const failed: string[] = [];
             for (const id of ids) {
                 try {
@@ -306,7 +309,7 @@ const SellerPOSReport = () => {
 
         let fullOrder = order;
         try {
-            setLoading(true);
+            setLoading(!isLiveRefresh());
             const res = await getOrderById(order._id);
             if (res.success) fullOrder = res.data;
         } catch (e) {
@@ -348,7 +351,7 @@ const SellerPOSReport = () => {
 
         let fullOrder = order;
         try {
-            setLoading(true);
+            setLoading(!isLiveRefresh());
             const res = await getOrderById(order._id);
             if (res.success) fullOrder = res.data;
         } catch (e) {
@@ -480,7 +483,7 @@ const SellerPOSReport = () => {
         if (!editingLedgerEntry) return;
 
         try {
-            setLoading(true);
+            setLoading(!isLiveRefresh());
             const response = await updateStockLedgerEntry(editingLedgerEntry._id, {
                 quantity: editingLedgerEntry.quantity,
                 type: editingLedgerEntry.type,

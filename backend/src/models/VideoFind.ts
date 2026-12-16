@@ -1,4 +1,5 @@
 import mongoose, { Schema, Document } from 'mongoose';
+import { announceChangesOn } from '../socket/contentBroadcast';
 
 export interface IVideoFind extends Document {
   title: string;
@@ -26,5 +27,8 @@ const VideoFindSchema: Schema = new Schema(
   },
   { timestamps: true }
 );
+
+// Changes here refresh the open apps live
+announceChangesOn(VideoFindSchema, 'home');
 
 export default mongoose.model<IVideoFind>('VideoFind', VideoFindSchema);

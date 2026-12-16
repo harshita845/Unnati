@@ -3,9 +3,12 @@ import { useEffect, useState } from 'react';
 import DeliveryHeader from '../components/DeliveryHeader';
 import DeliveryBottomNav from '../components/DeliveryBottomNav';
 import { getAllOrdersHistory } from '../../../services/api/delivery/deliveryService';
+import { useLiveTick } from '../../../utils/liveData';
 
 export default function DeliveryAllOrders() {
   const navigate = useNavigate();
+  // Reload quietly when another app changes this data
+  const liveTick = useLiveTick(['orders']);
   const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -23,7 +26,7 @@ export default function DeliveryAllOrders() {
     };
 
     fetchOrders();
-  }, []);
+  }, [liveTick]);
 
   const getStatusColor = (status: string) => {
     switch (status) {

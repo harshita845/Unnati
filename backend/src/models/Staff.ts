@@ -1,4 +1,5 @@
 import mongoose, { Document, Schema } from "mongoose";
+import { announceDataOn } from "../socket/dataBroadcast";
 
 export type StaffModule = "admin" | "seller";
 
@@ -54,6 +55,9 @@ const StaffSchema = new Schema<IStaff>(
     timestamps: true,
   }
 );
+
+// Changes here refresh the open apps live
+announceDataOn(StaffSchema, "staff", { to: ["admin", "seller"] });
 
 const Staff = mongoose.model<IStaff>("Staff", StaffSchema);
 

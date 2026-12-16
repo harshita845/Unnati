@@ -1,4 +1,5 @@
 import mongoose, { Document, Schema } from "mongoose";
+import { announceDataOn } from "../socket/dataBroadcast";
 
 export interface IDeliveryAssignment extends Document {
   order: mongoose.Types.ObjectId;
@@ -115,6 +116,9 @@ const DeliveryAssignmentSchema = new Schema<IDeliveryAssignment>(
 DeliveryAssignmentSchema.index({ deliveryBoy: 1, status: 1 });
 DeliveryAssignmentSchema.index({ order: 1 });
 DeliveryAssignmentSchema.index({ assignedAt: -1 });
+
+// Changes here refresh the open apps live
+announceDataOn(DeliveryAssignmentSchema, "orders", { to: ["admin", "delivery"] });
 
 const DeliveryAssignment = mongoose.model<IDeliveryAssignment>(
   "DeliveryAssignment",

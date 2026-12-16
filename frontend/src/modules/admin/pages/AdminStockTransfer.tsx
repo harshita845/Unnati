@@ -11,6 +11,7 @@ import {
   StockTransferRecord,
   TransferProduct,
 } from "../../../services/api/admin/gstReturnBackupService";
+import { useLiveReload } from "../../../utils/liveData";
 
 interface Line {
   productId: string;
@@ -38,6 +39,8 @@ const STATUS_STYLE: Record<string, string> = {
  */
 export default function AdminStockTransfer() {
   const { showToast } = useToast();
+  // Reload quietly when another app changes this data
+  useLiveReload(["stock"], () => loadHistory());
   const [stores, setStores] = useState<GstStoreOption[]>([]);
   const [fromId, setFromId] = useState("");
   const [toId, setToId] = useState("");

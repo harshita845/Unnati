@@ -1,3 +1,4 @@
+import { useLiveTick } from "../../../utils/liveData";
 import { useState, useEffect, useRef } from "react";
 import { getReturnRequests as getSellerReturnRequests } from "../../../services/api/returnService";
 import { RETURN_REQUESTS_CHANGED_EVENT } from "../../../utils/requestEvents";
@@ -502,6 +503,7 @@ const menuItems: MenuItem[] = [
 /** Pending return / replacement requests for this store, keyed by menu path (parent gets the sum) */
 export function usePendingRequestCounts(): Record<string, number> {
   const [counts, setCounts] = useState<Record<string, number>>({});
+  const liveTick = useLiveTick(["returns"]);
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
@@ -526,7 +528,7 @@ export function usePendingRequestCounts(): Record<string, number> {
       clearInterval(timer);
       window.removeEventListener(RETURN_REQUESTS_CHANGED_EVENT, load);
     };
-  }, []);
+  }, [liveTick]);
   return counts;
 }
 

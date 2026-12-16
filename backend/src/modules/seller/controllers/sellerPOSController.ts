@@ -135,6 +135,7 @@ export const createPOSOrder = asyncHandler(
           seller: sellerDoc?._id || sellerId,
           sellerName: resolvedSellerName,
           staffName: req.body.staffName || resolvedSellerName,
+          staffId: req.body.createdBy || undefined,
           deliveryAddress: {
             address: customer.address || "POS Order",
             city: customer.city || "POS",
@@ -364,6 +365,8 @@ export const initiatePOSOnlineOrder = asyncHandler(
         gateway,
         sellerId,
         redirectPathPrefix: "/seller",
+        staffId: req.body.createdBy,
+        staffName: req.body.staffName,
       });
 
       return res.status(200).json({ success: true, data });

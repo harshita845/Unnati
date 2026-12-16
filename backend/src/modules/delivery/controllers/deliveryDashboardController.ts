@@ -3,6 +3,7 @@ import { Request, Response } from "express";
 import { asyncHandler } from "../../../utils/asyncHandler";
 import Delivery from "../../../models/Delivery";
 import Order from "../../../models/Order";
+import AppSettings from "../../../models/AppSettings";
 import { RIDER_ACTIVE_STATUSES, riderCanServeOrder, riderVisibleOrdersFilter } from "../../../services/orderFlowService";
 import mongoose from "mongoose";
 import { COD_PAYMENT_METHODS } from "../../../services/orderLifecycleService";
@@ -228,7 +229,7 @@ export const getHelpSupport = asyncHandler(async (_req: Request, res: Response) 
         },
         {
             question: 'How are my earnings calculated?',
-            answer: 'You earn ₹25 per successful delivery. Additional bonuses may apply for special orders or peak hours.',
+            answer: 'Each completed delivery adds to your earnings. Open Earnings to see the amount for every order.',
         },
         {
             question: 'How do I update my profile information?',
@@ -236,7 +237,7 @@ export const getHelpSupport = asyncHandler(async (_req: Request, res: Response) 
         },
         {
             question: 'What if I have a complaint or issue?',
-            answer: 'You can contact our support team through the Help & Support section or call our helpline at +91-1800-XXX-XXXX.',
+            answer: 'You can contact our support team through the Help & Support section.',
         },
         {
             question: 'What are the delivery timings?',
@@ -244,11 +245,12 @@ export const getHelpSupport = asyncHandler(async (_req: Request, res: Response) 
         }
     ];
 
+    // The phone and email saved in the admin's Store Settings
+    const settings = await AppSettings.findOne().select("contactPhone contactEmail").lean();
     const contactOptions = [
-        { label: 'Call Support', value: '+91-1800-XXX-XXXX', icon: 'phone' },
-        { label: 'Email Support', value: 'support@Unnati Stores.com', icon: 'email' },
-        { label: 'Live Chat', value: 'Available 24/7', icon: 'chat' },
-    ];
+        { label: 'Call Support', value: settings?.contactPhone, icon: 'phone' },
+        { label: 'Email Support', value: settings?.contactEmail, icon: 'email' },
+    ].filter((option) => option.value);
 
     res.status(200).json({
         success: true,

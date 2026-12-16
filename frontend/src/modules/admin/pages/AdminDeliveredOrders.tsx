@@ -2,12 +2,15 @@ import { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getOrdersByStatus, type Order } from '../../../services/api/admin/adminOrderService';
 import { useAuth } from '../../../context/AuthContext';
+import { useLiveTick, isLiveRefresh } from '../../../utils/liveData';
 
 type SortField = 'orderId' | 'customerDetails' | 'address' | 'deliveryDate' | 'orderDate' | 'status' | 'deliveryBoyStatus' | 'amount';
 type SortDirection = 'asc' | 'desc';
 
 export default function AdminDeliveredOrders() {
   const { isAuthenticated, token } = useAuth();
+  // Reload quietly when another app changes this data
+  const liveTick = useLiveTick(['orders']);
   const [orders, setOrders] = useState<Order[]>([]);
   const [dateRange, setDateRange] = useState('');
   const [seller, setSeller] = useState('All Sellers');
@@ -28,7 +31,7 @@ export default function AdminDeliveredOrders() {
 
     const fetchOrders = async () => {
       try {
-        setLoading(true);
+        setLoading(!isLiveRefresh());
         setError(null);
 
         const params: any = {
@@ -102,7 +105,7 @@ export default function AdminDeliveredOrders() {
     };
 
     fetchOrders();
-  }, [isAuthenticated, token, currentPage, entriesPerPage, searchQuery, dateRange]);
+  }, [isAuthenticated, token, currentPage, entriesPerPage, searchQuery, dateRange, liveTick]);
 
   const handleClearDate = () => {
     setDateRange('');

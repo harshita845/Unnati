@@ -1,5 +1,6 @@
 import mongoose, { Document, Schema } from 'mongoose';
 import bcrypt from 'bcrypt';
+import { announceDataOn } from '../socket/dataBroadcast';
 
 export interface IDelivery extends Document {
   // Personal Information
@@ -219,6 +220,9 @@ DeliverySchema.methods.comparePassword = async function (
 ): Promise<boolean> {
   return bcrypt.compare(candidatePassword, this.password);
 };
+
+// Changes here refresh the open apps live
+announceDataOn(DeliverySchema, 'riders', { to: ['admin', 'delivery'], ignore: ['location'] });
 
 const Delivery = mongoose.model<IDelivery>('Delivery', DeliverySchema);
 

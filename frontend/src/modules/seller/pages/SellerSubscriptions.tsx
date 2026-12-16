@@ -16,6 +16,7 @@ import {
   purchasePlan,
   verifyPlanPayment,
 } from "../../../services/api/subscriptionService";
+import { useLiveReload } from "../../../utils/liveData";
 
 const loadScript = (src: string) =>
   new Promise<boolean>((resolve) => {
@@ -51,6 +52,8 @@ const plural = (n: number | null, word: string) => `${n} ${word}${n === 1 ? "" :
 
 export default function SellerSubscriptions() {
   const { showToast } = useToast();
+  // Reload quietly when another app changes this data
+  useLiveReload(["subscriptions"], () => load());
   const [data, setData] = useState<SellerSubscriptionOverview | null>(null);
   const [loading, setLoading] = useState(true);
   const [buying, setBuying] = useState<SubscriptionPlan | null>(null);

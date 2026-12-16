@@ -16,6 +16,7 @@ import {
   deleteGSTReportEntry,
 } from "../modules/seller/controllers/sellerGSTReportController";
 import { authenticate, requireUserType, checkEnabled } from "../middleware/auth";
+import { getStaffBills } from "../modules/pos/staffBillsController";
 import { getSellerGstReturns } from "../modules/admin/controllers/adminGstReturnController";
 
 const router = Router();
@@ -31,6 +32,7 @@ router.get("/gst-sales", getGSTSalesReport);
 router.get("/gst-returns", getSellerGstReturns);
 router.delete("/gst-sales", deleteGSTSalesReportEntries);
 router.get("/payment", getPaymentReport);
+router.get("/staff-bills", getStaffBills);
 router.get("/sales-summary", getSalesSummaryReport);
 router.get("/return-exchange", getReturnExchangeReport);
 router.get("/stock-sales-summary", getStockSalesSummary);

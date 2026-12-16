@@ -1,4 +1,5 @@
 import mongoose, { Schema, Document } from 'mongoose';
+import { announceDataOn } from '../socket/dataBroadcast';
 
 export interface ISupplierLedger extends Document {
   name: string;
@@ -28,5 +29,8 @@ const SupplierLedgerSchema: Schema = new Schema({
 
 // Index for searching
 SupplierLedgerSchema.index({ name: 'text', phone: 'text' });
+
+// Changes here refresh the open apps live
+announceDataOn(SupplierLedgerSchema, 'ledger', { to: ['admin', 'seller'] });
 
 export default mongoose.model<ISupplierLedger>('SupplierLedger', SupplierLedgerSchema);

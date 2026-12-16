@@ -1,5 +1,6 @@
 
 import { Schema, model, Document } from "mongoose";
+import { announceDataOn } from "../socket/dataBroadcast";
 
 export interface ITax extends Document {
     name: string;
@@ -36,6 +37,9 @@ const taxSchema = new Schema<ITax>(
 
 // Index for faster queries
 taxSchema.index({ status: 1 });
+
+// Changes here refresh the open apps live
+announceDataOn(taxSchema, "catalog", { to: ["admin", "seller"] });
 
 const Tax = model<ITax>("Tax", taxSchema);
 

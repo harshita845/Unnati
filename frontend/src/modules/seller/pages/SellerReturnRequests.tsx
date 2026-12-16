@@ -6,6 +6,7 @@ import { getReturnRequests, ReturnRequest, GetReturnRequestsParams, updateReturn
 import ThemedDropdown from '../components/ThemedDropdown';
 import ReturnPickupPanel from '../components/ReturnPickupPanel';
 import { useToast } from '../../../context/ToastContext';
+import { useLiveTick, isLiveRefresh } from '../../../utils/liveData';
 
 type SortField = 'orderId' | 'customerName' | 'product' | 'quantity' | 'total' | 'date' | 'status';
 type SortDirection = 'asc' | 'desc';
@@ -27,119 +28,10 @@ interface ExtendedReturnRequest extends ReturnRequest {
   rejectionReason?: string;
 }
 
-const DUMMY_RETURN_REQUESTS: ExtendedReturnRequest[] = [
-  {
-    id: "ret_101",
-    orderId: "ORD-94210",
-    orderItemId: "ITM-88211",
-    product: "Organic NPK Fertilizer (10kg Pack)",
-    productName: "Organic NPK Fertilizer (10kg Pack)",
-    variant: "10kg Bag",
-    price: 1850.00,
-    discPrice: 1850.00,
-    quantity: 2,
-    total: 3700.00,
-    amount: 3700.00,
-    status: "Pending",
-    date: "09/07/2026",
-    customerName: "Suresh Rao",
-    customerPhone: "+91 98261 55432",
-    returnReason: "Package seal was broken upon arrival and powder leaked",
-  },
-  {
-    id: "ret_102",
-    orderId: "ORD-94215",
-    orderItemId: "ITM-88219",
-    product: "High-Pressure Knapsack Crop Sprayer 16L",
-    productName: "High-Pressure Knapsack Crop Sprayer 16L",
-    variant: "16 Litre Tank",
-    price: 2450.00,
-    discPrice: 2450.00,
-    quantity: 1,
-    total: 2450.00,
-    amount: 2450.00,
-    status: "Approved",
-    date: "09/06/2026",
-    customerName: "Mahesh Patil",
-    customerPhone: "+91 97520 88910",
-    returnReason: "Nozzle pressure trigger defective on initial test",
-  },
-  {
-    id: "ret_103",
-    orderId: "ORD-94180",
-    orderItemId: "ITM-88150",
-    product: "Hybrid Sunflower Seeds - Super Gold 500g",
-    productName: "Hybrid Sunflower Seeds - Super Gold 500g",
-    variant: "500g Packet",
-    price: 680.00,
-    discPrice: 680.00,
-    quantity: 3,
-    total: 2040.00,
-    amount: 2040.00,
-    status: "Pending",
-    date: "09/08/2026",
-    customerName: "Kavita Deshmukh",
-    customerPhone: "+91 98931 44789",
-    returnReason: "Ordered by mistake, requested exchange for mustard seeds",
-  },
-  {
-    id: "ret_104",
-    orderId: "ORD-94092",
-    orderItemId: "ITM-88022",
-    product: "Bio-Neem Pest Controller Oil 1L",
-    productName: "Bio-Neem Pest Controller Oil 1L",
-    variant: "1L Bottle",
-    price: 520.00,
-    discPrice: 520.00,
-    quantity: 4,
-    total: 2080.00,
-    amount: 2080.00,
-    status: "Completed",
-    date: "09/04/2026",
-    customerName: "Rajesh Solanki",
-    customerPhone: "+91 93001 77621",
-    returnReason: "Item returned and customer refund completed",
-  },
-  {
-    id: "ret_105",
-    orderId: "ORD-93988",
-    orderItemId: "ITM-87910",
-    product: "Drip Irrigation Lateral Pipe 16mm (100m Roll)",
-    productName: "Drip Irrigation Lateral Pipe 16mm (100m Roll)",
-    variant: "100m Standard",
-    price: 1650.00,
-    discPrice: 1650.00,
-    quantity: 1,
-    total: 1650.00,
-    amount: 1650.00,
-    status: "Rejected",
-    date: "09/02/2026",
-    customerName: "Dinesh Malviya",
-    customerPhone: "+91 91112 33456",
-    returnReason: "Return window exceeded beyond 7 days policy",
-  },
-  {
-    id: "ret_106",
-    orderId: "ORD-93910",
-    orderItemId: "ITM-87805",
-    product: "Zinc Solubilizing Bio-Fertilizer 1kg",
-    productName: "Zinc Solubilizing Bio-Fertilizer 1kg",
-    variant: "1kg Powder",
-    price: 340.00,
-    discPrice: 340.00,
-    quantity: 5,
-    total: 1700.00,
-    amount: 1700.00,
-    status: "Approved",
-    date: "09/05/2026",
-    customerName: "Sunita Choudhary",
-    customerPhone: "+91 94250 11987",
-    returnReason: "Customer received wrong variant (ordered Granules)",
-  }
-];
-
 export default function SellerReturnRequests() {
   const { showToast } = useToast();
+  // Reload quietly when another app changes this data
+  const liveTick = useLiveTick(['returns']);
   const [requests, setRequests] = useState<ExtendedReturnRequest[]>([]);
   // Bumped when a customer raises a new request (or the seller returns to the tab) to reload the list
   const [reloadTick, setReloadTick] = useState(0);
@@ -158,7 +50,7 @@ export default function SellerReturnRequests() {
   // Fetch return requests
   useEffect(() => {
     const fetchRequests = async () => {
-      setLoading(true);
+      setLoading(!isLiveRefresh());
       try {
         const params: GetReturnRequestsParams = {
           page: 1,
@@ -199,7 +91,7 @@ export default function SellerReturnRequests() {
     };
 
     fetchRequests();
-  }, [dateRange, status, searchQuery, sortField, sortDirection, reloadTick]);
+  }, [dateRange, status, searchQuery, sortField, sortDirection, reloadTick, liveTick]);
 
   const handleClearDate = () => {
     setDateRange('');

@@ -3,6 +3,7 @@ import AdminSidebar from './AdminSidebar';
 import AdminHeader from './AdminHeader';
 import { getStaffSession, normalizeStaffMember, setStaffSession, setStoredStaffList } from '../../../utils/staffSession';
 import { getStaff as apiGetStaff } from '../../../services/api/admin/adminStaffService';
+import { useLiveTick } from '../../../utils/liveData';
 
 interface AdminLayoutProps {
   children: ReactNode;
@@ -15,6 +16,8 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const toggleSidebar = () => {
     setIsSidebarOpen(!isSidebarOpen);
   };
+
+  const staffTick = useLiveTick(['staff']);
 
   useEffect(() => {
     let isMounted = true;
@@ -59,7 +62,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [staffTick]);
 
   return (
     <div className="relative h-screen overflow-hidden bg-[#F5F7F4] premium-theme">

@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { getOrders, Order, GetOrdersParams } from '../../../services/api/orderService';
 import ThemedDropdown from '../components/ThemedDropdown';
 import { useSellerOrderUpdates } from '../hooks/useSellerOrderUpdates';
+import { isLiveRefresh } from '../../../utils/liveData';
 
 type SortField = 'orderId' | 'deliveryDate' | 'orderDate' | 'status' | 'amount';
 type SortDirection = 'asc' | 'desc';
@@ -25,7 +26,7 @@ export default function SellerProcessedOrders() {
 
   useEffect(() => {
     const fetchOrders = async () => {
-      setLoading(true);
+      setLoading(!isLiveRefresh());
       setError('');
       try {
         const params: GetOrdersParams = {

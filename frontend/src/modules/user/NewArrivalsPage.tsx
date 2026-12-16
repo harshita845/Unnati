@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import ProductCard from "./components/ProductCard";
 import { getProducts } from "../../services/api/customerProductService";
 import { useLocation } from "../../hooks/useLocation";
+import { useLiveTick, isLiveRefresh } from "../../utils/liveData";
 
 const BRAND_GRADIENT =
   "var(--gradient-leaf, linear-gradient(135deg, #8CC63F 0%, #236B34 100%))";
@@ -10,13 +11,15 @@ const BRAND_GRADIENT =
 export default function NewArrivalsPage() {
   const navigate = useNavigate();
   const { location } = useLocation();
+  // Reload quietly when another app changes this data
+  const liveTick = useLiveTick(["products"]);
   const [products, setProducts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchNewArrivals = async () => {
-      setLoading(true);
+      setLoading(!isLiveRefresh());
       setError(null);
       try {
         const response = await getProducts({
@@ -44,7 +47,7 @@ export default function NewArrivalsPage() {
     };
 
     fetchNewArrivals();
-  }, [location?.latitude, location?.longitude, location?.city]);
+  }, [location?.latitude, location?.longitude, location?.city, liveTick]);
 
   return (
     <div className="min-h-screen bg-[var(--brand-cream,#FDF9F2)] text-[var(--brand-ink,#1C2B20)] pb-20">

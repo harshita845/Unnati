@@ -3,9 +3,12 @@ import { useEffect, useState } from 'react';
 import DeliveryHeader from '../components/DeliveryHeader';
 import DeliveryBottomNav from '../components/DeliveryBottomNav';
 import { getPendingOrders } from '../../../services/api/delivery/deliveryService';
+import { useLiveTick } from '../../../utils/liveData';
 
 export default function DeliveryPendingOrders() {
   const navigate = useNavigate();
+  // Reload quietly when another app changes this data
+  const liveTick = useLiveTick(['orders']);
   const [pendingOrders, setPendingOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -28,7 +31,7 @@ export default function DeliveryPendingOrders() {
       if (document.visibilityState === 'visible') fetchOrders();
     }, 15000);
     return () => clearInterval(timer);
-  }, []);
+  }, [liveTick]);
 
   const getStatusColor = (status: string) => {
     switch (status) {

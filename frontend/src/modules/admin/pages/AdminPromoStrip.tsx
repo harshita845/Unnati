@@ -11,9 +11,12 @@ import {
 import { getCategories, type Category } from "../../../services/api/categoryService";
 import { getHeaderCategoriesAdmin, type HeaderCategory } from "../../../services/api/headerCategoryService";
 import { getProducts as getAdminProducts, getProductById, type Product } from "../../../services/api/admin/adminProductService";
+import { useLiveReload, isLiveRefresh } from "../../../utils/liveData";
 
 export default function AdminPromoStrip() {
   // Form state
+  // Reload quietly when another app changes this data
+  useLiveReload(["promo"], () => fetchPromoStrips());
   const [headerCategorySlug, setHeaderCategorySlug] = useState("");
   const [heading, setHeading] = useState("");
   const [saleText, setSaleText] = useState("");
@@ -95,7 +98,7 @@ export default function AdminPromoStrip() {
 
   const fetchPromoStrips = async () => {
     try {
-      setLoadingPromoStrips(true);
+      setLoadingPromoStrips(!isLiveRefresh());
       const data = await getPromoStrips();
       setPromoStrips(data);
     } catch (err: any) {
@@ -217,7 +220,7 @@ export default function AdminPromoStrip() {
     };
 
     try {
-      setLoading(true);
+      setLoading(!isLiveRefresh());
 
       if (editingId) {
         await updatePromoStrip(editingId, formData);

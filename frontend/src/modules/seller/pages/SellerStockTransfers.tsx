@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, Loader2, Truck, XCircle } from "lucide-react";
+import { useLiveReload } from "../../../utils/liveData";
 import { useToast } from "../../../context/ToastContext";
 import { answerIncomingTransfer, getIncomingTransfers } from "../../../services/api/seller/sellerStockTransferService";
 import type { StockTransferRecord } from "../../../services/api/admin/gstReturnBackupService";
@@ -38,6 +39,8 @@ export default function SellerStockTransfers() {
     window.addEventListener(SELLER_STOCK_TRANSFER_EVENT, load);
     return () => window.removeEventListener(SELLER_STOCK_TRANSFER_EVENT, load);
   }, [load]);
+
+  useLiveReload(["stock"], load);
 
   const answer = async (t: StockTransferRecord, action: "accept" | "reject") => {
     let note: string | undefined;

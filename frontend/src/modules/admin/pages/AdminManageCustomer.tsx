@@ -9,6 +9,7 @@ import {
 } from "../../../services/api/admin/adminCustomerService";
 import { useAuth } from "../../../context/AuthContext";
 import { useToast } from "../../../context/ToastContext";
+import { useLiveTick, isLiveRefresh } from "../../../utils/liveData";
 
 type SortField =
   | "id"
@@ -24,6 +25,8 @@ type SortDirection = "asc" | "desc";
 export default function AdminManageCustomer() {
   const { isAuthenticated, token } = useAuth();
   const { showToast } = useToast();
+  // Reload quietly when another app changes this data
+  const liveTick = useLiveTick(["customers"]);
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [dateRange, setDateRange] = useState("");
   const [statusFilter, setStatusFilter] = useState<"Active" | "Inactive" | undefined>(
@@ -54,7 +57,7 @@ export default function AdminManageCustomer() {
 
     const fetchCustomers = async () => {
       try {
-        setLoading(true);
+        setLoading(!isLiveRefresh());
         setError(null);
 
         const params: {
@@ -105,6 +108,7 @@ export default function AdminManageCustomer() {
     entriesPerPage,
     statusFilter,
     searchQuery,
+    liveTick,
   ]);
 
   const handleSort = (field: SortField) => {

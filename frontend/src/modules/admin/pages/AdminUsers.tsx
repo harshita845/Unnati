@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { getUsers, updateUserStatus, type User as UserType } from '../../../services/api/admin/adminMiscService';
 import { useAuth } from '../../../context/AuthContext';
+import { useLiveTick, isLiveRefresh } from '../../../utils/liveData';
 
 interface User {
     _id: string;
@@ -17,6 +18,8 @@ interface User {
 
 export default function AdminUsers() {
     const { isAuthenticated, token } = useAuth();
+    // Reload quietly when another app changes this data
+    const liveTick = useLiveTick(['customers']);
     const [users, setUsers] = useState<User[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -38,7 +41,7 @@ export default function AdminUsers() {
 
         const fetchUsers = async () => {
             try {
-                setLoading(true);
+                setLoading(!isLiveRefresh());
                 setError(null);
 
                 const params: any = {
@@ -81,7 +84,7 @@ export default function AdminUsers() {
         };
 
         fetchUsers();
-    }, [isAuthenticated, token, currentPage, entriesPerPage, statusFilter, searchTerm, sortColumn, sortDirection]);
+    }, [isAuthenticated, token, currentPage, entriesPerPage, statusFilter, searchTerm, sortColumn, sortDirection, liveTick]);
 
     const handleSort = (column: string) => {
         // Map frontend column names to backend field names

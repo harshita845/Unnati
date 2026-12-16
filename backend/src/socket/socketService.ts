@@ -480,7 +480,7 @@ export const emitLocationUpdate = (
 };
 
 export const notifyContentUpdated = (
-    type: 'categories' | 'products' | 'banners' | 'promo' | 'home' | 'deals' | 'all'
+    type: 'categories' | 'products' | 'banners' | 'promo' | 'home' | 'deals' | 'settings' | 'all'
 ) => {
     const io = globalIO;
     if (io) {

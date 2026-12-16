@@ -1,4 +1,5 @@
 import mongoose, { Document, Schema } from "mongoose";
+import { announceDataOn } from "../socket/dataBroadcast";
 
 export const SUBSCRIPTION_STATUSES = ["PendingPayment", "Active", "Expired", "Cancelled"] as const;
 export type SellerSubscriptionStatus = (typeof SUBSCRIPTION_STATUSES)[number];
@@ -105,5 +106,8 @@ const SellerSubscriptionSchema = new Schema<ISellerSubscription>(
 SellerSubscriptionSchema.index({ seller: 1, status: 1, categories: 1 });
 SellerSubscriptionSchema.index({ status: 1, endDate: 1 });
 SellerSubscriptionSchema.index({ invoiceNumber: 1 }, { unique: true, sparse: true });
+
+// Changes here refresh the open apps live
+announceDataOn(SellerSubscriptionSchema, "subscriptions", { to: ["admin", "seller"] });
 
 export default mongoose.model<ISellerSubscription>("SellerSubscription", SellerSubscriptionSchema);

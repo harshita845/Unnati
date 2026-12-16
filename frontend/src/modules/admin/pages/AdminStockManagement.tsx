@@ -27,6 +27,7 @@ import { openBarcodeScanner } from '../../../utils/scannerPlatform';
 import { computeLabelLayout } from '../../../utils/barcodeLabelLayout';
 import { variationImageCell } from '../../../utils/productImportImages';
 import { extraFieldCells, extraFieldHeaders } from '../../../utils/productImportFields';
+import { useLiveReload, isLiveRefresh } from "../../../utils/liveData";
 
 function fixLikelyMojibake(input: unknown): string {
   let s = String(input ?? "");
@@ -151,6 +152,8 @@ export default function AdminStockManagement() {
     seller: string;
     status: string;
   } | null>(null);
+  // Reload quietly when another app changes this data
+  useLiveReload(["products", "stock"], () => fetchData({ force: true, silent: true }), { minIntervalMs: 3000 });
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [serverPagination, setServerPagination] = useState<
@@ -264,7 +267,7 @@ export default function AdminStockManagement() {
 
     const seq = (fetchSeqRef.current += 1);
     try {
-      if (!silent) setLoading(true);
+      if (!silent) setLoading(!isLiveRefresh());
       setError(null);
       setHasUnsavedChanges(false);
       setChangedProductIds(new Set());

@@ -20,6 +20,7 @@ import { detectModuleFromPath } from '../../../utils/moduleAuth';
 import { getStoredStaffList, setStoredStaffList, normalizeStaffMember, StaffModule } from '../../../utils/staffSession';
 import { createStaff as apiCreateStaff, deleteStaff as apiDeleteStaff, getStaff as apiGetStaff, updateStaff as apiUpdateStaff } from '../../../services/api/admin/adminStaffService';
 import { createRole as apiCreateRole, getRoles as apiGetRoles } from '../../../services/api/admin/adminRoleService';
+import { isLiveRefresh, useLiveTick } from '../../../utils/liveData';
 
 export type RoleType = string;
 
@@ -33,111 +34,14 @@ export interface Staff {
   avatar?: string;
 }
 
-const DUMMY_STAFF_MEMBERS: Staff[] = [
-  {
-    id: "stf_101",
-    name: "Rameshwar Patel",
-    phone: "9826144520",
-    role: "STOREMANAGER",
-    commission: 3.5,
-    permissions: [
-      "pos",
-      "orders",
-      "customers",
-      "ui:admin_dashboard",
-      "ui:admin_pos_orders",
-      "ui:admin_pos_customers",
-      "ui:admin_pos_quotations",
-      "ui:admin_pos_report",
-      "ui:admin_orders_all",
-      "ui:admin_orders_pending",
-      "ui:admin_product_list",
-      "ui:admin_product_stock",
-    ],
-  },
-  {
-    id: "stf_102",
-    name: "Sunil Sharma",
-    phone: "9876511234",
-    role: "BILLINGAGENT",
-    commission: 2.0,
-    permissions: [
-      "pos",
-      "orders",
-      "customers",
-      "ui:admin_pos_orders",
-      "ui:admin_pos_customers",
-      "ui:admin_pos_quotations",
-      "ui:admin_pos_report",
-    ],
-  },
-  {
-    id: "stf_103",
-    name: "Deepak Verma",
-    phone: "9425088712",
-    role: "STOCKHANDLER",
-    commission: 1.5,
-    permissions: [
-      "pos",
-      "ui:admin_product_list",
-      "ui:admin_product_stock",
-      "ui:admin_purchase_report",
-    ],
-  },
-  {
-    id: "stf_104",
-    name: "Pooja Deshmukh",
-    phone: "9893045678",
-    role: "STAFF",
-    commission: 2.5,
-    permissions: [
-      "pos",
-      "orders",
-      "customers",
-      "ui:admin_pos_orders",
-      "ui:admin_orders_all",
-      "ui:admin_orders_delivered",
-    ],
-  },
-  {
-    id: "stf_105",
-    name: "Amit Choudhary",
-    phone: "9752133490",
-    role: "BILLINGAGENT",
-    commission: 2.0,
-    permissions: [
-      "pos",
-      "orders",
-      "customers",
-      "ui:admin_pos_orders",
-      "ui:admin_pos_customers",
-    ],
-  },
-  {
-    id: "stf_106",
-    name: "Rajesh Solanki",
-    phone: "9300166543",
-    role: "STAFF",
-    commission: 1.8,
-    permissions: [
-      "pos",
-      "orders",
-      "ui:admin_pos_orders",
-      "ui:admin_orders_out_for_delivery",
-      "ui:admin_orders_delivered",
-    ],
-  },
-];
-
 const AdminManageStaff: React.FC = () => {
   const moduleType = (detectModuleFromPath() === 'seller' ? 'seller' : 'admin') as StaffModule;
-  const [staffList, setStaffList] = useState<Staff[]>(() => {
-    const stored = getStoredStaffList(moduleType);
-    if (stored.length > 0) {
-      return stored as Staff[];
-    }
-    return DUMMY_STAFF_MEMBERS;
-  });
+  // Reload quietly when another app changes this data
+  const liveTick = useLiveTick(['staff']);
+  // Start from this browser's copy while the list loads (never the sample staff of older versions)
+  const [staffList, setStaffList] = useState<Staff[]>(() =>
+    (getStoredStaffList(moduleType) as Staff[]).filter((staff) => !staff.id.startsWith('stf_'))
+  );
 
   const [searchQuery, setSearchQuery] = useState('');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -159,7 +63,7 @@ const AdminManageStaff: React.FC = () => {
           apiGetRoles({ page: 1, limit: 100, sortBy: 'createdAt', sortOrder: 'asc' }),
         ]);
 
-        if (staffResponse.success && Array.isArray(staffResponse.data) && staffResponse.data.length > 0) {
+        if (staffResponse.success && Array.isArray(staffResponse.data)) {
           const mapped: Staff[] = staffResponse.data.map((item: any) => ({
             id: item._id || item.id,
             name: item.name,
@@ -173,16 +77,6 @@ const AdminManageStaff: React.FC = () => {
             moduleType,
             mapped.map((staff) => normalizeStaffMember(staff))
           );
-        } else {
-          // If no staff found in backend, use existing stored or dummy
-          const stored = getStoredStaffList(moduleType);
-          if (stored.length === 0) {
-            setStaffList(DUMMY_STAFF_MEMBERS);
-            setStoredStaffList(
-              moduleType,
-              DUMMY_STAFF_MEMBERS.map((staff) => normalizeStaffMember(staff))
-            );
-          }
         }
 
         if (rolesResponse.success && Array.isArray(rolesResponse.data)) {
@@ -194,20 +88,12 @@ const AdminManageStaff: React.FC = () => {
           setRoles(merged);
         }
       } catch {
-        // Fall back to stored or dummy dataset
-        const stored = getStoredStaffList(moduleType);
-        if (stored.length === 0) {
-          setStaffList(DUMMY_STAFF_MEMBERS);
-          setStoredStaffList(
-            moduleType,
-            DUMMY_STAFF_MEMBERS.map((staff) => normalizeStaffMember(staff))
-          );
-        }
+        if (!isLiveRefresh()) toast.error('Could not load the staff list. Please refresh the page.');
       }
     };
 
     fetchStaffAndRoles();
-  }, [moduleType]);
+  }, [moduleType, liveTick]);
 
   useEffect(() => {
     setStoredStaffList(
@@ -246,16 +132,10 @@ const AdminManageStaff: React.FC = () => {
         setIsAddRoleModalOpen(false);
         toast.success('New role added successfully');
       } else {
-        setRoles(prev => [...prev, formattedRole]);
-        setNewRoleName('');
-        setIsAddRoleModalOpen(false);
-        toast.success('Role added locally');
+        toast.error(response.message || 'Could not add the role');
       }
-    } catch {
-      setRoles(prev => [...prev, formattedRole]);
-      setNewRoleName('');
-      setIsAddRoleModalOpen(false);
-      toast.success('Role added locally');
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || 'Could not add the role');
     }
   };
 
@@ -288,45 +168,28 @@ const AdminManageStaff: React.FC = () => {
         setIsAddModalOpen(false);
         toast.success('Staff added successfully');
       } else {
-        const localStaff: Staff = {
-          ...newStaff,
-          id: `stf_${Date.now()}`,
-        };
-        setStaffList([...staffList, localStaff]);
-        setIsAddModalOpen(false);
-        toast.success('Staff member added');
+        toast.error(response.message || 'Could not add the staff member');
       }
-    } catch {
-      const localStaff: Staff = {
-        ...newStaff,
-        id: `stf_${Date.now()}`,
-      };
-      setStaffList([...staffList, localStaff]);
-      setIsAddModalOpen(false);
-      toast.success('Staff member added');
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || 'Could not add the staff member');
     }
   };
 
   const handleUpdateStaff = async (updatedStaff: Staff) => {
     try {
-      if (!updatedStaff.id.startsWith('stf_')) {
-        await apiUpdateStaff(updatedStaff.id, {
-          name: updatedStaff.name,
-          phone: updatedStaff.phone,
-          role: updatedStaff.role,
-          commission: updatedStaff.commission,
-          permissions: updatedStaff.permissions,
-        });
-      }
+      await apiUpdateStaff(updatedStaff.id, {
+        name: updatedStaff.name,
+        phone: updatedStaff.phone,
+        role: updatedStaff.role,
+        commission: updatedStaff.commission,
+        permissions: updatedStaff.permissions,
+      });
       setStaffList(staffList.map(s => s.id === updatedStaff.id ? updatedStaff : s));
       setEditingStaff(null);
       setIsAddModalOpen(false);
       toast.success('Staff updated successfully');
-    } catch {
-      setStaffList(staffList.map(s => s.id === updatedStaff.id ? updatedStaff : s));
-      setEditingStaff(null);
-      setIsAddModalOpen(false);
-      toast.success('Staff updated locally');
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || 'Could not update the staff member');
     }
   };
 
@@ -338,14 +201,11 @@ const AdminManageStaff: React.FC = () => {
   const confirmDeleteStaff = async () => {
     if (!staffToDelete) return;
     try {
-      if (!staffToDelete.startsWith('stf_')) {
-        await apiDeleteStaff(staffToDelete);
-      }
+      await apiDeleteStaff(staffToDelete);
       setStaffList(staffList.filter(s => s.id !== staffToDelete));
       toast.success('Staff deleted successfully');
-    } catch {
-      setStaffList(staffList.filter(s => s.id !== staffToDelete));
-      toast.success('Staff deleted locally');
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || 'Could not delete the staff member');
     } finally {
       setIsDeleteConfirmOpen(false);
       setStaffToDelete(null);

@@ -44,6 +44,7 @@ const Login = lazy(() => import("./modules/user/Login"));
 const SignUp = lazy(() => import("./modules/user/SignUp"));
 const AboutUs = lazy(() => import("./modules/user/AboutUs"));
 const FAQ = lazy(() => import("./modules/user/FAQ"));
+const AppPolicy = lazy(() => import("./modules/user/AppPolicy"));
 const Support = lazy(() => import("./modules/user/Support"));
 const Wishlist = lazy(() => import("./modules/user/Wishlist"));
 const Addresses = lazy(() => import("./modules/user/Addresses"));
@@ -698,6 +699,7 @@ function App() {
                             <Route path="/account" element={<Account />} />
                             <Route path="/about-us" element={<AboutUs />} />
                             <Route path="/faq" element={<FAQ />} />
+                            <Route path="/policy" element={<AppPolicy />} />
                             <Route path="/support" element={<Support />} />
                             <Route path="/help" element={<Support />} />
                             <Route path="/wishlist" element={<Wishlist />} />

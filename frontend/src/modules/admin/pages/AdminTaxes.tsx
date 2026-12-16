@@ -10,9 +10,12 @@ import {
   type UpdateTaxData,
 } from "../../../services/api/admin/adminTaxService";
 import { useAuth } from "../../../context/AuthContext";
+import { useLiveTick, isLiveRefresh } from "../../../utils/liveData";
 
 export default function AdminTaxes() {
   const { isAuthenticated, token } = useAuth();
+  // Reload quietly when another app changes this data
+  const liveTick = useLiveTick(["catalog"]);
   const [taxTitle, setTaxTitle] = useState("");
   const [percentage, setPercentage] = useState("");
   const [taxes, setTaxes] = useState<Tax[]>([]);
@@ -35,7 +38,7 @@ export default function AdminTaxes() {
 
     const fetchTaxes = async () => {
       try {
-        setLoading(true);
+        setLoading(!isLiveRefresh());
         setError(null);
         const response = await getTaxes({
           search: searchTerm,
@@ -70,6 +73,7 @@ export default function AdminTaxes() {
     rowsPerPage,
     sortColumn,
     sortDirection,
+    liveTick,
   ]);
 
   // Note: Filtering is done server-side, so we just use the taxes as is

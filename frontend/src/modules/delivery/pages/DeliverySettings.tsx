@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import DeliveryHeader from '../components/DeliveryHeader';
 import DeliveryBottomNav from '../components/DeliveryBottomNav';
+import { useAppPolicy } from '../../../services/api/appPagesService';
 import { updateSettings, getDeliveryProfile } from '../../../services/api/delivery/deliveryService';
 
 type ActiveModal = 'language' | 'privacy' | 'terms' | null;
@@ -21,6 +22,8 @@ const AVAILABLE_LANGUAGES: LanguageOption[] = [
 
 export default function DeliverySettings() {
   const navigate = useNavigate();
+  // The policy saved in the admin replaces the built-in terms
+  const { policy: savedPolicy } = useAppPolicy('delivery');
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [locationEnabled, setLocationEnabled] = useState(true);
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -314,7 +317,11 @@ export default function DeliverySettings() {
                   </div>
                 )}
 
-                {activeModal === 'terms' && (
+                {activeModal === 'terms' && savedPolicy && (
+                  <div className="whitespace-pre-wrap break-words leading-relaxed text-xs sm:text-sm">{savedPolicy.content}</div>
+                )}
+
+                {activeModal === 'terms' && !savedPolicy && (
                   <div className="space-y-3 leading-relaxed text-xs sm:text-sm">
                     <div className="bg-amber-50 border border-amber-200/80 rounded-xl p-3 text-amber-900 text-xs">
                       <strong>Delivery Partner Agreement:</strong> By accepting assignments on Unnati, you agree to these operational guidelines.

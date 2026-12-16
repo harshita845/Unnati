@@ -1,4 +1,5 @@
 import mongoose, { Document, Model, Schema } from "mongoose";
+import { announceDataOn } from "../socket/dataBroadcast";
 
 /**
  * Super Admin settings for seller subscriptions (single document).
@@ -54,6 +55,9 @@ SubscriptionSettingsSchema.statics.getSettings = async function () {
   if (!settings) settings = await this.create({});
   return settings;
 };
+
+// Changes here refresh the open apps live
+announceDataOn(SubscriptionSettingsSchema, "subscriptions", { to: ["admin", "seller"] });
 
 export default mongoose.model<ISubscriptionSettings, ISubscriptionSettingsModel>(
   "SubscriptionSettings",

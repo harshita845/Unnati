@@ -15,6 +15,8 @@ export interface InitiatePosOnlineInput {
   gateway?: string;
   sellerId?: string;
   redirectPathPrefix: string;
+  staffId?: string;
+  staffName?: string;
 }
 
 export async function initiatePosOnlineOrderCore(input: InitiatePosOnlineInput) {
@@ -147,6 +149,8 @@ export async function initiatePosOnlineOrderCore(input: InitiatePosOnlineInput) 
     tax: Number(taxTotal.toFixed(2)),
     total: subtotal,
     paymentMethod: "PhonePe",
+    staffId: input.staffId || undefined,
+    staffName: input.staffName || undefined,
     paymentStatus: "Pending",
     status: "Pending",
     adminNotes,

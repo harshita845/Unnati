@@ -1,5 +1,8 @@
 import { useNavigate } from 'react-router-dom';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useAppContext } from '../../context/AppContext';
+import { getPublicFAQs } from '../../services/api/appPagesService';
+import { useLiveTick } from '../../utils/liveData';
 
 interface FAQItem {
   id: string;
@@ -7,7 +10,8 @@ interface FAQItem {
   answer: string;
 }
 
-const faqData: FAQItem[] = [
+// Shown until the admin adds FAQs of their own (Admin > FAQ)
+const DEFAULT_FAQS: FAQItem[] = [
   {
     id: '1',
     question: 'How do I place an order?',
@@ -56,7 +60,7 @@ const faqData: FAQItem[] = [
   {
     id: '10',
     question: 'What if I receive a damaged or wrong item?',
-    answer: 'If you receive a damaged or incorrect item, please contact our customer support immediately. We offer 48-hour replacement guarantee. You can report the issue through the order details page or contact us at help@Ecommerce.com.',
+    answer: 'If you receive a damaged or incorrect item, please contact our customer support immediately. We offer 48-hour replacement guarantee. You can report the issue through the order details page or contact our support team.',
   },
   {
     id: '11',
@@ -72,7 +76,18 @@ const faqData: FAQItem[] = [
 
 export default function FAQ() {
   const navigate = useNavigate();
+  const { config } = useAppContext();
   const [openItems, setOpenItems] = useState<Set<string>>(new Set());
+  const [faqs, setFaqs] = useState<FAQItem[]>(DEFAULT_FAQS);
+  const liveTick = useLiveTick(['pages', 'settings']);
+
+  useEffect(() => {
+    getPublicFAQs()
+      .then((saved) =>
+        setFaqs(saved.length ? saved.map((f) => ({ id: f._id, question: f.question, answer: f.answer })) : DEFAULT_FAQS)
+      )
+      .catch(() => undefined); // keep what is on screen
+  }, [liveTick]);
 
   const toggleItem = (id: string) => {
     const newOpenItems = new Set(openItems);
@@ -136,7 +151,7 @@ export default function FAQ() {
       <div className="px-4 md:px-6 lg:px-8 py-6">
         <div className="max-w-3xl mx-auto">
           <div className="space-y-3">
-            {faqData.map((item) => {
+            {faqs.map((item) => {
               const isOpen = openItems.has(item.id);
               return (
                 <div
@@ -170,7 +185,7 @@ export default function FAQ() {
                   </button>
                   {isOpen && (
                     <div className="px-5 pb-5 pt-0">
-                      <p className="text-sm md:text-base text-[var(--brand-ink-muted,#5B6B60)] leading-relaxed border-t border-[var(--brand-border-light,#F2ECE0)] pt-3">
+                      <p className="text-sm md:text-base text-[var(--brand-ink-muted,#5B6B60)] leading-relaxed whitespace-pre-line border-t border-[var(--brand-border-light,#F2ECE0)] pt-3">
                         {item.answer}
                       </p>
                     </div>
@@ -211,8 +226,8 @@ export default function FAQ() {
                 Our customer support team is here to help you 24/7
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                <a
-                  href="mailto:help@Ecommerce.com"
+                {config?.contactEmail && <a
+                  href={`mailto:${config.contactEmail}`}
                   className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[var(--brand-green,#236B34)] text-white rounded-xl font-semibold hover:bg-[var(--brand-green-dark,#1B5128)] shadow-sm transition-colors text-sm"
                 >
                   <svg
@@ -237,9 +252,9 @@ export default function FAQ() {
                     />
                   </svg>
                   Email Us
-                </a>
-                <a
-                  href="tel:+91-XXXXX-XXXXX"
+                </a>}
+                {config?.contactPhone && <a
+                  href={`tel:${config.contactPhone}`}
                   className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white text-[var(--brand-green,#236B34)] border-2 border-[var(--brand-green,#236B34)] rounded-xl font-semibold hover:bg-[var(--brand-leaf-tint,#EAF5E0)] transition-colors text-sm shadow-sm"
                 >
                   <svg
@@ -257,7 +272,7 @@ export default function FAQ() {
                     />
                   </svg>
                   Call Us
-                </a>
+                </a>}
               </div>
             </div>
           </div>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useLiveReload } from "../../../utils/liveData";
 import { useToast } from "../../../context/ToastContext";
 import { getCategories, type Category } from "../../../services/api/admin/adminProductService";
 import { getSellers } from "../../../services/api/admin/adminSellerService";
@@ -209,6 +210,13 @@ export default function AdminSellerSubscriptions() {
     if (tab === "subscriptions") loadSubscriptions();
     if (tab === "sellers") loadSellerPlans();
   }, [tab, statusFilter, expiringOnly]);
+
+  // Live changes refresh the lists only, never the settings form being typed in
+  useLiveReload(["subscriptions", "sellers"], () => {
+    void loadPlans();
+    if (tab === "subscriptions") void loadSubscriptions();
+    if (tab === "sellers") void loadSellerPlans();
+  });
 
   // Group modules by category for the Plan accessibility selector
   const groupedPlanModules = useMemo(() => {

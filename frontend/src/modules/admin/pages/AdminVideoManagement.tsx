@@ -9,9 +9,12 @@ import {
   VideoFind
 } from '../../../services/api/admin/adminVideoService';
 import { getProducts, Product } from '../../../services/api/admin/adminProductService';
+import { useLiveReload, isLiveRefresh } from '../../../utils/liveData';
 
 export default function AdminVideoManagement() {
   const { showToast } = useToast();
+  // Reload quietly when another app changes this data
+  useLiveReload(['home'], () => fetchVideos());
   const [videos, setVideos] = useState<VideoFind[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -34,7 +37,7 @@ export default function AdminVideoManagement() {
   // Fetch videos from backend
   const fetchVideos = async () => {
     try {
-      setLoading(true);
+      setLoading(!isLiveRefresh());
       const response = await getVideoFinds();
       if (response.success && response.data) {
         setVideos(response.data);

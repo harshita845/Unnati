@@ -10,8 +10,11 @@ import {
   deleteFreeGiftRule
 } from '../../../services/api/admin/freeGiftService';
 import { getRuleRewardLabel } from '../../../utils/freeGiftRuleUtils';
+import { useLiveReload } from '../../../utils/liveData';
 
 export default function AdminFreeGiftRules() {
+  // Reload quietly when another app changes this data
+  useLiveReload(['deals'], () => loadRules());
   const [rules, setRules] = useState<FreeGiftRule[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingRule, setEditingRule] = useState<FreeGiftRule | null>(null);

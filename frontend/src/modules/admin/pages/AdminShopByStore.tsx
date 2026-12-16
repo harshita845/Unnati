@@ -12,10 +12,13 @@ import {
   deleteShopByStore,
   ShopByStore
 } from "../../../services/api/admin/adminMiscService";
+import { useLiveReload, isLiveRefresh } from "../../../utils/liveData";
 
 // Using ShopByStore from API service instead of local interface
 
 export default function AdminShopByStore() {
+  // Reload quietly when another app changes this data
+  useLiveReload(["home"], () => fetchStores());
   const [storeName, setStoreName] = useState("");
   const [storeImageFile, setStoreImageFile] = useState<File | null>(null);
   const [storeImagePreview, setStoreImagePreview] = useState<string>("");
@@ -127,7 +130,7 @@ export default function AdminShopByStore() {
 
 
   const fetchStores = async () => {
-    setLoadingStores(true);
+    setLoadingStores(!isLiveRefresh());
     try {
       const res = await getShopByStores();
       if (res.success && res.data) {

@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import * as XLSX from 'xlsx';
 import * as walletService from '../../../services/api/walletService';
+import { useLiveReload, isLiveRefresh } from "../../../utils/liveData";
 
 interface Transaction {
   _id: string;
@@ -18,6 +19,8 @@ interface Transaction {
 
 export default function SellerWalletTransactions() {
   const navigate = useNavigate();
+  // Reload quietly when another app changes this data
+  useLiveReload(["wallet"], () => fetchData());
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
@@ -30,7 +33,7 @@ export default function SellerWalletTransactions() {
   const [totalPages, setTotalPages] = useState(0);
 
   const fetchData = useCallback(async () => {
-    setLoading(true);
+    setLoading(!isLiveRefresh());
     try {
       const params = {
         page: currentPage,

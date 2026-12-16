@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { useAuth } from '../../../context/AuthContext';
 import { getSocketBaseURL, isRealtimeAvailable } from '../../../services/api/config';
+import { attachLiveData } from '../../../utils/liveData';
 
 export interface SellerNotification {
     /** STOCK_TRANSFER*: stock sent to this store (only type, transferNumber and items are set) */
@@ -65,6 +66,8 @@ export const useSellerSocket = (onNotificationReceived?: (notification: SellerNo
             reconnectionDelay: 1000,
             reconnectionDelayMax: 10000,
         });
+
+        attachLiveData(newSocket);
 
         // Coming back to the tab (phone unlocked, laptop woken): reconnect straight away
         const reconnectIfNeeded = () => {

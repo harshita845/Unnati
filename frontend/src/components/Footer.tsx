@@ -231,8 +231,8 @@ export default function Footer() {
         <div className="pt-6 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-neutral-500 font-medium">
           <p>© {new Date().getFullYear()} {appName}. All rights reserved.</p>
           <div className="flex gap-4">
-            <Link to="/about-us" className="hover:text-neutral-300">Privacy Policy</Link>
-            <Link to="/about-us" className="hover:text-neutral-300">Terms of Service</Link>
+            <Link to="/policy" className="hover:text-neutral-300">Privacy Policy</Link>
+            <Link to="/policy" className="hover:text-neutral-300">Terms of Service</Link>
           </div>
         </div>
       </div>

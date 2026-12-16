@@ -8,9 +8,12 @@ import {
     type LowestPricesProductFormData,
 } from "../../../services/api/admin/adminLowestPricesService";
 import { getProducts, type Product } from "../../../services/api/admin/adminProductService";
+import { useLiveReload, isLiveRefresh } from "../../../utils/liveData";
 
 export default function AdminLowestPrices() {
     // Form state
+    // Reload quietly when another app changes this data
+    useLiveReload(["home", "products"], () => fetchLowestPricesProducts());
     const [selectedProduct, setSelectedProduct] = useState<string>("");
     const [order, setOrder] = useState<number | undefined>(undefined);
     const [isActive, setIsActive] = useState(true);
@@ -46,7 +49,7 @@ export default function AdminLowestPrices() {
 
     const fetchLowestPricesProducts = async () => {
         try {
-            setLoadingProducts(true);
+            setLoadingProducts(!isLiveRefresh());
             const response = await getLowestPricesProducts();
             if (response.success && Array.isArray(response.data)) {
                 setLowestPricesProducts(response.data);
@@ -111,7 +114,7 @@ export default function AdminLowestPrices() {
         };
 
         try {
-            setLoading(true);
+            setLoading(!isLiveRefresh());
 
             if (editingId) {
                 const response = await updateLowestPricesProduct(editingId, formData);

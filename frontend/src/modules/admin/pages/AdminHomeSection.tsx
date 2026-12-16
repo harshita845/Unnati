@@ -9,6 +9,7 @@ import {
 } from "../../../services/api/admin/adminHomeSectionService";
 import { getCategories, getSubcategories, type Category, type SubCategory } from "../../../services/api/categoryService";
 import { getHeaderCategoriesAdmin, type HeaderCategory } from "../../../services/api/headerCategoryService";
+import { useLiveReload, isLiveRefresh } from "../../../utils/liveData";
 
 const DISPLAY_TYPE_OPTIONS = [
     { value: "subcategories", label: "Subcategories" },
@@ -20,6 +21,8 @@ const COLUMNS_OPTIONS = [2, 3, 4, 6, 8];
 
 export default function AdminHomeSection() {
     // Form state
+    // Reload quietly when another app changes this data
+    useLiveReload(["home"], () => fetchSections());
     const [title, setTitle] = useState("");
     const [slug, setSlug] = useState("");
     const [selectedHeaderCategory, setSelectedHeaderCategory] = useState<string>("");
@@ -113,7 +116,7 @@ export default function AdminHomeSection() {
 
     const fetchSections = async () => {
         try {
-            setLoadingSections(true);
+            setLoadingSections(!isLiveRefresh());
             const response = await getHomeSections();
             if (response.success && Array.isArray(response.data)) {
                 setSections(response.data);
@@ -204,7 +207,7 @@ export default function AdminHomeSection() {
         };
 
         try {
-            setLoading(true);
+            setLoading(!isLiveRefresh());
 
             if (editingId) {
                 const response = await updateHomeSection(editingId, formData);

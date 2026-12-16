@@ -1,4 +1,5 @@
 import mongoose, { Schema, Document } from 'mongoose';
+import { announceChangesOn } from '../socket/contentBroadcast';
 
 export type FreeGiftRuleType = 'free_gift' | 'discount';
 export type FreeGiftDiscountType = 'fixed' | 'percentage';
@@ -29,5 +30,8 @@ const FreeGiftRuleSchema: Schema = new Schema(
   },
   { timestamps: true }
 );
+
+// Changes here refresh the open apps live
+announceChangesOn(FreeGiftRuleSchema, 'deals');
 
 export default mongoose.model<IFreeGiftRule>('FreeGiftRule', FreeGiftRuleSchema);

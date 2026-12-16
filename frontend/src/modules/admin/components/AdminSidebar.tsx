@@ -1,3 +1,4 @@
+import { useLiveTick } from "../../../utils/liveData";
 import { useEffect, useState } from "react";
 import { getReturnRequests as getAdminReturnRequests } from "../../../services/api/admin/adminOrderService";
 import { RETURN_REQUESTS_CHANGED_EVENT } from "../../../utils/requestEvents";
@@ -1718,6 +1719,7 @@ const orderedMenuSections: MenuSection[] = (() => {
 /** Pending return / replacement requests, keyed by their menu path; refreshed when a new one arrives */
 function usePendingRequestCounts(): Record<string, number> {
   const [counts, setCounts] = useState<Record<string, number>>({});
+  const liveTick = useLiveTick(["returns"]);
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
@@ -1743,7 +1745,7 @@ function usePendingRequestCounts(): Record<string, number> {
       clearInterval(timer);
       window.removeEventListener(RETURN_REQUESTS_CHANGED_EVENT, load);
     };
-  }, []);
+  }, [liveTick]);
   return counts;
 }
 

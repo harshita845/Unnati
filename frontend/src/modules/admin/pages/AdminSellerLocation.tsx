@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { getAllSellers, Seller as SellerType } from '../../../services/api/sellerService';
 import SellerServiceMap from '../components/SellerServiceMap';
+import { useLiveTick } from '../../../utils/liveData';
 
 interface Seller {
   _id: string;
@@ -18,6 +19,8 @@ interface Seller {
 }
 
 export default function AdminSellerLocation() {
+  // Reload quietly when another app changes this data
+  const liveTick = useLiveTick(['sellers']);
   const [sellers, setSellers] = useState<Seller[]>([]);
   const [selectedSeller, setSelectedSeller] = useState<Seller | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -65,7 +68,7 @@ export default function AdminSellerLocation() {
     };
 
     fetchSellers();
-  }, []);
+  }, [liveTick]);
 
   // Filter sellers based on search and status
   const filteredSellers = sellers.filter((seller) => {

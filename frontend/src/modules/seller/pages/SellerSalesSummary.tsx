@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   getSellerSalesSummary,
   SalesSummaryData
@@ -7,6 +7,7 @@ import {
 import { useAuth } from "../../../context/AuthContext";
 import { useToast } from "../../../context/ToastContext";
 import SalesSummaryChart from "../components/SalesSummaryChart";
+import { useLiveReload, isLiveRefresh } from "../../../utils/liveData";
 
 const FiCalendar = ({ className }: { className?: string }) => (
   <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -66,6 +67,9 @@ const SellerSalesSummary = () => {
   const { isAuthenticated, user } = useAuth();
   const { showToast } = useToast();
 
+  const lastRange = useRef<[string, string] | null>(null);
+  // Reload quietly when another app changes this data
+  useLiveReload(["orders", "returns"], () => lastRange.current && fetchSummary(...lastRange.current), { minIntervalMs: 15000 });
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<SalesSummaryData | null>(null);
   const [filter, setFilter] = useState("7days");
@@ -76,8 +80,9 @@ const SellerSalesSummary = () => {
   const [showCustomModal, setShowCustomModal] = useState(false);
 
   const fetchSummary = async (start: string, end: string) => {
+    lastRange.current = [start, end];
     try {
-      setLoading(true);
+      setLoading(!isLiveRefresh());
       const res = await getSellerSalesSummary(start, end);
       if (res.success) {
         setData(res.data);

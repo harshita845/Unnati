@@ -1,4 +1,5 @@
 import mongoose, { Schema, Document } from "mongoose";
+import { announceDataOn } from "../socket/dataBroadcast";
 
 export interface IVariationType extends Document {
   name: string;
@@ -14,5 +15,8 @@ const VariationTypeSchema: Schema = new Schema(
   },
   { timestamps: true }
 );
+
+// Changes here refresh the open apps live
+announceDataOn(VariationTypeSchema, "catalog", { to: ["admin", "seller"] });
 
 export default mongoose.model<IVariationType>("VariationType", VariationTypeSchema);

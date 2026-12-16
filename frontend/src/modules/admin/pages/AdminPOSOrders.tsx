@@ -19,7 +19,7 @@ import { openBarcodeScanner } from '../../../utils/scannerPlatform';
 import ConfirmModal from '../../../components/ConfirmModal';
 import { useAppContext } from '../../../context/AppContext';
 import { formatAmount } from '../../../utils/priceUtils';
-import { appendPOSStaffBill, getStaffSession } from '../../../utils/staffSession';
+import { getStaffSession } from '../../../utils/staffSession';
 import CustomerDisplayLauncher from '../../customerDisplay/components/CustomerDisplayLauncher';
 import { useCustomerDisplayPrefs, useCustomerDisplayPublisher } from '../../customerDisplay/hooks/useCustomerDisplayPublisher';
 
@@ -3903,23 +3903,6 @@ const AdminPOSOrders = () => {
       try {
           const response = await verifyPOSPayment({ orderId, paymentId, status: 'success' });
           if (response.success) {
-              if (activeStaffSession) {
-                appendPOSStaffBill('admin', {
-                  billNumber: response?.data?.orderNumber || `POS-${Date.now()}`,
-                  orderId: response?.data?._id || response?.data?.id || orderId,
-                  createdBy: activeStaffSession.id,
-                  staffName: activeStaffSession.name,
-                  paymentMode: 'Online',
-                  totalAmount: calculateTotal(),
-                  numberOfProducts: cart.reduce((sum, item) => sum + (item.qty || 0), 0),
-                  createdAt: new Date().toISOString(),
-                  items: cart.map((item) => ({
-                    productName: item.productName,
-                    qty: item.qty,
-                    price: getEffectivePrice(item),
-                  })),
-                });
-              }
               showToast("Payment Successful & Order Placed!", "success");
               markCustomerDisplayPaid('PhonePe');
               setCart([]);
@@ -3967,23 +3950,6 @@ const AdminPOSOrders = () => {
 
         const response = await createPOSOrder(orderData);
         if (response.success) {
-            if (activeStaffSession) {
-              appendPOSStaffBill('admin', {
-                billNumber: response?.data?.orderNumber || `POS-${Date.now()}`,
-                orderId: response?.data?._id || (response?.data as any)?.id,
-                createdBy: activeStaffSession.id,
-                staffName: activeStaffSession.name,
-                paymentMode: method,
-                totalAmount: calculateTotal(),
-                numberOfProducts: cart.reduce((sum, item) => sum + (item.qty || 0), 0),
-                createdAt: new Date().toISOString(),
-                items: cart.map((item) => ({
-                  productName: item.productName,
-                  qty: item.qty,
-                  price: getEffectivePrice(item),
-                })),
-              });
-            }
             showToast("Order placed successfully!", "success");
             markCustomerDisplayPaid(method);
             setCart([]);
@@ -4038,23 +4004,6 @@ const AdminPOSOrders = () => {
             const response = await createPOSOrder(orderData);
 
             if (response.success) {
-                if (activeStaffSession) {
-                  appendPOSStaffBill('admin', {
-                    billNumber: response?.data?.orderNumber || `POS-${Date.now()}`,
-                    orderId: response?.data?._id || (response?.data as any)?.id,
-                    createdBy: activeStaffSession.id,
-                    staffName: activeStaffSession.name,
-                    paymentMode: 'Credit',
-                    totalAmount: calculateTotal(),
-                    numberOfProducts: cart.reduce((sum, item) => sum + (item.qty || 0), 0),
-                    createdAt: new Date().toISOString(),
-                    items: cart.map((item) => ({
-                      productName: item.productName,
-                      qty: item.qty,
-                      price: getEffectivePrice(item),
-                    })),
-                  });
-                }
                 showToast(`Credit Order Placed! Balance updated for ${selectedCustomer.name}`, "success");
                 markCustomerDisplayPaid('Credit');
                 setCart([]);

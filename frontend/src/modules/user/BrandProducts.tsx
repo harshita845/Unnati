@@ -5,10 +5,13 @@ import { getProducts } from '../../services/api/customerProductService';
 import ProductCard from './components/ProductCard';
 
 import IconLoader from '../../components/loaders/IconLoader';
+import { useLiveTick, isLiveRefresh } from '../../utils/liveData';
 
 export default function BrandProducts() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  // Reload quietly when another app changes this data
+  const liveTick = useLiveTick(['products', 'categories']);
   const [brand, setBrand] = useState<Brand | null>(null);
   const [products, setProducts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -20,7 +23,7 @@ export default function BrandProducts() {
     const fetchData = async () => {
       if (!id) return;
 
-      setLoading(true);
+      setLoading(!isLiveRefresh());
       try {
         // Fetch Brand Details
         const brandResponse = await getBrandById(id);
@@ -54,7 +57,7 @@ export default function BrandProducts() {
     };
 
     fetchData();
-  }, [id, currentPage]);
+  }, [id, currentPage, liveTick]);
 
   useEffect(() => {
     setCurrentPage(1); // Reset page when brand changes

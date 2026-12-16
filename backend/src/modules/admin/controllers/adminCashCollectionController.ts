@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+import mongoose from "mongoose";
 import { asyncHandler } from "../../../utils/asyncHandler";
 import CashCollection from "../../../models/CashCollection";
 import Delivery from "../../../models/Delivery";
@@ -59,6 +60,7 @@ export const getCashCollections = asyncHandler(
             deliveryBoyId: collection.deliveryBoy?._id,
             deliveryBoyName: collection.deliveryBoy?.name || "Unknown",
             orderId: collection.order?._id,
+            orderNumber: collection.order?.orderNumber,
             total: collection.order?.total || 0,
             amount: collection.amount,
             remark: collection.remark,
@@ -112,46 +114,63 @@ export const getCashCollectionById = asyncHandler(
  */
 export const createCashCollection = asyncHandler(
     async (req: Request, res: Response) => {
-        const { deliveryBoyId, orderId, amount, remark } = req.body;
+        const { deliveryBoyId, orderId, remark } = req.body;
+        const amount = Number(req.body.amount);
 
-        if (!deliveryBoyId || !orderId || !amount) {
+        if (!mongoose.isValidObjectId(deliveryBoyId) || !orderId || !Number.isFinite(amount) || amount <= 0) {
             return res.status(400).json({
                 success: false,
-                message: "Delivery boy ID, order ID, and amount are required",
+                message: "Choose the rider and enter the order number and an amount above 0",
             });
         }
 
-        // Verify delivery boy exists
-        const deliveryBoy = await Delivery.findById(deliveryBoyId);
-        if (!deliveryBoy) {
-            return res.status(404).json({
-                success: false,
-                message: "Delivery boy not found",
-            });
-        }
-
-        // Verify order exists
-        const order = await Order.findById(orderId);
+        // The admin types the order number; the id is accepted too
+        const key = String(orderId).trim().replace(/^#/, "");
+        const order = await Order.findOne(mongoose.isValidObjectId(key) ? { _id: key } : { orderNumber: key });
         if (!order) {
             return res.status(404).json({
                 success: false,
                 message: "Order not found",
             });
         }
+        if (String(order.deliveryBoy || "") !== String(deliveryBoyId)) {
+            return res.status(400).json({
+                success: false,
+                message: "This order was not delivered by the chosen rider",
+            });
+        }
 
-        // Create cash collection
-        const collection = await CashCollection.create({
-            deliveryBoy: deliveryBoyId,
-            order: orderId,
-            amount,
-            remark,
-            collectedBy: req.user?.userId,
-            collectedAt: new Date(),
-        });
+        // Taken in one step, so two admins can't collect the same cash twice
+        const deliveryBoy = await Delivery.findOneAndUpdate(
+            { _id: deliveryBoyId, cashCollected: { $gte: amount } },
+            { $inc: { cashCollected: -amount } },
+            { new: true }
+        );
+        if (!deliveryBoy) {
+            const rider = await Delivery.findById(deliveryBoyId).select("cashCollected");
+            return res.status(rider ? 400 : 404).json({
+                success: false,
+                message: rider
+                    ? `The rider only holds ₹${rider.cashCollected || 0} in cash`
+                    : "Delivery boy not found",
+            });
+        }
 
-        // Update delivery boy's cash collected
-        deliveryBoy.cashCollected = (deliveryBoy.cashCollected || 0) - amount;
-        await deliveryBoy.save();
+        let collection;
+        try {
+            collection = await CashCollection.create({
+                deliveryBoy: deliveryBoyId,
+                order: order._id,
+                amount,
+                remark,
+                collectedBy: req.user?.userId,
+                collectedAt: new Date(),
+            });
+        } catch (error) {
+            // Not recorded: the rider still holds the cash
+            await Delivery.updateOne({ _id: deliveryBoyId }, { $inc: { cashCollected: amount } });
+            throw error;
+        }
 
         const populatedCollection = await CashCollection.findById(collection._id)
             .populate("deliveryBoy", "name mobile")

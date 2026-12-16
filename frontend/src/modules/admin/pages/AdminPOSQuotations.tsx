@@ -3,412 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useToast } from '../../../context/ToastContext';
 import { PurchaseEntryRecord, PurchaseItem } from './AdminPOSOrders';
 import { getAdminPurchaseEntries } from '../../../services/api/admin/adminPosPurchaseEntryService';
-
-const DUMMY_QUOTATIONS: PurchaseEntryRecord[] = [
-  {
-    id: 'QTN-90201',
-    type: 'quotation',
-    supplier: {
-      name: 'Ramesh Patel (Kisan Vikas Kendra)',
-      phone: '9826012345',
-      address: 'Village Badnagar, Ujjain, MP',
-      notes: 'Bulk quotation for Kharif season drip system and seeds',
-      gstNumber: '23AABCR1234F1Z9',
-      openingBalance: '0',
-      openingBalanceType: 'Payment',
-    },
-    paymentMode: 'Online',
-    date: '2026-09-08',
-    createdAt: '2026-09-08T10:15:00.000Z',
-    items: [
-      {
-        id: 'qi-1',
-        productId: 'p-1',
-        baseProductId: 'bp-1',
-        productName: 'Drip Irrigation Inline Lateral 16mm (500m)',
-        mrp: 4500,
-        retailPrice: 4200,
-        purchasePrice: 3850,
-        wholesalePrice: 3900,
-        qty: 5,
-        currentQty: 50,
-        includingGST: false,
-        billDiscount: 5,
-        billDiscountType: '%',
-        gstPercent: 12,
-        barcode: '8901234001',
-        mfgDate: '2026-01-10',
-        expiry: '',
-        hsn: '8424',
-        batch: 'BT-2026-01',
-        packOf: 1,
-        additionalOpen: false,
-      },
-      {
-        id: 'qi-2',
-        productId: 'p-2',
-        baseProductId: 'bp-2',
-        productName: 'Hybrid Bt Cotton Seeds (450g packet)',
-        mrp: 950,
-        retailPrice: 850,
-        purchasePrice: 780,
-        wholesalePrice: 800,
-        qty: 20,
-        currentQty: 200,
-        includingGST: false,
-        billDiscount: 0,
-        billDiscountType: '₹',
-        gstPercent: 5,
-        barcode: '8901234002',
-        mfgDate: '2026-02-15',
-        expiry: '2027-02-15',
-        hsn: '1209',
-        batch: 'SD-2026-09',
-        packOf: 1,
-        additionalOpen: false,
-      },
-    ],
-    totals: {
-      grossAmount: 34850,
-      discountAmount: 962.50,
-      taxAmount: 2974.50,
-      roundOff: 0,
-      netAmount: 36862.00,
-    },
-  },
-  {
-    id: 'QTN-90202',
-    type: 'quotation',
-    supplier: {
-      name: 'Vikram Singh Solanki',
-      phone: '9425178901',
-      address: 'Ring Road, Ratlam, MP',
-      notes: 'Battery sprayer and bio-fertilizer requirement',
-      gstNumber: '',
-      openingBalance: '0',
-      openingBalanceType: 'Payment',
-    },
-    paymentMode: 'Cash',
-    date: '2026-09-07',
-    createdAt: '2026-09-07T14:30:00.000Z',
-    items: [
-      {
-        id: 'qi-3',
-        productId: 'p-3',
-        baseProductId: 'bp-3',
-        productName: 'Knapsack Battery Sprayer 16L Dual Motor',
-        mrp: 3200,
-        retailPrice: 2800,
-        purchasePrice: 2450,
-        wholesalePrice: 2500,
-        qty: 2,
-        currentQty: 30,
-        includingGST: false,
-        billDiscount: 200,
-        billDiscountType: '₹',
-        gstPercent: 18,
-        barcode: '8901234003',
-        mfgDate: '2026-03-01',
-        expiry: '',
-        hsn: '8424',
-        batch: 'SP-2026-11',
-        packOf: 1,
-        additionalOpen: false,
-      },
-      {
-        id: 'qi-4',
-        productId: 'p-4',
-        baseProductId: 'bp-4',
-        productName: 'Organic Vermicompost Premium Grade (50kg)',
-        mrp: 450,
-        retailPrice: 400,
-        purchasePrice: 340,
-        wholesalePrice: 350,
-        qty: 10,
-        currentQty: 120,
-        includingGST: false,
-        billDiscount: 0,
-        billDiscountType: '%',
-        gstPercent: 5,
-        barcode: '8901234004',
-        mfgDate: '2026-05-10',
-        expiry: '',
-        hsn: '3101',
-        batch: 'VC-2026-04',
-        packOf: 1,
-        additionalOpen: false,
-      },
-    ],
-    totals: {
-      grossAmount: 8300,
-      discountAmount: 200,
-      taxAmount: 1016,
-      roundOff: 0,
-      netAmount: 9116.00,
-    },
-  },
-  {
-    id: 'QTN-90203',
-    type: 'quotation',
-    supplier: {
-      name: 'Greenfields Agri Solutions Pvt Ltd',
-      phone: '9893456789',
-      address: 'Industrial Area, Nagda, MP',
-      notes: 'Soluble fertilizers and biostimulants quotation',
-      gstNumber: '23AAACG5561L1Z2',
-      openingBalance: '0',
-      openingBalanceType: 'Payment',
-    },
-    paymentMode: 'Online',
-    date: '2026-09-06',
-    createdAt: '2026-09-06T11:00:00.000Z',
-    items: [
-      {
-        id: 'qi-5',
-        productId: 'p-5',
-        baseProductId: 'bp-5',
-        productName: 'NPK 19:19:19 100% Water Soluble (25kg)',
-        mrp: 1800,
-        retailPrice: 1650,
-        purchasePrice: 1450,
-        wholesalePrice: 1500,
-        qty: 15,
-        currentQty: 80,
-        includingGST: false,
-        billDiscount: 500,
-        billDiscountType: '₹',
-        gstPercent: 5,
-        barcode: '8901234005',
-        mfgDate: '2026-04-12',
-        expiry: '2028-04-12',
-        hsn: '3105',
-        batch: 'NPK-26-88',
-        packOf: 1,
-        additionalOpen: false,
-      },
-      {
-        id: 'qi-6',
-        productId: 'p-6',
-        baseProductId: 'bp-6',
-        productName: 'Bio-stimulant Plant Growth Tonic (1L)',
-        mrp: 850,
-        retailPrice: 750,
-        purchasePrice: 620,
-        wholesalePrice: 650,
-        qty: 12,
-        currentQty: 60,
-        includingGST: false,
-        billDiscount: 5,
-        billDiscountType: '%',
-        gstPercent: 12,
-        barcode: '8901234006',
-        mfgDate: '2026-06-01',
-        expiry: '2028-06-01',
-        hsn: '3808',
-        batch: 'BST-26-02',
-        packOf: 1,
-        additionalOpen: false,
-      },
-    ],
-    totals: {
-      grossAmount: 29190,
-      discountAmount: 872,
-      taxAmount: 1910.66,
-      roundOff: 0.34,
-      netAmount: 30229.00,
-    },
-  },
-  {
-    id: 'QTN-90204',
-    type: 'quotation',
-    supplier: {
-      name: 'Manoj Patidar (Adarsh Krishi Farm)',
-      phone: '9754123456',
-      address: 'Bhatpachlana Road, Nagda',
-      notes: 'Solar insect traps and pest control chemical quote',
-      gstNumber: '',
-      openingBalance: '0',
-      openingBalanceType: 'Payment',
-    },
-    paymentMode: 'Credit',
-    date: '2026-09-05',
-    createdAt: '2026-09-05T16:20:00.000Z',
-    items: [
-      {
-        id: 'qi-7',
-        productId: 'p-7',
-        baseProductId: 'bp-7',
-        productName: 'Solar Insect Trap Automatic LED Set',
-        mrp: 1800,
-        retailPrice: 1550,
-        purchasePrice: 1350,
-        wholesalePrice: 1400,
-        qty: 6,
-        currentQty: 25,
-        includingGST: false,
-        billDiscount: 300,
-        billDiscountType: '₹',
-        gstPercent: 12,
-        barcode: '8901234007',
-        mfgDate: '2026-03-20',
-        expiry: '',
-        hsn: '8543',
-        batch: 'SLR-2026-3',
-        packOf: 1,
-        additionalOpen: false,
-      },
-      {
-        id: 'qi-8',
-        productId: 'p-8',
-        baseProductId: 'bp-8',
-        productName: 'Chlorpyrifos 20% EC Insecticide (5L)',
-        mrp: 1600,
-        retailPrice: 1400,
-        purchasePrice: 1200,
-        wholesalePrice: 1250,
-        qty: 4,
-        currentQty: 40,
-        includingGST: false,
-        billDiscount: 0,
-        billDiscountType: '%',
-        gstPercent: 18,
-        barcode: '8901234008',
-        mfgDate: '2026-02-18',
-        expiry: '2028-02-18',
-        hsn: '3808',
-        batch: 'CHP-2026-1',
-        packOf: 1,
-        additionalOpen: false,
-      },
-    ],
-    totals: {
-      grossAmount: 12900,
-      discountAmount: 300,
-      taxAmount: 1800,
-      roundOff: 0,
-      netAmount: 14400.00,
-    },
-  },
-  {
-    id: 'QTN-90205',
-    type: 'quotation',
-    supplier: {
-      name: 'Shree Krishna Agro Traders',
-      phone: '9179888999',
-      address: 'Station Road, Khachrod, MP',
-      notes: 'Tarpaulin and shade net wholesale estimation',
-      gstNumber: '23AABCS8891P1ZX',
-      openingBalance: '0',
-      openingBalanceType: 'Payment',
-    },
-    paymentMode: 'Online',
-    date: '2026-09-04',
-    createdAt: '2026-09-04T09:45:00.000Z',
-    items: [
-      {
-        id: 'qi-9',
-        productId: 'p-9',
-        baseProductId: 'bp-9',
-        productName: 'Waterproof Tarpaulin Sheet 250 GSM 24x18ft',
-        mrp: 2400,
-        retailPrice: 2100,
-        purchasePrice: 1750,
-        wholesalePrice: 1800,
-        qty: 8,
-        currentQty: 45,
-        includingGST: false,
-        billDiscount: 600,
-        billDiscountType: '₹',
-        gstPercent: 18,
-        barcode: '8901234009',
-        mfgDate: '2026-01-25',
-        expiry: '',
-        hsn: '3926',
-        batch: 'TRP-2026-09',
-        packOf: 1,
-        additionalOpen: false,
-      },
-      {
-        id: 'qi-10',
-        productId: 'p-10',
-        baseProductId: 'bp-10',
-        productName: 'Shade Net 75% Green (3m x 50m Roll)',
-        mrp: 3600,
-        retailPrice: 3200,
-        purchasePrice: 2800,
-        wholesalePrice: 2900,
-        qty: 3,
-        currentQty: 20,
-        includingGST: false,
-        billDiscount: 400,
-        billDiscountType: '₹',
-        gstPercent: 18,
-        barcode: '8901234010',
-        mfgDate: '2026-02-10',
-        expiry: '',
-        hsn: '5608',
-        batch: 'SHD-2026-02',
-        packOf: 1,
-        additionalOpen: false,
-      },
-    ],
-    totals: {
-      grossAmount: 22400,
-      discountAmount: 1000,
-      taxAmount: 3852,
-      roundOff: 0,
-      netAmount: 25252.00,
-    },
-  },
-  {
-    id: 'QTN-90206',
-    type: 'quotation',
-    supplier: {
-      name: 'Devendra Choudhary',
-      phone: '9926451230',
-      address: 'Ingoriya Road, Unhel, MP',
-      notes: 'Brush cutter and accessories quotation',
-      gstNumber: '',
-      openingBalance: '0',
-      openingBalanceType: 'Payment',
-    },
-    paymentMode: 'Cash',
-    date: '2026-09-02',
-    createdAt: '2026-09-02T15:10:00.000Z',
-    items: [
-      {
-        id: 'qi-11',
-        productId: 'p-11',
-        baseProductId: 'bp-11',
-        productName: 'Heavy Duty Multi-Cutter Brush Cutter 52cc',
-        mrp: 11500,
-        retailPrice: 10200,
-        purchasePrice: 8900,
-        wholesalePrice: 9100,
-        qty: 1,
-        currentQty: 8,
-        includingGST: false,
-        billDiscount: 400,
-        billDiscountType: '₹',
-        gstPercent: 18,
-        barcode: '8901234011',
-        mfgDate: '2026-03-15',
-        expiry: '',
-        hsn: '8433',
-        batch: 'BC-2026-52',
-        packOf: 1,
-        additionalOpen: false,
-      },
-    ],
-    totals: {
-      grossAmount: 8900,
-      discountAmount: 400,
-      taxAmount: 1530,
-      roundOff: 0,
-      netAmount: 10030.00,
-    },
-  },
-];
+import { useLiveReload } from '../../../utils/liveData';
 
 const AdminPOSQuotations: React.FC = () => {
   const navigate = useNavigate();
@@ -418,11 +13,10 @@ const AdminPOSQuotations: React.FC = () => {
   const [showActionSheet, setShowActionSheet] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Fetch saved quotations from server/localStorage or fallback to dummy
   const loadQuotations = async () => {
     try {
       const res = await getAdminPurchaseEntries('quotation');
-      if (res.success && Array.isArray(res.data) && res.data.length > 0) {
+      if (res.success && Array.isArray(res.data)) {
          const normalized: PurchaseEntryRecord[] = res.data.map(q => ({
             ...q,
             totals: {
@@ -438,49 +32,17 @@ const AdminPOSQuotations: React.FC = () => {
           return;
       }
     } catch (err) {
-      console.error('Failed to fetch from API', err);
-    }
-
-    try {
-      const raw = localStorage.getItem('admin_pos_purchase_entries_quotes') || localStorage.getItem('admin_pos_purchase_entries');
-      if (raw) {
-        const parsed: any[] = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          const quotesOnly = parsed.filter(q => q.type === 'quotation');
-          if (quotesOnly.length > 0) {
-            const normalized: PurchaseEntryRecord[] = quotesOnly.map(q => ({
-              ...q,
-              totals: {
-                grossAmount: q.totals?.grossAmount ?? q.totals?.gross ?? 0,
-                discountAmount: q.totals?.discountAmount ?? q.totals?.discount ?? 0,
-                taxAmount: q.totals?.taxAmount ?? q.totals?.tax ?? 0,
-                roundOff: q.totals?.roundOff ?? 0,
-                netAmount: q.totals?.netAmount ?? q.totals?.net ?? 0,
-              }
-            }));
-            setQuotations(normalized);
-            return;
-          }
-        }
-      }
-    } catch (err) {
       console.error('Failed to load quotations', err);
+      showToast('Could not load quotations. Please refresh the page.', 'error');
     }
-
-    // Default to dummy quotation data
-    setQuotations(DUMMY_QUOTATIONS);
-    localStorage.setItem('admin_pos_purchase_entries_quotes', JSON.stringify(DUMMY_QUOTATIONS));
   };
 
   useEffect(() => {
     loadQuotations();
   }, []);
 
-  const handleReloadDemoQuotations = () => {
-    setQuotations(DUMMY_QUOTATIONS);
-    localStorage.setItem('admin_pos_purchase_entries_quotes', JSON.stringify(DUMMY_QUOTATIONS));
-    showToast('Demo quotations loaded successfully', 'success');
-  };
+  // Reload quietly when another app changes this data
+  useLiveReload(['ledger'], loadQuotations);
 
   const handleActionClick = (quote: PurchaseEntryRecord) => {
     setSelectedQuote(quote);
@@ -739,16 +301,6 @@ const AdminPOSQuotations: React.FC = () => {
         </div>
         <div className="flex flex-wrap items-center gap-2">
             <button
-              onClick={handleReloadDemoQuotations}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-pink-700 bg-pink-50 border border-pink-200 rounded-xl hover:bg-pink-100 active:scale-95 transition-all shadow-sm"
-              title="Reset and reload dummy quotations"
-            >
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-              </svg>
-              Reload Dummy Quotes
-            </button>
-            <button
               onClick={() => navigate('/admin/pos/orders?mode=new_quotation')}
               className="px-4 py-2 bg-[var(--primary-color)] text-white rounded-xl text-xs font-bold hover:bg-[var(--primary-dark)] transition-all shadow-sm flex items-center gap-2 active:scale-95"
             >
@@ -849,12 +401,6 @@ const AdminPOSQuotations: React.FC = () => {
             </div>
             <p className="font-bold text-gray-700">No quotations found</p>
             <p className="text-xs text-gray-400 mt-1">Try searching with a different ID or customer name</p>
-            <button
-              onClick={handleReloadDemoQuotations}
-              className="mt-4 px-4 py-2 bg-[var(--primary-color)] text-white text-xs font-bold rounded-xl hover:bg-[var(--primary-dark)] active:scale-95 transition-all shadow-sm"
-            >
-              Load Demo Quotations
-            </button>
           </div>
         ) : (
           filteredQuotations.map((quote, idx) => (

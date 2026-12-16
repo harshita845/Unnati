@@ -1,7 +1,10 @@
 import { useState, useEffect } from 'react';
 import * as taxService from '../../../services/api/taxService';
+import { useLiveTick, isLiveRefresh } from '../../../utils/liveData';
 
 export default function SellerTaxes() {
+    // Reload quietly when another app changes this data
+    const liveTick = useLiveTick(['catalog']);
     const [taxes, setTaxes] = useState<taxService.Tax[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
@@ -12,7 +15,7 @@ export default function SellerTaxes() {
 
     useEffect(() => {
         const fetchTaxes = async () => {
-            setLoading(true);
+            setLoading(!isLiveRefresh());
             try {
                 const response = await taxService.getTaxes();
                 if (response.success) {
@@ -25,7 +28,7 @@ export default function SellerTaxes() {
             }
         };
         fetchTaxes();
-    }, []);
+    }, [liveTick]);
 
     const filteredTaxes = taxes.filter(tax =>
         tax.name.toLowerCase().includes(searchTerm.toLowerCase())

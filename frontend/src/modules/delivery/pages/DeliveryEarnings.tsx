@@ -9,6 +9,7 @@ import {
   requestWithdrawal,
   RiderWithdrawalInfo,
 } from '../../../services/api/delivery/deliveryService';
+import { useLiveTick } from '../../../utils/liveData';
 
 const STATUS_STYLES: Record<string, string> = {
   Pending: 'bg-yellow-100 text-yellow-800',
@@ -19,6 +20,8 @@ const STATUS_STYLES: Record<string, string> = {
 
 export default function DeliveryEarnings() {
   const navigate = useNavigate();
+  // Reload quietly when another app changes this data
+  const liveTick = useLiveTick(['orders', 'wallet', 'riders'], { minIntervalMs: 5000 });
   const [stats, setStats] = useState<any>(null);
   const [earningsHistory, setEarningsHistory] = useState<any[]>([]);
   const [withdrawals, setWithdrawals] = useState<RiderWithdrawalInfo | null>(null);
@@ -60,7 +63,7 @@ export default function DeliveryEarnings() {
 
     fetchData();
     loadWithdrawals();
-  }, []);
+  }, [liveTick]);
 
   // Number(undefined) is NaN, not null, so `??` never fell through to 0: pick the first real number
   const available = [withdrawals?.availableBalance, stats?.availableBalance]

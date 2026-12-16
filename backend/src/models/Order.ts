@@ -1,5 +1,6 @@
 
 import mongoose, { Document, Schema } from "mongoose";
+import { announceDataOn } from "../socket/dataBroadcast";
 
 export interface IOrder extends Document {
   // Order Info
@@ -115,6 +116,8 @@ export interface IOrder extends Document {
   seller?: mongoose.Types.ObjectId;
   sellerName?: string;
   staffName?: string;
+  /** Staff login that made this POS bill; empty when the owner / admin billed it */
+  staffId?: string;
 
   createdAt: Date;
   updatedAt: Date;
@@ -404,6 +407,10 @@ const OrderSchema = new Schema<IOrder>(
       type: String,
       trim: true,
     },
+    staffId: {
+      type: String,
+      trim: true,
+    },
   },
   {
     timestamps: true,
@@ -427,7 +434,11 @@ OrderSchema.index({ customer: 1, orderDate: -1 });
 OrderSchema.index({ status: 1 });
 OrderSchema.index({ orderDate: -1 });
 OrderSchema.index({ deliveryBoy: 1 });
+OrderSchema.index({ staffId: 1, createdAt: -1 }, { partialFilterExpression: { staffId: { $type: "string" } } });
 OrderSchema.index({ status: 1, paymentStatus: 1, paymentExpiresAt: 1 });
+
+// Changes here refresh the open apps live
+announceDataOn(OrderSchema, "orders", { to: ["admin", "seller", "delivery"], customer: "customer" });
 
 const Order = mongoose.models.Order || mongoose.model<IOrder>("Order", OrderSchema);
 

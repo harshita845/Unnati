@@ -8,6 +8,9 @@ import { Order } from "../types/order";
 import { createOrder, getMyOrders } from "../services/api/customerOrderService";
 import { detectModuleFromPath, isCustomerDisplayPath } from "../utils/moduleAuth";
 import { OrdersContext } from "./ordersContext.types";
+import { io } from "socket.io-client";
+import { getSocketBaseURL, isRealtimeAvailable } from "../services/api/config";
+import { attachLiveData, useLiveReload } from "../utils/liveData";
 
 // Type for API response order (with _id from MongoDB)
 interface ApiOrder {
@@ -51,7 +54,7 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const { isAuthenticated, user, updateUser } = useAuth();
+  const { isAuthenticated, user, token, updateUser } = useAuth();
 
   const fetchOrders = async () => {
     // Ensure userType is set - if user is authenticated but userType is missing, assume Customer
@@ -96,6 +99,26 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, user?.userType, user?.id]);
+
+  // The shopper's own live line: the server says when one of their orders or requests changed
+  const isShopper = isAuthenticated && (!user?.userType || user.userType === "Customer");
+  useEffect(() => {
+    if (!isShopper || !token || isCustomerDisplayPath() || detectModuleFromPath() !== "user" || !isRealtimeAvailable()) return;
+    const socket = io(getSocketBaseURL(), {
+      auth: { token },
+      transports: ["polling", "websocket"],
+      reconnectionAttempts: Infinity,
+      reconnectionDelayMax: 10000,
+    });
+    attachLiveData(socket);
+    // Rooms are lost when the connection drops, so join again on every connect
+    socket.on("connect", () => socket.emit("join-customer-room"));
+    return () => {
+      socket.disconnect();
+    };
+  }, [isShopper, token]);
+
+  useLiveReload(["orders", "returns"], fetchOrders);
 
   const addOrder = async (order: Order): Promise<string | undefined> => {
     try {

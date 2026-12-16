@@ -1,4 +1,5 @@
 import { Schema, model, Document, Types } from "mongoose";
+import { announceDataOn } from "../socket/dataBroadcast";
 
 export interface ICashCollection extends Document {
     deliveryBoy: Types.ObjectId;
@@ -51,6 +52,9 @@ const cashCollectionSchema = new Schema<ICashCollection>(
 cashCollectionSchema.index({ deliveryBoy: 1, collectedAt: -1 });
 cashCollectionSchema.index({ order: 1 });
 cashCollectionSchema.index({ collectedAt: -1 });
+
+// Changes here refresh the open apps live
+announceDataOn(cashCollectionSchema, "wallet", { to: ["admin", "delivery"] });
 
 const CashCollection = model<ICashCollection>(
     "CashCollection",

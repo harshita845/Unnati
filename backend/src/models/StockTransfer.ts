@@ -1,4 +1,5 @@
 import mongoose, { Document, Schema } from "mongoose";
+import { announceDataOn } from "../socket/dataBroadcast";
 
 /**
  * Stock sent from one store to another by an admin. The stock leaves the sending store when the
@@ -74,5 +75,8 @@ StockTransferSchema.index({ createdAt: -1 });
 StockTransferSchema.index({ fromSeller: 1, createdAt: -1 });
 StockTransferSchema.index({ toSeller: 1, createdAt: -1 });
 StockTransferSchema.index({ toSeller: 1, status: 1 });
+
+// Changes here refresh the open apps live
+announceDataOn(StockTransferSchema, "stock", { to: ["admin", "seller"] });
 
 export default mongoose.model<IStockTransfer>("StockTransfer", StockTransferSchema);

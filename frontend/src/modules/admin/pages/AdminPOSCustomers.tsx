@@ -3,10 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import { getCreditCustomers, CreditCustomer } from '../../../services/api/admin/creditService';
 import { createCustomer } from '../../../services/api/admin/adminCustomerService';
 import { useToast } from '../../../context/ToastContext';
+import { useLiveReload, isLiveRefresh } from '../../../utils/liveData';
 
 const AdminPOSCustomers = () => {
     const navigate = useNavigate();
     const { showToast } = useToast();
+    // Reload quietly when another app changes this data
+    useLiveReload(['ledger', 'customers'], () => loadCustomers());
     const [customers, setCustomers] = useState<CreditCustomer[]>([]);
     const [searchQuery, setSearchQuery] = useState('');
     const [showDueOnly, setShowDueOnly] = useState(false);
@@ -36,7 +39,7 @@ const AdminPOSCustomers = () => {
     }, [searchQuery, showDueOnly, showAdvanceOnly]);
 
     const loadCustomers = async () => {
-        setLoading(true);
+        setLoading(!isLiveRefresh());
         try {
             const data = await getCreditCustomers(searchQuery, showDueOnly, showAdvanceOnly);
             setCustomers(data.data || []);

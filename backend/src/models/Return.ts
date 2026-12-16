@@ -1,5 +1,6 @@
 
 import mongoose, { Document, Schema } from "mongoose";
+import { announceDataOn } from "../socket/dataBroadcast";
 
 export interface IReturn extends Document {
   order: mongoose.Types.ObjectId;
@@ -165,6 +166,9 @@ const ReturnSchema = new Schema<IReturn>(
 ReturnSchema.index({ order: 1 });
 ReturnSchema.index({ customer: 1 });
 ReturnSchema.index({ status: 1 });
+
+// Changes here refresh the open apps live
+announceDataOn(ReturnSchema, "returns", { to: ["admin", "seller", "delivery"], customer: "customer" });
 
 const Return = mongoose.model<IReturn>("Return", ReturnSchema);
 

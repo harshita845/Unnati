@@ -11,146 +11,11 @@ import {
     getSellerOwnSubcategories as apiGetSellerOwnSubcategories,
     createSellerOwnSubcategory as apiCreateSellerOwnSubcategory,
 } from '../../../services/api/seller/sellerPurchaseService';
-
-const DUMMY_SUBCATEGORIES: SubCategory[] = [
-  {
-    _id: "sub_201",
-    id: "sub_201",
-    categoryName: "Seeds & Plantation",
-    subcategoryName: "Hybrid & High Yield Seeds",
-    subcategoryImage: "https://images.unsplash.com/photo-1574943320219-553eb213f72d?auto=format&fit=crop&w=160&q=80",
-    totalProduct: 48,
-    parentId: "cat_101",
-  },
-  {
-    _id: "sub_202",
-    id: "sub_202",
-    categoryName: "Seeds & Plantation",
-    subcategoryName: "Vegetable & Flower Seeds",
-    subcategoryImage: "https://images.unsplash.com/photo-1592417817098-8f3d69106093?auto=format&fit=crop&w=160&q=80",
-    totalProduct: 35,
-    parentId: "cat_101",
-  },
-  {
-    _id: "sub_203",
-    id: "sub_203",
-    categoryName: "Seeds & Plantation",
-    subcategoryName: "Field Crops (Wheat, Paddy, Mustard)",
-    subcategoryImage: "https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=160&q=80",
-    totalProduct: 62,
-    parentId: "cat_101",
-  },
-  {
-    _id: "sub_204",
-    id: "sub_204",
-    categoryName: "Fertilizers & Soil Nutrients",
-    subcategoryName: "Nitrogen & Urea Fertilizers",
-    subcategoryImage: "https://images.unsplash.com/photo-1585314062340-f1a5a7c9328d?auto=format&fit=crop&w=160&q=80",
-    totalProduct: 29,
-    parentId: "cat_102",
-  },
-  {
-    _id: "sub_205",
-    id: "sub_205",
-    categoryName: "Fertilizers & Soil Nutrients",
-    subcategoryName: "NPK & Water Soluble Fertilizers",
-    subcategoryImage: "https://images.unsplash.com/photo-1628352081506-83c43123ed6d?auto=format&fit=crop&w=160&q=80",
-    totalProduct: 54,
-    parentId: "cat_102",
-  },
-  {
-    _id: "sub_206",
-    id: "sub_206",
-    categoryName: "Fertilizers & Soil Nutrients",
-    subcategoryName: "Organic Manure & Vermicompost",
-    subcategoryImage: "https://images.unsplash.com/photo-1615811361523-6bd03d7748e7?auto=format&fit=crop&w=160&q=80",
-    totalProduct: 38,
-    parentId: "cat_102",
-  },
-  {
-    _id: "sub_207",
-    id: "sub_207",
-    categoryName: "Crop Protection & Pesticides",
-    subcategoryName: "Chemical & Biological Insecticides",
-    subcategoryImage: "https://images.unsplash.com/photo-1592417817098-8f3d69106093?auto=format&fit=crop&w=160&q=80",
-    totalProduct: 42,
-    parentId: "cat_103",
-  },
-  {
-    _id: "sub_208",
-    id: "sub_208",
-    categoryName: "Crop Protection & Pesticides",
-    subcategoryName: "Fungicides & Bactericides",
-    subcategoryImage: "https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?auto=format&fit=crop&w=160&q=80",
-    totalProduct: 31,
-    parentId: "cat_103",
-  },
-  {
-    _id: "sub_209",
-    id: "sub_209",
-    categoryName: "Crop Protection & Pesticides",
-    subcategoryName: "Herbicides & Weedicides",
-    subcategoryImage: "https://images.unsplash.com/photo-1589923188900-85dae523342b?auto=format&fit=crop&w=160&q=80",
-    totalProduct: 24,
-    parentId: "cat_103",
-  },
-  {
-    _id: "sub_210",
-    id: "sub_210",
-    categoryName: "Drip & Micro Irrigation",
-    subcategoryName: "Drip Emitters & Lateral Pipes",
-    subcategoryImage: "https://images.unsplash.com/photo-1563514227147-6d2ff665a6a0?auto=format&fit=crop&w=160&q=80",
-    totalProduct: 19,
-    parentId: "cat_104",
-  },
-  {
-    _id: "sub_211",
-    id: "sub_211",
-    categoryName: "Drip & Micro Irrigation",
-    subcategoryName: "Sprinkler Sets & Rain Guns",
-    subcategoryImage: "https://images.unsplash.com/photo-1527842891421-42eec6e703ea?auto=format&fit=crop&w=160&q=80",
-    totalProduct: 16,
-    parentId: "cat_104",
-  },
-  {
-    _id: "sub_212",
-    id: "sub_212",
-    categoryName: "Farm Machinery & Sprayers",
-    subcategoryName: "Battery & Manual Sprayers",
-    subcategoryImage: "https://images.unsplash.com/photo-1589923188900-85dae523342b?auto=format&fit=crop&w=160&q=80",
-    totalProduct: 27,
-    parentId: "cat_105",
-  },
-  {
-    _id: "sub_213",
-    id: "sub_213",
-    categoryName: "Organic Bio-Inputs & Compost",
-    subcategoryName: "Bio-Fertilizers & Trichoderma",
-    subcategoryImage: "https://images.unsplash.com/photo-1615811361523-6bd03d7748e7?auto=format&fit=crop&w=160&q=80",
-    totalProduct: 22,
-    parentId: "cat_106",
-  },
-  {
-    _id: "sub_214",
-    id: "sub_214",
-    categoryName: "Gardening & Nursery Tools",
-    subcategoryName: "Pruning & Grafting Equipment",
-    subcategoryImage: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=160&q=80",
-    totalProduct: 36,
-    parentId: "cat_107",
-  },
-  {
-    _id: "sub_215",
-    id: "sub_215",
-    categoryName: "Animal Feed & Veterinary",
-    subcategoryName: "Cattle & Poultry Feed Pellets",
-    subcategoryImage: "https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?auto=format&fit=crop&w=160&q=80",
-    totalProduct: 45,
-    parentId: "cat_108",
-  },
-];
+import { useLiveTick, isLiveRefresh } from '../../../utils/liveData';
 
 export default function SellerSubCategory() {
+    // Reload quietly when another app changes this data
+    const liveTick = useLiveTick(['catalog', 'categories']);
     const [subcategories, setSubcategories] = useState<SubCategory[]>([]);
     const [ownSubcategories, setOwnSubcategories] = useState<SubCategory[]>([]);
     const [ownCategories, setOwnCategories] = useState<Category[]>([]);
@@ -177,10 +42,9 @@ export default function SellerSubCategory() {
     const [formErrors, setFormErrors] = useState<Record<string, string>>({});
     const [isDragging, setIsDragging] = useState(false);
 
-    // Fetch subcategories from API with dummy fallback
     useEffect(() => {
         const fetchSubcategories = async () => {
-            setLoading(true);
+            setLoading(!isLiveRefresh());
             setError('');
             try {
                 const params: any = {
@@ -191,21 +55,18 @@ export default function SellerSubCategory() {
                 };
 
                 const response = await getAllSubcategories(params);
-                if (response.success && Array.isArray(response.data) && response.data.length > 0) {
+                if (response.success && Array.isArray(response.data)) {
                     setSubcategories(response.data);
-                } else {
-                    setSubcategories(DUMMY_SUBCATEGORIES);
                 }
             } catch (err: any) {
-                console.warn('Using dummy subcategories data:', err);
-                setSubcategories(DUMMY_SUBCATEGORIES);
+                setError(err?.response?.data?.message || 'Could not load subcategories. Please refresh the page.');
             } finally {
                 setLoading(false);
             }
         };
 
         fetchSubcategories();
-    }, [currentPage, rowsPerPage, sortColumn, sortDirection]);
+    }, [currentPage, rowsPerPage, sortColumn, sortDirection, liveTick]);
 
     useEffect(() => {
         const loadSellerData = async () => {
@@ -248,7 +109,7 @@ export default function SellerSubCategory() {
             }
         };
         void loadSellerData();
-    }, []);
+    }, [liveTick]);
 
     useEffect(() => {
         if (!isAddModalOpen) {
@@ -303,9 +164,8 @@ export default function SellerSubCategory() {
     }, [ownCategories]);
 
     const mergedSubcategories = useMemo(() => {
-        const sourceSubcategories = subcategories.length > 0 ? subcategories : DUMMY_SUBCATEGORIES;
         const all = [
-            ...sourceSubcategories,
+            ...subcategories,
             ...ownSubcategories,
             ...sellerSubcategoriesFromOwnCategories,
         ];

@@ -6,6 +6,7 @@ import { acceptOrder, rejectOrder } from '../services/api/delivery/deliveryOrder
 import { getSocketBaseURL, isRealtimeAvailable } from '../services/api/config';
 import { getPendingOrders } from '../services/api/delivery/deliveryService';
 import { getCurrentModuleToken } from '../utils/moduleAuth';
+import { attachLiveData } from '../utils/liveData';
 
 interface NotificationState {
     currentNotification: OrderNotificationData | null;
@@ -81,6 +82,7 @@ export const useDeliveryOrderNotifications = () => {
         });
 
         socketRef.current = socket;
+        attachLiveData(socket);
 
         socket.on('connect', () => {
             console.log('🔌 Delivery notification socket connected');

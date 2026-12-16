@@ -4,6 +4,7 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { getPaymentReport, PaymentData } from "../../../services/api/admin/adminInventoryService";
 import { toast } from "react-hot-toast";
+import { useLiveReload, isLiveRefresh } from "../../../utils/liveData";
 
 type DateFilterType = 'today' | 'last7days' | 'last30days' | 'alltime' | 'custom';
 
@@ -11,6 +12,8 @@ const AdminPaymentReport = () => {
   const [data, setData] = useState<PaymentData[]>([]);
   const [loading, setLoading] = useState(false);
   const [editMode, setEditMode] = useState(false);
+  // Reload quietly when another app changes this data, but never under someone's typing
+  useLiveReload(["orders", "wallet", "ledger"], () => fetchData(), { minIntervalMs: 15000, paused: editMode });
   const [selectedRows, setSelectedRows] = useState<Set<string>>(new Set());
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
@@ -28,7 +31,7 @@ const AdminPaymentReport = () => {
   // Fetch data
   const fetchData = useCallback(async () => {
     try {
-      setLoading(true);
+      setLoading(!isLiveRefresh());
       const params: any = {
         page: pagination.page,
         limit: pagination.limit,

@@ -1,4 +1,5 @@
 import mongoose, { Document, Schema } from "mongoose";
+import { announceDataOn } from "../socket/dataBroadcast";
 
 export const PLAN_DURATION_UNITS = ["day", "month", "year"] as const;
 export type PlanDurationUnit = (typeof PLAN_DURATION_UNITS)[number];
@@ -75,5 +76,8 @@ const SubscriptionPlanSchema = new Schema<ISubscriptionPlan>(
 );
 
 SubscriptionPlanSchema.index({ isActive: 1, categories: 1 });
+
+// Changes here refresh the open apps live
+announceDataOn(SubscriptionPlanSchema, "subscriptions", { to: ["admin", "seller"] });
 
 export default mongoose.model<ISubscriptionPlan>("SubscriptionPlan", SubscriptionPlanSchema);

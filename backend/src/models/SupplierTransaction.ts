@@ -1,4 +1,5 @@
 import mongoose, { Schema, Document } from 'mongoose';
+import { announceDataOn } from '../socket/dataBroadcast';
 
 export enum SupplierTransactionType {
     PURCHASE = 'Purchase',
@@ -31,5 +32,8 @@ const SupplierTransactionSchema: Schema = new Schema({
     date: { type: Date, default: Date.now },
     referenceId: { type: String }
 }, { timestamps: true });
+
+// Changes here refresh the open apps live
+announceDataOn(SupplierTransactionSchema, 'ledger', { to: ['admin', 'seller'] });
 
 export default mongoose.model<ISupplierTransaction>('SupplierTransaction', SupplierTransactionSchema);

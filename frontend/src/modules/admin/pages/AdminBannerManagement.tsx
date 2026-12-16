@@ -6,8 +6,11 @@ import {
   RedirectType
 } from "../../../types/banner";
 import { bannerService } from "../../../services/bannerService";
+import { useLiveReload } from "../../../utils/liveData";
 
 export default function AdminBannerManagement() {
+  // Reload quietly when another app changes this data
+  useLiveReload(["banners"], () => loadBanners());
   const [activePosition, setActivePosition] = useState<BannerPosition>('HOME_MAIN_SLIDER');
   const [banners, setBanners] = useState<Banner[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);

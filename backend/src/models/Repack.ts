@@ -1,4 +1,5 @@
 import mongoose, { Document, Schema } from "mongoose";
+import { announceDataOn } from "../socket/dataBroadcast";
 
 /**
  * One repacking run: bulk stock of one item turned into smaller packs inside the same store.
@@ -118,5 +119,8 @@ const RepackSchema = new Schema<IRepack>(
 
 RepackSchema.index({ seller: 1, createdAt: -1 });
 RepackSchema.index({ "source.product": 1 });
+
+// Changes here refresh the open apps live
+announceDataOn(RepackSchema, "stock", { to: ["admin", "seller"] });
 
 export default mongoose.model<IRepack>("Repack", RepackSchema);

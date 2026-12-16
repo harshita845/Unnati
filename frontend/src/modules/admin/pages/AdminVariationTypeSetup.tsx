@@ -7,8 +7,11 @@ import {
 } from "../../../services/api/admin/adminVariationTypeService";
 import { useToast } from "../../../context/ToastContext";
 import { useConfirmation } from "../../../context/ConfirmationContext";
+import { useLiveReload, isLiveRefresh } from "../../../utils/liveData";
 
 const AdminVariationTypeSetup = () => {
+  // Reload quietly when another app changes this data
+  useLiveReload(["catalog"], () => fetchVariationTypes());
   const [variationTypes, setVariationTypes] = useState<any[]>([]);
   const [name, setName] = useState("");
   const [search, setSearch] = useState("");
@@ -39,7 +42,7 @@ const AdminVariationTypeSetup = () => {
         return;
     }
 
-    setLoading(true);
+    setLoading(!isLiveRefresh());
     try {
       const payload = { name };
 

@@ -4,122 +4,10 @@ import { motion } from 'framer-motion';
 import { getOrders, Order, GetOrdersParams } from '../../../services/api/orderService';
 import ThemedDropdown from '../components/ThemedDropdown';
 import { useSellerOrderUpdates } from '../hooks/useSellerOrderUpdates';
+import { isLiveRefresh } from '../../../utils/liveData';
 
 type SortField = 'orderId' | 'customerName' | 'deliveryBoyName' | 'deliveryDate' | 'orderDate' | 'status' | 'amount';
 type SortDirection = 'asc' | 'desc';
-
-const DUMMY_OUT_FOR_DELIVERY_ORDERS: Order[] = [
-  {
-    id: "ord_ofd_101",
-    orderId: "ORD-94821",
-    customerName: "Ramesh Patel",
-    customerPhone: "+91 98261 44520",
-    deliveryBoyName: "Rahul Verma (Rider #12)",
-    deliveryDate: "09/08/2026",
-    orderDate: "09/08/2026",
-    status: "Out For Delivery",
-    amount: 1450.00,
-  },
-  {
-    id: "ord_ofd_102",
-    orderId: "ORD-94822",
-    customerName: "Sunita Sharma",
-    customerPhone: "+91 98765 11234",
-    deliveryBoyName: "Sandeep Yadav (Rider #07)",
-    deliveryDate: "09/08/2026",
-    orderDate: "09/08/2026",
-    status: "Out For Delivery",
-    amount: 3890.00,
-  },
-  {
-    id: "ord_ofd_103",
-    orderId: "ORD-94823",
-    customerName: "Vikram Singh",
-    customerPhone: "+91 94250 88712",
-    deliveryBoyName: "Deepak Kumar (Rider #03)",
-    deliveryDate: "09/08/2026",
-    orderDate: "09/08/2026",
-    status: "Out For Delivery",
-    amount: 920.00,
-  },
-  {
-    id: "ord_ofd_104",
-    orderId: "ORD-94824",
-    customerName: "Priya Deshmukh",
-    customerPhone: "+91 98930 45678",
-    deliveryBoyName: "Rahul Verma (Rider #12)",
-    deliveryDate: "09/08/2026",
-    orderDate: "09/07/2026",
-    status: "Out For Delivery",
-    amount: 5400.00,
-  },
-  {
-    id: "ord_ofd_105",
-    orderId: "ORD-94825",
-    customerName: "Amit Verma",
-    customerPhone: "+91 97521 33490",
-    deliveryBoyName: "Sunil Mehra (Rider #18)",
-    deliveryDate: "09/08/2026",
-    orderDate: "09/08/2026",
-    status: "Out For Delivery",
-    amount: 2150.00,
-  },
-  {
-    id: "ord_ofd_106",
-    orderId: "ORD-94826",
-    customerName: "Pooja Gupta",
-    customerPhone: "+91 91112 77890",
-    deliveryBoyName: "Sandeep Yadav (Rider #07)",
-    deliveryDate: "09/08/2026",
-    orderDate: "09/08/2026",
-    status: "Out For Delivery",
-    amount: 840.00,
-  },
-  {
-    id: "ord_ofd_107",
-    orderId: "ORD-94827",
-    customerName: "Rajesh Meena",
-    customerPhone: "+91 93001 66543",
-    deliveryBoyName: "Deepak Kumar (Rider #03)",
-    deliveryDate: "09/08/2026",
-    orderDate: "09/07/2026",
-    status: "Out For Delivery",
-    amount: 7600.00,
-  },
-  {
-    id: "ord_ofd_108",
-    orderId: "ORD-94828",
-    customerName: "Anita Tiwari",
-    customerPhone: "+91 98270 99812",
-    deliveryBoyName: "Sunil Mehra (Rider #18)",
-    deliveryDate: "09/08/2026",
-    orderDate: "09/08/2026",
-    status: "Out For Delivery",
-    amount: 4300.00,
-  },
-  {
-    id: "ord_ofd_109",
-    orderId: "ORD-94829",
-    customerName: "Manish Chouhan",
-    customerPhone: "+91 94066 55432",
-    deliveryBoyName: "Rahul Verma (Rider #12)",
-    deliveryDate: "09/08/2026",
-    orderDate: "09/08/2026",
-    status: "Out For Delivery",
-    amount: 1980.00,
-  },
-  {
-    id: "ord_ofd_110",
-    orderId: "ORD-94830",
-    customerName: "Kavita Rathore",
-    customerPhone: "+91 98263 22109",
-    deliveryBoyName: "Deepak Kumar (Rider #03)",
-    deliveryDate: "09/08/2026",
-    orderDate: "09/08/2026",
-    status: "Out For Delivery",
-    amount: 3250.00,
-  },
-];
 
 export default function SellerOutForDeliveryOrders() {
   const navigate = useNavigate();
@@ -137,7 +25,7 @@ export default function SellerOutForDeliveryOrders() {
 
   useEffect(() => {
     const fetchOrders = async () => {
-      setLoading(true);
+      setLoading(!isLiveRefresh());
       setError('');
       try {
         const params: GetOrdersParams = {

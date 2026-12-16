@@ -6,6 +6,7 @@ import {
   getAdminPurchaseEntries,
   upsertAdminPurchaseEntry,
 } from '../../../services/api/admin/adminPosPurchaseEntryService';
+import { useLiveReload } from '../../../utils/liveData';
 
 interface PurchaseItemRow {
   productName: string;
@@ -35,233 +36,12 @@ interface PurchaseReportEntry {
   billAttachment?: string;
 }
 
-const DUMMY_PURCHASE_ENTRIES: PurchaseReportEntry[] = [
-  {
-    id: 'PUR-84910',
-    type: 'purchase',
-    supplier: { name: 'Kisan Agro Chemicals Ltd', gstNumber: '23AABCK8942F1Z4' },
-    paymentMode: 'Online',
-    date: '2026-09-08',
-    items: [
-      { productName: 'NPK 19:19:19 Soluble Fertilizer (25kg)', qty: 30, purchasePrice: 1450, gstPercent: 5 },
-      { productName: 'Zinc Sulphate Monohydrate 33% (25kg)', qty: 15, purchasePrice: 950, gstPercent: 12 },
-    ],
-    totals: {
-      gross: 57750,
-      grossAmount: 57750,
-      discount: 750,
-      discountAmount: 750,
-      tax: 3885,
-      taxAmount: 3885,
-      roundOff: 0,
-      net: 60885,
-      netAmount: 60885,
-    },
-  },
-  {
-    id: 'PUR-84911',
-    type: 'purchase',
-    supplier: { name: 'Mahalaxmi Seed Corporation', gstNumber: '27AAACM1245G1ZP' },
-    paymentMode: 'Credit',
-    date: '2026-09-07',
-    items: [
-      { productName: 'Hybrid Bt Cotton Seeds (450g packet)', qty: 50, purchasePrice: 780, gstPercent: 5 },
-      { productName: 'Paddy Hybrid Seeds PR-126 (10kg pack)', qty: 25, purchasePrice: 1120, gstPercent: 5 },
-    ],
-    totals: {
-      gross: 67000,
-      grossAmount: 67000,
-      discount: 1000,
-      discountAmount: 1000,
-      tax: 3350,
-      taxAmount: 3350,
-      roundOff: 0,
-      net: 69350,
-      netAmount: 69350,
-    },
-  },
-  {
-    id: 'PUR-84912',
-    type: 'purchase',
-    supplier: { name: 'National Fertilizer Trading Co', gstNumber: '09AAACN7721H1ZG' },
-    paymentMode: 'Cash',
-    date: '2026-09-07',
-    items: [
-      { productName: 'DAP 18:46:0 Fertilizer (50kg bag)', qty: 40, purchasePrice: 1350, gstPercent: 5 },
-      { productName: 'Urea Neem Coated Granules (45kg bag)', qty: 60, purchasePrice: 268, gstPercent: 5 },
-    ],
-    totals: {
-      gross: 70080,
-      grossAmount: 70080,
-      discount: 580,
-      discountAmount: 580,
-      tax: 3504,
-      taxAmount: 3504,
-      roundOff: 0,
-      net: 73004,
-      netAmount: 73004,
-    },
-  },
-  {
-    id: 'PUR-84913',
-    type: 'purchase',
-    supplier: { name: 'Krishi Tools & Machinery Hub', gstNumber: '24AAGCK3319K1ZS' },
-    paymentMode: 'Online',
-    date: '2026-09-06',
-    items: [
-      { productName: 'Knapsack Battery Sprayer 16L 12V-12Ah', qty: 12, purchasePrice: 2450, gstPercent: 18 },
-      { productName: 'Heavy Duty Multi-Cutter Brush Cutter 52cc', qty: 4, purchasePrice: 8900, gstPercent: 18 },
-    ],
-    totals: {
-      gross: 65000,
-      grossAmount: 65000,
-      discount: 1500,
-      discountAmount: 1500,
-      tax: 11700,
-      taxAmount: 11700,
-      roundOff: 0,
-      net: 75200,
-      netAmount: 75200,
-    },
-  },
-  {
-    id: 'PUR-84914',
-    type: 'purchase',
-    supplier: { name: 'Greenfield Bio Agro Organics', gstNumber: '23AAPCG5561J1ZL' },
-    paymentMode: 'Cash',
-    date: '2026-09-05',
-    items: [
-      { productName: 'Organic Vermicompost Premium Grade (50kg)', qty: 80, purchasePrice: 340, gstPercent: 5 },
-      { productName: 'Neem Bio-Fertilizer Cake (25kg)', qty: 35, purchasePrice: 480, gstPercent: 5 },
-    ],
-    totals: {
-      gross: 44000,
-      grossAmount: 44000,
-      discount: 400,
-      discountAmount: 400,
-      tax: 2200,
-      taxAmount: 2200,
-      roundOff: 0,
-      net: 45800,
-      netAmount: 45800,
-    },
-  },
-  {
-    id: 'PUR-84915',
-    type: 'purchase',
-    supplier: { name: 'Apex Agro Tech & Irrigation', gstNumber: '27AABCA9012D1ZT' },
-    paymentMode: 'Credit',
-    date: '2026-09-04',
-    items: [
-      { productName: 'Drip Irrigation Inline Lateral 16mm (500m)', qty: 10, purchasePrice: 3850, gstPercent: 12 },
-      { productName: 'Screen Filter 2 Inch Heavy Plastic', qty: 6, purchasePrice: 1650, gstPercent: 18 },
-      { productName: 'Venturi Injector 1.5 Inch with Suction Tube', qty: 8, purchasePrice: 750, gstPercent: 18 },
-    ],
-    totals: {
-      gross: 54400,
-      grossAmount: 54400,
-      discount: 1200,
-      discountAmount: 1200,
-      tax: 7482,
-      taxAmount: 7482,
-      roundOff: 0,
-      net: 60682,
-      netAmount: 60682,
-    },
-  },
-  {
-    id: 'PUR-84916',
-    type: 'purchase',
-    supplier: { name: 'Shree Ram Pesticides & Seeds', gstNumber: '08AAGCS4432N1ZR' },
-    paymentMode: 'Online',
-    date: '2026-09-03',
-    items: [
-      { productName: 'Chlorpyrifos 50% + Cypermethrin 5% EC (5L)', qty: 10, purchasePrice: 2200, gstPercent: 18 },
-      { productName: 'Hexaconazole 5% SC Systemic Fungicide (1L)', qty: 20, purchasePrice: 580, gstPercent: 18 },
-    ],
-    totals: {
-      gross: 33600,
-      grossAmount: 33600,
-      discount: 600,
-      discountAmount: 600,
-      tax: 6048,
-      taxAmount: 6048,
-      roundOff: 0,
-      net: 39048,
-      netAmount: 39048,
-    },
-  },
-  {
-    id: 'PUR-84917',
-    type: 'purchase',
-    supplier: { name: 'Bharat Agro Industries', gstNumber: '24AAACB6781M1ZV' },
-    paymentMode: 'Cash',
-    date: '2026-09-02',
-    items: [
-      { productName: 'Waterproof Tarpaulin Sheet 250 GSM 24x18ft', qty: 15, purchasePrice: 1750, gstPercent: 18 },
-      { productName: 'Shade Net 75% Green (3m x 50m Roll)', qty: 5, purchasePrice: 2800, gstPercent: 18 },
-    ],
-    totals: {
-      gross: 40250,
-      grossAmount: 40250,
-      discount: 850,
-      discountAmount: 850,
-      tax: 7245,
-      taxAmount: 7245,
-      roundOff: 0,
-      net: 46645,
-      netAmount: 46645,
-    },
-  },
-  {
-    id: 'PUR-84918',
-    type: 'purchase',
-    supplier: { name: 'Swastik Solar Energy Pvt Ltd', gstNumber: '23AAECS9124P1ZX' },
-    paymentMode: 'Credit',
-    date: '2026-08-30',
-    items: [
-      { productName: 'Solar Insect Trap Automatic LED (Complete Set)', qty: 18, purchasePrice: 1350, gstPercent: 12 },
-    ],
-    totals: {
-      gross: 24300,
-      grossAmount: 24300,
-      discount: 300,
-      discountAmount: 300,
-      tax: 2916,
-      taxAmount: 2916,
-      roundOff: 0,
-      net: 26916,
-      netAmount: 26916,
-    },
-  },
-  {
-    id: 'PUR-84919',
-    type: 'purchase',
-    supplier: { name: 'Universal Agro Biochem Solution', gstNumber: '27AABCU6543K1ZM' },
-    paymentMode: 'Online',
-    date: '2026-08-28',
-    items: [
-      { productName: 'Bio-stimulant Amino Acid Plant Tonic (1 Litre)', qty: 30, purchasePrice: 620, gstPercent: 12 },
-      { productName: 'Humic Acid 98% Water Soluble Flakes (1kg)', qty: 40, purchasePrice: 380, gstPercent: 12 },
-    ],
-    totals: {
-      gross: 33800,
-      grossAmount: 33800,
-      discount: 500,
-      discountAmount: 500,
-      tax: 4056,
-      taxAmount: 4056,
-      roundOff: 0,
-      net: 37356,
-      netAmount: 37356,
-    },
-  },
-];
-
 const AdminPurchaseReport: React.FC = () => {
   const [entries, setEntries] = useState<PurchaseReportEntry[]>([]);
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
   const [editMode, setEditMode] = useState(false);
+  // Reload quietly when another app changes this data, but never under someone's typing
+  useLiveReload(['ledger'], () => fetchEntries(), { paused: editMode });
   const [searchQuery, setSearchQuery] = useState('');
   const [paymentFilter, setPaymentFilter] = useState<'All' | 'Cash' | 'Credit' | 'Online'>('All');
   const [currentPage, setCurrentPage] = useState(1);
@@ -275,7 +55,7 @@ const AdminPurchaseReport: React.FC = () => {
   const fetchEntries = async () => {
     try {
       const res = await getAdminPurchaseEntries('purchase');
-      if (res.success && Array.isArray(res.data) && res.data.length > 0) {
+      if (res.success && Array.isArray(res.data)) {
         const normalized = res.data.map(e => ({
           ...e,
           totals: {
@@ -294,38 +74,14 @@ const AdminPurchaseReport: React.FC = () => {
         return;
       }
     } catch (e) {
-      console.error("Failed to fetch from API", e);
+      console.error("Failed to load purchase entries", e);
+      showToast('Could not load purchase entries. Please refresh the page.', 'error');
     }
-
-    try {
-      const raw = localStorage.getItem('admin_pos_purchase_entries');
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setEntries(parsed);
-          return;
-        }
-      }
-    } catch {
-      // ignore JSON parse error
-    }
-
-    // Default to dummy data if no purchase entries exist yet
-    setEntries(DUMMY_PURCHASE_ENTRIES);
-    localStorage.setItem('admin_pos_purchase_entries', JSON.stringify(DUMMY_PURCHASE_ENTRIES));
   };
 
   useEffect(() => {
     fetchEntries();
   }, []);
-
-  const handleLoadDemoData = () => {
-    setEntries(DUMMY_PURCHASE_ENTRIES);
-    localStorage.setItem('admin_pos_purchase_entries', JSON.stringify(DUMMY_PURCHASE_ENTRIES));
-    setSelectedRowKeys([]);
-    setCurrentPage(1);
-    showToast('Demo purchase entries loaded successfully', 'success');
-  };
 
   const rows = useMemo(() => {
     return entries.filter((entry) => entry.type === 'purchase').flatMap((entry) => {
@@ -797,17 +553,6 @@ const AdminPurchaseReport: React.FC = () => {
           <div className="flex items-center gap-2 self-stretch md:self-auto">
             <button
               type="button"
-              onClick={handleLoadDemoData}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-xl hover:bg-blue-100 active:scale-95 transition-all shadow-sm"
-              title="Reset and reload dummy sample data"
-            >
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-              </svg>
-              Reload Dummy Data
-            </button>
-            <button
-              type="button"
               onClick={() => navigate('/admin/pos/orders')}
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[var(--primary-color)] hover:bg-[var(--primary-dark)] rounded-xl active:scale-95 transition-all shadow-sm"
             >
@@ -993,14 +738,7 @@ const AdminPurchaseReport: React.FC = () => {
                           </svg>
                         </div>
                         <p className="text-base font-bold text-gray-700">No purchase entries found</p>
-                        <p className="text-xs text-gray-400 mt-1">Try adjusting your search query or load sample dummy data.</p>
-                        <button
-                          type="button"
-                          onClick={handleLoadDemoData}
-                          className="mt-4 px-4 py-2 bg-[var(--primary-color)] text-white text-xs font-bold rounded-xl hover:bg-[var(--primary-dark)] active:scale-95 transition-all shadow-sm"
-                        >
-                          Load Sample Data
-                        </button>
+                        <p className="text-xs text-gray-400 mt-1">Purchase bills saved in POS are listed here.</p>
                       </div>
                     </td>
                   </tr>

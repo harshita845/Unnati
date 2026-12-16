@@ -3,6 +3,7 @@ import { getAllSellers, updateSellerStatus, deleteSeller, Seller as SellerType, 
 
 import GoogleLocationPickerMap from '../components/GoogleLocationPickerMap';
 import GoogleMapsAutocomplete from '../../../components/GoogleMapsAutocomplete';
+import { useLiveTick, isLiveRefresh } from '../../../utils/liveData';
 
 interface Seller {
     _id: string;
@@ -114,6 +115,8 @@ const FALLBACK_LOGO =
     );
 
 export default function AdminManageSellerList() {
+    // Reload quietly when another app changes this data
+    const liveTick = useLiveTick(['sellers', 'subscriptions']);
     const [sellers, setSellers] = useState<Seller[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string>('');
@@ -136,7 +139,7 @@ export default function AdminManageSellerList() {
     useEffect(() => {
         const fetchSellers = async () => {
             try {
-                setLoading(true);
+                setLoading(!isLiveRefresh());
                 setError('');
                 const response = await getAllSellers();
                 if (response.success && response.data) {
@@ -161,7 +164,7 @@ export default function AdminManageSellerList() {
         };
 
         fetchSellers();
-    }, []);
+    }, [liveTick]);
 
     const handleSort = (column: string) => {
         if (sortColumn === column) {

@@ -19,7 +19,7 @@ import { openBarcodeScanner } from '../../../utils/scannerPlatform';
 import ConfirmModal from '../../../components/ConfirmModal';
 import { useAppContext } from '../../../context/AppContext';
 import { formatAmount } from '../../../utils/priceUtils';
-import { appendPOSStaffBill, getStaffSession } from '../../../utils/staffSession';
+import { getStaffSession } from '../../../utils/staffSession';
 
 import {
   getSellerPurchaseEntries as apiGetSellerPurchaseEntries,
@@ -3536,23 +3536,6 @@ const SellerPOSOrders = () => {
       try {
           const response = await verifyPOSPayment({ orderId, paymentId, status: 'success' });
           if (response.success) {
-              if (activeStaffSession) {
-                appendPOSStaffBill('seller', {
-                  billNumber: response?.data?.orderNumber || `POS-${Date.now()}`,
-                  orderId: response?.data?._id || response?.data?.id || orderId,
-                  createdBy: activeStaffSession.id,
-                  staffName: activeStaffSession.name,
-                  paymentMode: 'Online',
-                  totalAmount: calculateTotal(),
-                  numberOfProducts: cart.reduce((sum, item) => sum + (item.qty || 0), 0),
-                  createdAt: new Date().toISOString(),
-                  items: cart.map((item) => ({
-                    productName: item.productName,
-                    qty: item.qty,
-                    price: getEffectivePrice(item),
-                  })),
-                });
-              }
               showToast("Payment Successful & Order Placed!", "success");
               setCart([]);
           } else {
@@ -3591,23 +3574,6 @@ const SellerPOSOrders = () => {
 
         const response = await createPOSOrder(orderData);
         if (response.success) {
-            if (activeStaffSession) {
-              appendPOSStaffBill('seller', {
-                billNumber: response?.data?.orderNumber || `POS-${Date.now()}`,
-                orderId: response?.data?._id || response?.data?.id,
-                createdBy: activeStaffSession.id,
-                staffName: activeStaffSession.name,
-                paymentMode: 'Cash',
-                totalAmount: calculateTotal(),
-                numberOfProducts: cart.reduce((sum, item) => sum + (item.qty || 0), 0),
-                createdAt: new Date().toISOString(),
-                items: cart.map((item) => ({
-                  productName: item.productName,
-                  qty: item.qty,
-                  price: getEffectivePrice(item),
-                })),
-              });
-            }
             showToast("Order placed successfully!", "success");
             setCart([]);
             return true;
@@ -3655,23 +3621,6 @@ const SellerPOSOrders = () => {
             const response = await createPOSOrder(orderData);
 
             if (response.success) {
-                if (activeStaffSession) {
-                  appendPOSStaffBill('seller', {
-                    billNumber: response?.data?.orderNumber || `POS-${Date.now()}`,
-                    orderId: response?.data?._id || response?.data?.id,
-                    createdBy: activeStaffSession.id,
-                    staffName: activeStaffSession.name,
-                    paymentMode: 'Credit',
-                    totalAmount: calculateTotal(),
-                    numberOfProducts: cart.reduce((sum, item) => sum + (item.qty || 0), 0),
-                    createdAt: new Date().toISOString(),
-                    items: cart.map((item) => ({
-                      productName: item.productName,
-                      qty: item.qty,
-                      price: getEffectivePrice(item),
-                    })),
-                  });
-                }
                 showToast(`Credit Order Placed! Balance updated for ${selectedCustomer.name}`, "success");
                 setCart([]);
                 // Navigate to REAL customer credit page

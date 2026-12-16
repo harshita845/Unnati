@@ -7,6 +7,7 @@ import { useToast } from '../../context/ToastContext';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useLocation } from '../../hooks/useLocation';
+import { useLiveTick } from '../../utils/liveData';
 
 // --- Sub-components ---
 
@@ -374,6 +375,8 @@ const ReelItem = ({
 
 export default function VideoFinds() {
   const { currentTheme } = useThemeContext();
+  // Reload quietly when another app changes this data
+  const liveTick = useLiveTick(['home', 'products']);
   const [activeReelIndex, setActiveReelIndex] = useState<number | null>(null);
   const [isMuted, setIsMuted] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -395,7 +398,7 @@ export default function VideoFinds() {
     };
 
     fetchVideos();
-  }, [location?.latitude, location?.longitude]);
+  }, [location?.latitude, location?.longitude, liveTick]);
 
 
   // Validate active index when list changes

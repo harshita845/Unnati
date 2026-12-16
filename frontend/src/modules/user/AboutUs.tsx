@@ -1,7 +1,9 @@
 import { useNavigate } from 'react-router-dom';
+import { useAppContext } from '../../context/AppContext';
 
 export default function AboutUs() {
     const navigate = useNavigate();
+    const { config } = useAppContext();
 
     return (
         <div className="pb-24 md:pb-8 bg-[var(--brand-cream,#FDF9F2)] min-h-screen">
@@ -148,19 +150,19 @@ export default function AboutUs() {
                 <div className="bg-gradient-to-br from-[var(--brand-leaf-tint,#EAF5E0)]/60 to-white rounded-2xl p-6 border border-[var(--brand-border,#E9E2D3)] shadow-sm">
                     <h3 className="font-display text-lg font-bold text-[var(--brand-ink,#1C2B20)] mb-4 text-center">Get In Touch</h3>
                     <div className="space-y-3">
-                        <div className="flex items-center gap-3 text-sm">
+                        {config?.contactEmail && <div className="flex items-center gap-3 text-sm">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-[var(--brand-green,#236B34)] flex-shrink-0">
                                 <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                                 <polyline points="22,6 12,13 2,6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                             </svg>
-                            <span className="text-[var(--brand-ink,#1C2B20)]">support@unnati.com</span>
-                        </div>
-                        <div className="flex items-center gap-3 text-sm">
+                            <span className="text-[var(--brand-ink,#1C2B20)]">{config.contactEmail}</span>
+                        </div>}
+                        {config?.contactPhone && <div className="flex items-center gap-3 text-sm">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-[var(--brand-green,#236B34)] flex-shrink-0">
                                 <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                             </svg>
-                            <span className="text-[var(--brand-ink,#1C2B20)] font-price font-semibold">+91 1800-123-4567</span>
-                        </div>
+                            <span className="text-[var(--brand-ink,#1C2B20)] font-price font-semibold">{config.contactPhone}</span>
+                        </div>}
                         <div className="flex items-center gap-3 text-sm">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-[var(--brand-green,#236B34)] flex-shrink-0">
                                 <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />

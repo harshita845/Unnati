@@ -1,5 +1,6 @@
 import { useParams, Link, useSearchParams, useNavigate } from "react-router-dom";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { useLiveReload } from "../../utils/liveData";
 import { motion, AnimatePresence } from "framer-motion";
 import Button from "../../components/ui/button";
 import { useOrders } from "../../hooks/useOrders";
@@ -683,13 +684,28 @@ export default function OrderDetail() {
     ? "Your delivery partner has arrived"
     : `Arriving in ${orderEta} ${orderEta === 1 ? "min" : "mins"}`;
 
+  const getOrderByIdRef = useRef(getOrderById);
+  getOrderByIdRef.current = getOrderById;
+  const fetchOrderByIdRef = useRef(fetchOrderById);
+  fetchOrderByIdRef.current = fetchOrderById;
+
+  // The store, rider or admin changed this order: show it at once
+  useLiveReload(["orders", "returns"], async () => {
+    if (!id) return;
+    const latest = await fetchOrderByIdRef.current(id);
+    if (latest) {
+      setOrder(latest);
+      setOrderStatus(latest.status);
+    }
+  });
+
   // Fetch order if not in context
   useEffect(() => {
     const loadOrder = async () => {
       if (!id) return;
 
       // Show the cached copy immediately, but always load the latest (status, delivery OTP)
-      const existingOrder = getOrderById(id);
+      const existingOrder = getOrderByIdRef.current(id);
       if (existingOrder) {
         setOrder(existingOrder);
         setOrderStatus(existingOrder.status);
@@ -698,7 +714,7 @@ export default function OrderDetail() {
         setLoading(true);
       }
 
-      const fetchedOrder = await fetchOrderById(id);
+      const fetchedOrder = await fetchOrderByIdRef.current(id);
       if (fetchedOrder) {
         setOrder(fetchedOrder);
         setOrderStatus(fetchedOrder.status);
@@ -707,11 +723,9 @@ export default function OrderDetail() {
     };
 
     loadOrder();
-  }, [id, getOrderById, fetchOrderById]);
+  }, [id]);
 
   // Keep an active order fresh so new status and the delivery OTP appear without a manual refresh
-  const fetchOrderByIdRef = useRef(fetchOrderById);
-  fetchOrderByIdRef.current = fetchOrderById;
   useEffect(() => {
     if (!id || !order?.status) return;
     if (['Delivered', 'Cancelled', 'Rejected', 'Returned'].includes(order.status)) return;

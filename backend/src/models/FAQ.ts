@@ -1,4 +1,5 @@
 import { Schema, model, Document } from "mongoose";
+import { announceDataOn } from "../socket/dataBroadcast";
 
 export interface IFAQ extends Document {
     question: string;
@@ -47,6 +48,12 @@ const faqSchema = new Schema<IFAQ>(
 // Index for faster queries
 faqSchema.index({ status: 1, order: 1 });
 faqSchema.index({ category: 1 });
+
+// Changes here refresh the open apps live
+announceDataOn(faqSchema, "pages", {
+    to: ["admin", "seller", "delivery"],
+    content: { types: ["settings"], fields: ["question", "answer", "category", "order", "status"] },
+});
 
 const FAQ = model<IFAQ>("FAQ", faqSchema);
 

@@ -1,4 +1,5 @@
 import mongoose, { Document, Schema } from "mongoose";
+import { announceDataOn } from "../socket/dataBroadcast";
 
 export interface IInventory extends Document {
   product: mongoose.Types.ObjectId;
@@ -101,6 +102,9 @@ InventorySchema.pre("save", function (next) {
 // Indexes for faster queries
 InventorySchema.index({ seller: 1 });
 InventorySchema.index({ currentStock: 1 });
+
+// Changes here refresh the open apps live
+announceDataOn(InventorySchema, "stock", { to: ["admin", "seller"] });
 
 const Inventory = mongoose.model<IInventory>("Inventory", InventorySchema);
 

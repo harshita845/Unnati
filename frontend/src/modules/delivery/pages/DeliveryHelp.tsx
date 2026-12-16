@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import DeliveryHeader from '../components/DeliveryHeader';
 import DeliveryBottomNav from '../components/DeliveryBottomNav';
 import { getHelpSupport } from '../../../services/api/delivery/deliveryService';
+import { useLiveTick } from '../../../utils/liveData';
 
 // Icon mapping helper
 const getIcon = (iconName: string) => {
@@ -15,6 +16,8 @@ const getIcon = (iconName: string) => {
 
 export default function DeliveryHelp() {
   const navigate = useNavigate();
+  // Reload quietly when another app changes this data
+  const liveTick = useLiveTick(['pages']);
   const [faqs, setFaqs] = useState<any[]>([]);
   const [contacts, setContacts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -32,7 +35,7 @@ export default function DeliveryHelp() {
       }
     };
     fetchHelp();
-  }, []);
+  }, [liveTick]);
 
   if (loading) {
     return (

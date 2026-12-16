@@ -1,4 +1,5 @@
 import mongoose, { Document, Schema } from "mongoose";
+import { announceChangesOn } from "../socket/contentBroadcast";
 
 export interface IPaymentMethod extends Document {
   name: string;
@@ -67,6 +68,9 @@ const PaymentMethodSchema = new Schema<IPaymentMethod>(
 
 // Indexes
 PaymentMethodSchema.index({ isActive: 1, order: 1 });
+
+// Changes here refresh the open apps live
+announceChangesOn(PaymentMethodSchema, "settings");
 
 const PaymentMethod = mongoose.model<IPaymentMethod>(
   "PaymentMethod",

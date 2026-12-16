@@ -6,6 +6,7 @@ import { getReturnRequests, ReturnRequest, GetReturnRequestsParams, updateReturn
 import ThemedDropdown from '../components/ThemedDropdown';
 import ReturnPickupPanel from '../components/ReturnPickupPanel';
 import { useToast } from '../../../context/ToastContext';
+import { useLiveTick, isLiveRefresh } from '../../../utils/liveData';
 
 type SortField = 'orderId' | 'customerName' | 'product' | 'quantity' | 'total' | 'date' | 'status';
 type SortDirection = 'asc' | 'desc';
@@ -27,65 +28,10 @@ interface ExtendedReturnRequest extends ReturnRequest {
   rejectionReason?: string;
 }
 
-const DUMMY_REPLACE_REQUESTS: ExtendedReturnRequest[] = [
-  {
-    id: "rep_101",
-    orderId: "ORD-94190",
-    orderItemId: "ITM-88220",
-    product: "Solar Drip Controller Timer Unit",
-    productName: "Solar Drip Controller Timer Unit",
-    variant: "Digital Dual Valve",
-    price: 3200.00,
-    discPrice: 3200.00,
-    quantity: 1,
-    total: 3200.00,
-    amount: 3200.00,
-    status: "Pending",
-    date: "09/08/2026",
-    customerName: "Gopal Sharma",
-    customerPhone: "+91 98260 11982",
-    returnReason: "Display screen flashing error code on unboxing, requested fresh unit replacement",
-  },
-  {
-    id: "rep_102",
-    orderId: "ORD-94145",
-    orderItemId: "ITM-88182",
-    product: "Cotton Seedling Trays (104 Cavity Pack of 10)",
-    productName: "Cotton Seedling Trays (104 Cavity Pack of 10)",
-    variant: "104 Cavity Black",
-    price: 850.00,
-    discPrice: 850.00,
-    quantity: 2,
-    total: 1700.00,
-    amount: 1700.00,
-    status: "Approved",
-    date: "09/06/2026",
-    customerName: "Sunil Verma",
-    customerPhone: "+91 97521 88722",
-    returnReason: "Received 50 cavity trays instead of 104 cavity, need replacement with correct item",
-  },
-  {
-    id: "rep_103",
-    orderId: "ORD-94080",
-    orderItemId: "ITM-88099",
-    product: "Bio-Enzyme Soil Enricher 5L Can",
-    productName: "Bio-Enzyme Soil Enricher 5L Can",
-    variant: "5 Litre Can",
-    price: 1250.00,
-    discPrice: 1250.00,
-    quantity: 1,
-    total: 1250.00,
-    amount: 1250.00,
-    status: "Completed",
-    date: "09/03/2026",
-    customerName: "Rekha Tiwari",
-    customerPhone: "+91 94251 33490",
-    returnReason: "Replacement item dispatched and delivered to customer successfully",
-  }
-];
-
 export default function SellerReplaceRequests() {
   const { showToast } = useToast();
+  // Reload quietly when another app changes this data
+  const liveTick = useLiveTick(['returns']);
   const [requests, setRequests] = useState<ExtendedReturnRequest[]>([]);
   // Bumped when a customer raises a new request (or the seller returns to the tab) to reload the list
   const [reloadTick, setReloadTick] = useState(0);
@@ -103,7 +49,7 @@ export default function SellerReplaceRequests() {
 
   useEffect(() => {
     const fetchRequests = async () => {
-      setLoading(true);
+      setLoading(!isLiveRefresh());
       try {
         const params: GetReturnRequestsParams = {
           page: 1,
@@ -133,7 +79,7 @@ export default function SellerReplaceRequests() {
       }
     };
     fetchRequests();
-  }, [dateRange, status, searchQuery, sortField, sortDirection, reloadTick]);
+  }, [dateRange, status, searchQuery, sortField, sortDirection, reloadTick, liveTick]);
 
   const handleClearDate = () => { setDateRange(''); setCurrentPage(1); };
   const handleSort = (field: SortField) => {

@@ -6,9 +6,12 @@ import {
   type PaymentMethodConfig as PaymentMethod,
 } from "../../../services/api/admin/adminPaymentService";
 import { useAuth } from "../../../context/AuthContext";
+import { useLiveTick, isLiveRefresh } from "../../../utils/liveData";
 
 export default function AdminPaymentList() {
   const { isAuthenticated, token } = useAuth();
+  // Reload quietly when another app changes this data
+  const liveTick = useLiveTick(["settings"]);
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([]);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState<string | null>(null);
@@ -48,7 +51,7 @@ export default function AdminPaymentList() {
 
     const fetchPaymentMethods = async () => {
       try {
-        setLoading(true);
+        setLoading(!isLiveRefresh());
         setError(null);
         const response = await getPaymentMethods();
 
@@ -68,7 +71,7 @@ export default function AdminPaymentList() {
     };
 
     fetchPaymentMethods();
-  }, [isAuthenticated, token]);
+  }, [isAuthenticated, token, liveTick]);
 
   const handleUpdate = (id: string, field: string, value: string) => {
     setPaymentMethods((prev) =>

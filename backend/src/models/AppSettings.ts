@@ -1,4 +1,5 @@
 import mongoose, { Document, Schema } from "mongoose";
+import { announceChangesOn } from "../socket/contentBroadcast";
 
 export interface IAppSettings extends Document {
   // App Info
@@ -904,6 +905,9 @@ AppSettingsSchema.statics.getSettings = async function () {
 
 // Indexes
 AppSettingsSchema.index({ appName: 1 });
+
+// Changes here refresh the open apps live
+announceChangesOn(AppSettingsSchema, "settings");
 
 const AppSettings = mongoose.model<IAppSettings, IAppSettingsModel>(
   "AppSettings",

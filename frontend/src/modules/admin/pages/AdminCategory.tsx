@@ -22,6 +22,7 @@ import {
   searchCategories,
   filterCategoriesByStatus,
 } from "../../../utils/categoryUtils";
+import { useLiveReload, isLiveRefresh } from "../../../utils/liveData";
 
 // Flatten tree structure for filtering
 const flattenTree = (cats: Category[]): Category[] => {
@@ -59,6 +60,8 @@ export default function AdminCategory() {
   const { openConfirmation } = useConfirmation();
   const { showToast } = useToast();
   const { isAuthenticated, token } = useAuth();
+  // Reload quietly when another app changes this data
+  useLiveReload(["categories"], () => fetchCategories(expandedIds));
   const [categories, setCategories] = useState<Category[]>([]);
   const [viewMode, setViewMode] = useState<"tree" | "list">("tree");
   const [searchQuery, setSearchQuery] = useState("");
@@ -85,7 +88,7 @@ export default function AdminCategory() {
 
   const fetchCategories = async (preserveExpandedIds?: Set<string>) => {
     try {
-      setLoading(true);
+      setLoading(!isLiveRefresh());
       setError(null);
       const response = await getCategories({
         includeChildren: true,

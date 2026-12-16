@@ -5,6 +5,7 @@ import dotenv from "dotenv";
 import dns from "dns";
 import mongoose from "mongoose";
 import connectDB from "./config/db";
+import { trackReadRequests } from "./socket/liveContext";
 import { startRuntimeCredentialsRefresh } from "./services/runtimeCredentials";
 
 // Force IPv4 first for DNS resolution to avoid ENOTFOUND issues in Node.js 17+
@@ -125,6 +126,9 @@ app.use(cors(corsOptions));
 
 // Explicit handle for OPTIONS requests (redundant but safe)
 app.options("*", cors(corsOptions));
+
+// Writes made while answering a read are not announced to the apps (see liveContext)
+app.use(trackReadRequests);
 
 // Debug middleware - log all incoming requests
 app.use((req: Request, _res: Response, next) => {

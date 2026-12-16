@@ -1,8 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { getSalesReport, SalesReport } from '../../../services/api/reportService';
+import { useLiveReload, isLiveRefresh } from '../../../utils/liveData';
 
 export default function SellerSalesReport() {
+    // Reload quietly when another app changes this data
+    useLiveReload(['orders', 'returns'], () => fetchReports(), { minIntervalMs: 15000 });
     const [reports, setReports] = useState<SalesReport[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -20,7 +23,7 @@ export default function SellerSalesReport() {
 
     const fetchReports = useCallback(async () => {
         try {
-            setLoading(true);
+            setLoading(!isLiveRefresh());
             const response = await getSalesReport({
                 fromDate,
                 toDate,

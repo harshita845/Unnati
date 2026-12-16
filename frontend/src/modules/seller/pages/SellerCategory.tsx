@@ -14,76 +14,12 @@ import ThemedDropdown from '../components/ThemedDropdown';
 import SellerCategoryForm from './SellerCategoryForm';
 import SellerCategoryBulkImportModal from '../components/SellerCategoryBulkImportModal';
 import { useToast } from '../../../context/ToastContext';
-
-const DUMMY_CATEGORIES: Category[] = [
-  {
-    _id: "cat_101",
-    name: "Seeds & Plantation",
-    image: "https://images.unsplash.com/photo-1574943320219-553eb213f72d?auto=format&fit=crop&w=160&q=80",
-    totalSubcategory: 4,
-    isBestseller: true,
-    hasWarning: false,
-  },
-  {
-    _id: "cat_102",
-    name: "Fertilizers & Soil Nutrients",
-    image: "https://images.unsplash.com/photo-1585314062340-f1a5a7c9328d?auto=format&fit=crop&w=160&q=80",
-    totalSubcategory: 5,
-    isBestseller: true,
-    hasWarning: false,
-  },
-  {
-    _id: "cat_103",
-    name: "Crop Protection & Pesticides",
-    image: "https://images.unsplash.com/photo-1592417817098-8f3d69106093?auto=format&fit=crop&w=160&q=80",
-    totalSubcategory: 3,
-    isBestseller: false,
-    hasWarning: false,
-  },
-  {
-    _id: "cat_104",
-    name: "Drip & Micro Irrigation",
-    image: "https://images.unsplash.com/photo-1563514227147-6d2ff665a6a0?auto=format&fit=crop&w=160&q=80",
-    totalSubcategory: 4,
-    isBestseller: false,
-    hasWarning: false,
-  },
-  {
-    _id: "cat_105",
-    name: "Farm Machinery & Sprayers",
-    image: "https://images.unsplash.com/photo-1589923188900-85dae523342b?auto=format&fit=crop&w=160&q=80",
-    totalSubcategory: 3,
-    isBestseller: false,
-    hasWarning: false,
-  },
-  {
-    _id: "cat_106",
-    name: "Organic Bio-Inputs & Compost",
-    image: "https://images.unsplash.com/photo-1615811361523-6bd03d7748e7?auto=format&fit=crop&w=160&q=80",
-    totalSubcategory: 2,
-    isBestseller: false,
-    hasWarning: false,
-  },
-  {
-    _id: "cat_107",
-    name: "Gardening & Nursery Tools",
-    image: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=160&q=80",
-    totalSubcategory: 3,
-    isBestseller: false,
-    hasWarning: false,
-  },
-  {
-    _id: "cat_108",
-    name: "Animal Feed & Veterinary",
-    image: "https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?auto=format&fit=crop&w=160&q=80",
-    totalSubcategory: 2,
-    isBestseller: false,
-    hasWarning: false,
-  },
-];
+import { useLiveTick, isLiveRefresh } from '../../../utils/liveData';
 
 export default function SellerCategory() {
     const { showToast } = useToast();
+    // Reload quietly when another app changes this data
+    const liveTick = useLiveTick(['catalog', 'categories']);
     const [categories, setCategories] = useState<Category[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
@@ -124,7 +60,7 @@ export default function SellerCategory() {
         const loadOwnCategories = async () => {
             try {
                 const res = await apiGetSellerOwnCategories();
-                if (res.success && Array.isArray(res.data) && res.data.length > 0) {
+                if (res.success && Array.isArray(res.data)) {
                     setOwnCategories(res.data as any);
                     localStorage.setItem('seller_own_categories', JSON.stringify(res.data));
                     return;
@@ -144,12 +80,12 @@ export default function SellerCategory() {
             }
         };
         void loadOwnCategories();
-    }, []);
+    }, [liveTick]);
 
     // Fetch Admin Categories with Fallback
     useEffect(() => {
         const fetchCategories = async () => {
-            setLoading(true);
+            setLoading(!isLiveRefresh());
             try {
                 const params: any = {};
                 if (searchTerm) {
@@ -157,21 +93,19 @@ export default function SellerCategory() {
                 }
 
                 const response = await getCategories(params);
-                if (response.success && response.data && response.data.length > 0) {
+                if (response.success && Array.isArray(response.data)) {
                     setCategories(response.data);
-                } else {
-                    setCategories(DUMMY_CATEGORIES);
                 }
             } catch (err: any) {
-                console.warn('Could not load live categories, using mock dataset:', err);
-                setCategories(DUMMY_CATEGORIES);
+                console.warn('Could not load categories:', err);
+                showToast('Could not load categories. Please refresh the page.', 'error');
             } finally {
                 setLoading(false);
             }
         };
 
         fetchCategories();
-    }, [searchTerm, categoriesSyncTick]);
+    }, [searchTerm, categoriesSyncTick, liveTick]);
 
     const normalizeParentId = (cat: any): string | null => {
         const raw = cat?.parentId;

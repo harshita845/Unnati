@@ -94,6 +94,7 @@ export interface CashCollection {
   deliveryBoyId: string;
   deliveryBoyName: string;
   orderId: string;
+  orderNumber?: string;
   total: number;
   amount: number;
   remark?: string;
@@ -103,6 +104,7 @@ export interface CashCollection {
 
 export interface CreateCashCollectionData {
   deliveryBoyId: string;
+  /** Order number (ORD...) or order id */
   orderId: string;
   amount: number;
   remark?: string;

@@ -5,9 +5,12 @@ import {
   type MiscReturnRequest as ReturnRequest,
 } from "../../../services/api/admin/adminMiscService";
 import { useAuth } from "../../../context/AuthContext";
+import { useLiveTick, isLiveRefresh } from "../../../utils/liveData";
 
 export default function AdminReturnRequest() {
   const { isAuthenticated, token } = useAuth();
+  // Reload quietly when another app changes this data
+  const liveTick = useLiveTick(["returns"]);
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [selectedSeller, setSelectedSeller] = useState("all");
@@ -31,7 +34,7 @@ export default function AdminReturnRequest() {
 
     const fetchReturnRequests = async () => {
       try {
-        setLoading(true);
+        setLoading(!isLiveRefresh());
         setError(null);
 
         const params: any = {
@@ -73,6 +76,7 @@ export default function AdminReturnRequest() {
     entriesPerPage,
     selectedStatus,
     searchTerm,
+    liveTick,
   ]);
 
   const handleSort = (column: string) => {

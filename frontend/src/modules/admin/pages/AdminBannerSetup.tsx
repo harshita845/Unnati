@@ -4,9 +4,12 @@ import { Banner, BannerPosition } from '../../../types/banner';
 import { getCategories } from '../../../services/api/customerProductService';
 import { uploadImage } from '../../../services/api/uploadService';
 import { useToast } from '../../../context/ToastContext';
+import { useLiveReload, isLiveRefresh } from '../../../utils/liveData';
 
 export default function AdminBannerSetup() {
   const { showToast } = useToast();
+  // Reload quietly when another app changes this data
+  useLiveReload(['banners'], () => loadBanners());
   const [banners, setBanners] = useState<Banner[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -26,7 +29,7 @@ export default function AdminBannerSetup() {
   }, []);
 
   const loadBanners = async () => {
-    setLoading(true);
+    setLoading(!isLiveRefresh());
     try {
         const allBanners = await bannerService.getAllBanners();
         setBanners(allBanners);
@@ -95,7 +98,7 @@ export default function AdminBannerSetup() {
 
   const handleSaveDefaults = async () => {
     if (defaultMainSectionBanners.length === 0) return;
-    setLoading(true);
+    setLoading(!isLiveRefresh());
     try {
       for (const def of defaultMainSectionBanners) {
         await bannerService.addBanner({
@@ -140,7 +143,7 @@ export default function AdminBannerSetup() {
         }
     }
 
-    setLoading(true);
+    setLoading(!isLiveRefresh());
 
     let resourceId = undefined;
     let resourceName = undefined;
@@ -235,7 +238,7 @@ export default function AdminBannerSetup() {
 
   const handleDelete = async (id: string) => {
     if(window.confirm('Are you sure you want to delete this banner?')) {
-        setLoading(true);
+        setLoading(!isLiveRefresh());
         try {
             await bannerService.deleteBanner(id);
             showToast("Banner deleted successfully", "success");

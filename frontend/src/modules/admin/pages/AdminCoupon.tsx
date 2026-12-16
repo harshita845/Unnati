@@ -11,9 +11,12 @@ import {
   type Coupon,
 } from "../../../services/api/admin/adminCouponService";
 import { useAuth } from "../../../context/AuthContext";
+import { useLiveReload, isLiveRefresh } from "../../../utils/liveData";
 
 export default function AdminCoupon() {
   const { isAuthenticated, token } = useAuth();
+  // Reload quietly when another app changes this data
+  useLiveReload(["deals"], () => fetchCoupons());
   const [formData, setFormData] = useState({
     userType: "",
     numberOfTimes: "Single Time Valid",
@@ -44,7 +47,7 @@ export default function AdminCoupon() {
   // Fetch coupons from API
   const fetchCoupons = async () => {
     try {
-      setLoading(true);
+      setLoading(!isLiveRefresh());
       setError(null);
       const response = await getCoupons({ limit: 100 });
       if (response.success) {

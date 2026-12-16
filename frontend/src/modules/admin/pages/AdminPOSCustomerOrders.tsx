@@ -6,6 +6,7 @@ import { getCustomerHistory } from "../../../services/api/admin/creditService";
 import jsPDF from "jspdf";
 import { useToast } from "../../../context/ToastContext";
 import { readSellerPosBillSettings } from "../../../utils/sellerPosBillSettings";
+import { useLiveReload, isLiveRefresh } from "../../../utils/liveData";
 
 const FiLoader = ({ className }: { className?: string }) => (
   <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -17,6 +18,8 @@ const AdminPOSCustomerOrders = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const { showToast } = useToast();
+    // Reload quietly when another app changes this data
+    useLiveReload(["orders", "ledger"], () => fetchData(dateRange.start || undefined, dateRange.end || undefined));
     const [loading, setLoading] = useState(true);
     const [customer, setCustomer] = useState<any>(null);
     const [orders, setOrders] = useState<any[]>([]);
@@ -33,7 +36,7 @@ const AdminPOSCustomerOrders = () => {
 
     // Fetch Customer Details and Orders
     const fetchData = async (start?: Date, end?: Date) => {
-        setLoading(true);
+        setLoading(!isLiveRefresh());
         try {
             const customerRes = await getCustomerHistory(id!);
              if (customerRes.success || customerRes.data) {
@@ -144,7 +147,7 @@ const AdminPOSCustomerOrders = () => {
         // If items are missing details, fetch full order
         if (!order.items || (order.items.length > 0 && !order.items[0].productName && !order.items[0].name)) {
              try {
-                 setLoading(true);
+                 setLoading(!isLiveRefresh());
                  const res = await getOrderById(order._id);
                  if (res.success) {
                      fullOrder = res.data;
@@ -163,7 +166,7 @@ const AdminPOSCustomerOrders = () => {
     const handleDeleteOrder = async (orderId: string) => {
         if (window.confirm("Are you sure you want to delete this order? This action cannot be undone.")) {
             try {
-                setLoading(true);
+                setLoading(!isLiveRefresh());
                 const res = await deletePOSOrder(orderId);
                 if (res.success) {
                     showToast("Order deleted successfully", "success");

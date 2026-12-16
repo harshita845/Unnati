@@ -1,5 +1,6 @@
 import mongoose, { Document, Schema } from 'mongoose';
 import bcrypt from 'bcrypt';
+import { announceDataOn } from '../socket/dataBroadcast';
 
 export interface ISeller extends Document {
   // Authentication
@@ -353,6 +354,9 @@ SellerSchema.methods.comparePassword = async function (
 // Create geospatial index on location field for efficient queries
 SellerSchema.index({ location: '2dsphere' });
 SellerSchema.index({ status: 1 }); // Compound index for status + location queries
+
+// Changes here refresh the open apps live
+announceDataOn(SellerSchema, 'sellers', { to: ['admin', 'seller'], content: { types: ['products', 'home'], fields: ['status', 'isEnabled', 'storeName', 'latitude', 'longitude', 'location', 'serviceRadiusKm', 'logo', 'storeBanner', 'workingHours', 'address', 'city', 'subscriptionLocked'] } });
 
 const Seller =
   (mongoose.models.Seller as mongoose.Model<ISeller>) ||

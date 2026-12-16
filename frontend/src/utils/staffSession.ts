@@ -20,27 +20,8 @@ export interface StaffSession {
   loggedInAt: string;
 }
 
-export interface POSStaffBill {
-  id: string;
-  module: StaffModule;
-  billNumber: string;
-  orderId?: string;
-  createdBy: string;
-  staffName: string;
-  paymentMode: string;
-  totalAmount: number;
-  numberOfProducts: number;
-  createdAt: string;
-  items: Array<{
-    productName: string;
-    qty: number;
-    price: number;
-  }>;
-}
-
 const getStaffListKey = (module: StaffModule) => `${module}_staff_list`;
 const getStaffSessionKey = (module: StaffModule) => `${module}_staff_session`;
-const getPOSStaffBillKey = (module: StaffModule) => `${module}_pos_staff_bills`;
 
 const DEFAULT_STAFF_PERMISSIONS = ["pos", "orders", "customers"];
 
@@ -230,36 +211,4 @@ export const canStaffAccessPath = (
       normalizedPath.startsWith(`/${module}/pos/customers`));
 
   return posAllowed || ordersAllowed || customersAllowed;
-};
-
-export const getPOSStaffBills = (module: StaffModule): POSStaffBill[] => {
-  try {
-    const raw = localStorage.getItem(getPOSStaffBillKey(module));
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-};
-
-export const appendPOSStaffBill = (
-  module: StaffModule,
-  bill: Omit<POSStaffBill, "id" | "module">
-): POSStaffBill => {
-  const existing = getPOSStaffBills(module);
-  const payload: POSStaffBill = {
-    ...bill,
-    id: `staff_bill_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
-    module,
-  };
-  localStorage.setItem(getPOSStaffBillKey(module), JSON.stringify([payload, ...existing]));
-  return payload;
-};
-
-export const deletePOSStaffBills = (module: StaffModule, ids: string[]): void => {
-  const idSet = new Set(ids);
-  const existing = getPOSStaffBills(module);
-  const next = existing.filter((bill) => !idSet.has(bill.id));
-  localStorage.setItem(getPOSStaffBillKey(module), JSON.stringify(next));
 };

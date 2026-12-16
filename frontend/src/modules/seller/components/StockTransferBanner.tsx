@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { useLiveReload } from "../../../utils/liveData";
 import { Truck } from "lucide-react";
 import { getIncomingTransfers } from "../../../services/api/seller/sellerStockTransferService";
 
@@ -41,6 +42,8 @@ export default function StockTransferBanner() {
     window.addEventListener(SELLER_STOCK_TRANSFER_EVENT, onChange);
     return () => window.removeEventListener(SELLER_STOCK_TRANSFER_EVENT, onChange);
   }, [load]);
+
+  useLiveReload(["stock"], load, { minIntervalMs: 5000 });
 
   if (!pending.count || location.pathname.startsWith("/seller/product/stock-transfers")) return null;
 

@@ -6,6 +6,7 @@ import autoTable from 'jspdf-autotable';
 import { deleteSellerPOSOrder, getSellerPOSOrders, updateOrderStatus, ReportOrder } from "../../../services/api/orderService";
 import { useAuth } from "../../../context/AuthContext";
 import { toast } from "react-hot-toast";
+import { useLiveReload, isLiveRefresh } from "../../../utils/liveData";
 
 type DateFilterType = 'today' | 'last7days' | 'last30days' | 'alltime' | 'custom';
 
@@ -20,6 +21,8 @@ const SellerInvoiceReport = () => {
   const [paymentMethodFilter, setPaymentMethodFilter] = useState("All Methods");
   const [selectedRows, setSelectedRows] = useState<Set<string>>(new Set());
   const [editMode, setEditMode] = useState(false);
+  // Reload quietly when another app changes this data, but never under someone's typing
+  useLiveReload(["orders"], () => fetchOrders(), { minIntervalMs: 15000, paused: editMode });
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
   const [pagination, setPagination] = useState({
     page: 1,
@@ -45,7 +48,7 @@ const SellerInvoiceReport = () => {
 
   const fetchOrders = async () => {
     try {
-      setLoading(true);
+      setLoading(!isLiveRefresh());
 
       const params: any = {
         page: pagination.page,

@@ -16,11 +16,14 @@ import {
     deleteSellerPurchaseEntry
 } from '../../../services/api/seller/sellerPurchaseService';
 import * as XLSX from 'xlsx';
+import { useLiveReload, isLiveRefresh } from '../../../utils/liveData';
 
 const SellerPOSSupplierDetail = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const { showToast } = useToast();
+    // Reload quietly when another app changes this data
+    useLiveReload(['ledger'], () => loadSupplier());
     const [supplier, setSupplier] = useState<Supplier | null>(null);
     const [transactions, setTransactions] = useState<SupplierTransaction[]>([]);
     const [loading, setLoading] = useState(true);
@@ -57,7 +60,7 @@ const SellerPOSSupplierDetail = () => {
 
     const loadSupplier = async () => {
         if (!id) return;
-        setLoading(true);
+        setLoading(!isLiveRefresh());
         try {
             const res = await getSupplierDetail(id);
             if (res.success) {

@@ -1,6 +1,7 @@
 import type { Schema } from "mongoose";
 import type { notifyContentUpdated } from "./socketService";
 import { cache, invalidateCategoryCache } from "../utils/cache";
+import { isInsideRead } from "./liveContext";
 
 type ContentType = Parameters<typeof notifyContentUpdated>[0];
 
@@ -35,7 +36,7 @@ const getNotifier = (): typeof notifyContentUpdated | null => {
 const clearServerCache = (type: ContentType) => {
   // Categories and products are served inside each other's payloads — a category response carries
   // its product list, a search result carries both — so either changing invalidates both.
-  if (type === "categories" || type === "products") {
+  if (type === "categories" || type === "products" || type === "all") {
     invalidateCategoryCache();
     cache.invalidatePattern(/^search:/);
   }
@@ -48,21 +49,28 @@ const clearServerCache = (type: ContentType) => {
 const PENDING_WINDOW_MS = 300;
 const pending = new Map<ContentType, NodeJS.Timeout>();
 
-export const broadcastContentChange = (type: ContentType) => {
+export const broadcastContentChange = (type: ContentType, delayMs: number = PENDING_WINDOW_MS) => {
   // Dropping stale entries is cheap and must happen on every write: a read arriving in the next
   // millisecond has to see the new data. Only the socket announcement is worth coalescing.
   clearServerCache(type);
+  if (isInsideRead()) return; // announcing a write made by a read would loop (see liveContext)
 
-  if (pending.has(type)) return;
+  const waiting = pending.get(type);
+  if (waiting) {
+    if (delayMs <= PENDING_WINDOW_MS) return;
+    clearTimeout(waiting);
+  }
   const timer = setTimeout(() => {
     pending.delete(type);
+    // Again just before the apps refetch: a read during the wait may have cached the old data
+    clearServerCache(type);
     try {
       getNotifier()?.(type);
     } catch (error) {
       // A failed announcement must never fail the write that triggered it
       console.error(`Could not announce ${type} change:`, (error as Error).message);
     }
-  }, PENDING_WINDOW_MS);
+  }, delayMs);
   timer.unref?.(); // never hold the process open just to send one of these
   pending.set(type, timer);
 };
@@ -84,8 +92,10 @@ const WRITE_HOOKS = [
 export const announceChangesOn = (schema: Schema, type: ContentType) => {
   for (const hook of WRITE_HOOKS) {
     // `as any`: mongoose types each hook name separately, but the callback shape is the same
-    schema.post(hook as any, function () {
-      broadcastContentChange(type);
+    schema.post(hook as any, function (this: any) {
+      // Inside a transaction nothing is visible to others until it commits: announce a little later
+      const session = this?.$session?.() || this?.getOptions?.()?.session;
+      broadcastContentChange(type, session?.inTransaction?.() ? 1500 : undefined);
     });
   }
 };

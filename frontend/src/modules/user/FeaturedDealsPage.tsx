@@ -4,6 +4,7 @@ import ProductCard from "./components/ProductCard";
 import { getProductById } from "../../services/api/customerProductService";
 import { bannerService } from "../../services/bannerService";
 import { useLocation } from "../../hooks/useLocation";
+import { useLiveTick, isLiveRefresh } from "../../utils/liveData";
 
 const BRAND_GRADIENT =
   "var(--gradient-leaf, linear-gradient(135deg, #8CC63F 0%, #236B34 100%))";
@@ -30,6 +31,8 @@ async function fetchProductsByIds(ids: string[], location?: { latitude?: number;
 
 export default function FeaturedDealsPage() {
   const navigate = useNavigate();
+  // Reload quietly when another app changes this data
+  const liveTick = useLiveTick(["deals", "products"]);
   const [products, setProducts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -37,7 +40,7 @@ export default function FeaturedDealsPage() {
 
   useEffect(() => {
     const fetchDeals = async () => {
-      setLoading(true);
+      setLoading(!isLiveRefresh());
       setError(null);
       try {
         const config = await bannerService.getDealsConfig();
@@ -59,7 +62,7 @@ export default function FeaturedDealsPage() {
     };
 
     fetchDeals();
-  }, [location?.latitude, location?.longitude]);
+  }, [location?.latitude, location?.longitude, liveTick]);
 
   return (
     <div className="min-h-screen bg-[var(--brand-cream,#FDF9F2)] text-[var(--brand-ink,#1C2B20)] pb-20">

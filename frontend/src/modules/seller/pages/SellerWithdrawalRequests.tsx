@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import * as XLSX from 'xlsx';
 import * as walletService from '../../../services/api/walletService';
 import toast from 'react-hot-toast';
+import { useLiveReload, isLiveRefresh } from "../../../utils/liveData";
 
 interface WithdrawalRequest {
   _id: string;
@@ -17,6 +18,8 @@ interface WithdrawalRequest {
 
 export default function SellerWithdrawalRequests() {
   const navigate = useNavigate();
+  // Reload quietly when another app changes this data
+  useLiveReload(["wallet"], () => fetchData());
   const [withdrawals, setWithdrawals] = useState<WithdrawalRequest[]>([]);
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
@@ -46,7 +49,7 @@ export default function SellerWithdrawalRequests() {
   const [upiId, setUpiId] = useState('');
 
   const fetchData = useCallback(async () => {
-    setLoading(true);
+    setLoading(!isLiveRefresh());
     try {
       const params = {
         page: currentPage,

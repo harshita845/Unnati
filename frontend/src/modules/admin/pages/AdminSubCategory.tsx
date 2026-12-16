@@ -14,9 +14,12 @@ import {
   type Category,
 } from "../../../services/api/admin/adminProductService";
 import { useAuth } from "../../../context/AuthContext";
+import { useLiveTick, isLiveRefresh } from "../../../utils/liveData";
 
 export default function AdminSubCategory() {
   const { isAuthenticated, token } = useAuth();
+  // Reload quietly when another app changes this data
+  const liveTick = useLiveTick(["categories"]);
   const [subCategories, setSubCategories] = useState<SubCategory[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [selectedCategory, setSelectedCategory] = useState("");
@@ -47,7 +50,7 @@ export default function AdminSubCategory() {
 
     const fetchData = async () => {
       try {
-        setLoading(true);
+        setLoading(!isLiveRefresh());
         setError(null);
 
         // Fetch categories for dropdown
@@ -85,7 +88,7 @@ export default function AdminSubCategory() {
     };
 
     fetchData();
-  }, [isAuthenticated, token, searchTerm, selectedCategory]);
+  }, [isAuthenticated, token, searchTerm, selectedCategory, liveTick]);
 
   const handleSort = (column: string) => {
     if (sortColumn === column) {

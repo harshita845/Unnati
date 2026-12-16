@@ -18,6 +18,7 @@ import { getStaff as apiGetStaff } from '../../../services/api/admin/adminStaffS
 import { getSellerProfile } from '../../../services/api/auth/sellerAuthService';
 import { getModuleUserData, setModuleUserData } from '../../../utils/moduleAuth';
 import { isSellerPathAllowed, SELLER_ACCESSIBILITY_UPDATED_EVENT, SELLER_PLAN_CHANGED_EVENT } from '../../../constants/sellerModules';
+import { useLiveTick } from '../../../utils/liveData';
 
 interface SellerLayoutProps {
   children: ReactNode;
@@ -101,6 +102,9 @@ export default function SellerLayout({ children }: SellerLayoutProps) {
     showReturnAlert(request);
   }, [showReturnAlert]));
 
+  // The admin approved the store or changed its plan, or the owner changed a staff role
+  const accessTick = useLiveTick(['sellers', 'subscriptions', 'staff'], { minIntervalMs: 10000 });
+
   useEffect(() => {
     let isMounted = true;
 
@@ -169,7 +173,7 @@ export default function SellerLayout({ children }: SellerLayoutProps) {
       isMounted = false;
       window.removeEventListener(SELLER_PLAN_CHANGED_EVENT, syncSellerAccessibility);
     };
-  }, []);
+  }, [accessTick]);
 
   const user = getModuleUserData('seller');
   const accessibleModules = Array.isArray(user?.accessibleModules) ? user.accessibleModules : null;

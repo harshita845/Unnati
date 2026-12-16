@@ -1,4 +1,5 @@
 import mongoose, { Schema, Document } from "mongoose";
+import { announceDataOn } from "../socket/dataBroadcast";
 
 export interface IStorageLocation extends Document {
   level: "city" | "warehouse" | "room" | "rack";
@@ -80,6 +81,9 @@ StorageLocationSchema.index(
   { level: 1, city: 1, warehouse: 1, room: 1, name: 1, sellerId: 1 },
   { background: true }
 );
+
+// Changes here refresh the open apps live
+announceDataOn(StorageLocationSchema, "catalog", { to: ["admin", "seller"] });
 
 export default mongoose.model<IStorageLocation>(
   "StorageLocation",

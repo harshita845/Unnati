@@ -1,4 +1,5 @@
 import mongoose, { Document, Schema } from 'mongoose';
+import { announceDataOn } from '../socket/dataBroadcast';
 
 export interface IWithdrawRequest extends Document {
     /** Set for a store's withdrawal */
@@ -65,6 +66,9 @@ const WithdrawRequestSchema = new Schema<IWithdrawRequest>(
 WithdrawRequestSchema.index({ sellerId: 1 });
 WithdrawRequestSchema.index({ deliveryBoyId: 1 });
 WithdrawRequestSchema.index({ status: 1 });
+
+// Changes here refresh the open apps live
+announceDataOn(WithdrawRequestSchema, 'wallet', { to: ['admin', 'seller', 'delivery'] });
 
 const WithdrawRequest = mongoose.model<IWithdrawRequest>('WithdrawRequest', WithdrawRequestSchema);
 

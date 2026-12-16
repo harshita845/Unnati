@@ -1,4 +1,5 @@
 import mongoose, { Document, Schema } from "mongoose";
+import { announceChangesOn } from "../socket/contentBroadcast";
 
 export interface IDeliveryArea extends Document {
   name: string;
@@ -50,6 +51,9 @@ const DeliveryAreaSchema = new Schema<IDeliveryArea>(
 // Indexes
 DeliveryAreaSchema.index({ city: 1 });
 DeliveryAreaSchema.index({ pincodes: 1 });
+
+// Changes here refresh the open apps live
+announceChangesOn(DeliveryAreaSchema, "settings");
 
 const DeliveryArea = mongoose.model<IDeliveryArea>(
   "DeliveryArea",

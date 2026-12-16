@@ -10,6 +10,7 @@ import {
 } from '../../../services/api/delivery/deliveryService';
 import { useToast } from '../../../context/ToastContext';
 import { RETURN_TASKS_CHANGED_EVENT } from '../hooks/useDeliveryReturnTaskAlerts';
+import { useLiveReload, isLiveRefresh } from '../../../utils/liveData';
 
 /**
  * A return / replacement pickup, step by step:
@@ -84,6 +85,8 @@ function CodeEntry({
 export default function DeliveryReturnOrders() {
   const navigate = useNavigate();
   const { showToast } = useToast();
+  // Reload quietly when another app changes this data
+  useLiveReload(['returns'], () => fetchTasks(true));
   const [tasks, setTasks] = useState<ReturnTask[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -92,7 +95,7 @@ export default function DeliveryReturnOrders() {
 
   const fetchTasks = useCallback(async (quiet = false) => {
     try {
-      if (!quiet) setLoading(true);
+      if (!quiet) setLoading(!isLiveRefresh());
       const data = await getReturnTasks();
       setTasks(data);
       setError('');

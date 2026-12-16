@@ -267,7 +267,7 @@ function executeContentSync(types: string[], broadcastCrossTab: boolean) {
  * Batches rapid socket/event bursts to prevent UI lag and duplicate re-renders
  */
 export const notifyContentSync = (
-  type: 'categories' | 'products' | 'banners' | 'promo' | 'home' | 'deals' | 'all' = 'all',
+  type: 'categories' | 'products' | 'banners' | 'promo' | 'home' | 'deals' | 'settings' | 'all' = 'all',
   broadcastCrossTab: boolean = true
 ) => {
   if (typeof window === 'undefined') return;

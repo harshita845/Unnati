@@ -1,4 +1,5 @@
 import mongoose, { Document, Schema } from 'mongoose';
+import { announceDataOn } from '../socket/dataBroadcast';
 
 export interface ICustomer extends Document {
   name: string;
@@ -198,6 +199,9 @@ CustomerSchema.pre('save', async function (next) {
   }
   next();
 });
+
+// Changes here refresh the open apps live
+announceDataOn(CustomerSchema, 'customers', { to: ['admin', 'seller'], customer: '_id', ignore: ['latitude', 'longitude', 'locationUpdatedAt'] });
 
 const Customer = mongoose.models.Customer || mongoose.model<ICustomer>('Customer', CustomerSchema);
 

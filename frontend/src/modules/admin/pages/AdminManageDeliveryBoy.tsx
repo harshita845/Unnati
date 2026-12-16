@@ -8,9 +8,12 @@ import {
 } from '../../../services/api/admin/adminDeliveryService';
 import { useAuth } from '../../../context/AuthContext';
 import DeliveryBoyDetailsModal from '../components/DeliveryBoyDetailsModal';
+import { useLiveTick, isLiveRefresh } from '../../../utils/liveData';
 
 export default function AdminManageDeliveryBoy() {
     const { isAuthenticated, token } = useAuth();
+    // Reload quietly when another app changes this data
+    const liveTick = useLiveTick(['riders']);
     const [deliveryBoys, setDeliveryBoys] = useState<DeliveryBoy[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -36,7 +39,7 @@ export default function AdminManageDeliveryBoy() {
 
         const fetchDeliveryBoys = async () => {
             try {
-                setLoading(true);
+                setLoading(!isLiveRefresh());
                 setError(null);
 
                 const params: any = {
@@ -82,7 +85,7 @@ export default function AdminManageDeliveryBoy() {
 
         return () => clearTimeout(timer);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isAuthenticated, token, currentPage, rowsPerPage, searchTerm, statusFilter, availabilityFilter, sortColumn, sortDirection]);
+    }, [isAuthenticated, token, currentPage, rowsPerPage, searchTerm, statusFilter, availabilityFilter, sortColumn, sortDirection, liveTick]);
 
     const handleSort = (column: string) => {
         // Map frontend column names to backend field names

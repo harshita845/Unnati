@@ -9,9 +9,12 @@ import {
   type UpdateFAQData,
 } from "../../../services/api/admin/adminContentService";
 import { useAuth } from "../../../context/AuthContext";
+import { useLiveTick, isLiveRefresh } from "../../../utils/liveData";
 
 export default function AdminFAQ() {
   const { isAuthenticated, token } = useAuth();
+  // Reload quietly when another app changes this data
+  const liveTick = useLiveTick(["pages"]);
   const [faqQuestion, setFaqQuestion] = useState("");
   const [faqAnswer, setFaqAnswer] = useState("");
   const [faqs, setFaqs] = useState<FAQ[]>([]);
@@ -34,7 +37,7 @@ export default function AdminFAQ() {
 
     const fetchFAQs = async () => {
       try {
-        setLoading(true);
+        setLoading(!isLiveRefresh());
         setError(null);
         const response = await getFAQs({
           search: searchTerm,
@@ -69,6 +72,7 @@ export default function AdminFAQ() {
     rowsPerPage,
     sortColumn,
     sortDirection,
+    liveTick,
   ]);
 
   // Note: Filtering is done server-side, so we just use the faqs as is

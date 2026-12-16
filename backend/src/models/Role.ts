@@ -1,4 +1,5 @@
 import { Schema, model, Document } from "mongoose";
+import { announceDataOn } from "../socket/dataBroadcast";
 
 export interface IRole extends Document {
     name: string;
@@ -35,6 +36,9 @@ const roleSchema = new Schema<IRole>(
         timestamps: true,
     }
 );
+
+// Changes here refresh the open apps live
+announceDataOn(roleSchema, "staff", { to: ["admin", "seller"] });
 
 const Role = model<IRole>("Role", roleSchema);
 

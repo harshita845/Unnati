@@ -18,6 +18,7 @@ import { ThermalReceiptContent } from "../../../components/thermal/ThermalReceip
 
 import { useAppContext } from "../../../context/AppContext";
 import { formatAmount } from "../../../utils/priceUtils";
+import { useLiveReload, isLiveRefresh } from "../../../utils/liveData";
 
 const FiTrendingUp = ({ className }: { className?: string }) => (
   <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -61,6 +62,8 @@ const isWalkInOrder = (order: any) => {
 
 const AdminPOSReport = () => {
     const { showToast } = useToast();
+    // Reload quietly when another app changes this data
+    useLiveReload(["orders", "ledger"], () => fetchData(dateRange.start || undefined, dateRange.end || undefined), { minIntervalMs: 15000 });
     const [loading, setLoading] = useState(true);
     const [reportData, setReportData] = useState<any>(null);
     const [ledgerData, setLedgerData] = useState<any[]>([]);
@@ -86,7 +89,7 @@ const AdminPOSReport = () => {
     const navigate = useNavigate();
 
     const fetchData = async (start?: Date, end?: Date) => {
-        setLoading(true);
+        setLoading(!isLiveRefresh());
         try {
             let query = "";
             if (start && end) {
@@ -235,7 +238,7 @@ const AdminPOSReport = () => {
 
         if (window.confirm("Are you sure you want to delete this POS order?")) {
             try {
-                setLoading(true);
+                setLoading(!isLiveRefresh());
                 const response = await deletePOSOrder(order._id);
                 if (response.success) {
                     showToast("Order deleted successfully", "success");
@@ -288,7 +291,7 @@ const AdminPOSReport = () => {
         const idSet = new Set(ids);
 
         try {
-            setLoading(true);
+            setLoading(!isLiveRefresh());
             const failed: string[] = [];
             for (const id of ids) {
                 try {
@@ -317,7 +320,7 @@ const AdminPOSReport = () => {
     const submitStatusUpdate = async () => {
          if (!selectedActionOrder) return;
          try {
-             setLoading(true);
+             setLoading(!isLiveRefresh());
              // We are using a direct fetch here to ensure we hit the right field if the service is strict
              // But better to use the service. I'll modify the service argument to include paymentStatus if I cd.
              // But I can't modify backend.
@@ -358,7 +361,7 @@ const AdminPOSReport = () => {
 
         let fullOrder = order;
         try {
-            setLoading(true);
+            setLoading(!isLiveRefresh());
             const res = await getOrderById(order._id);
             if (res.success) fullOrder = res.data;
         } catch (e) {
@@ -402,7 +405,7 @@ const AdminPOSReport = () => {
         // ALWAYS Fetch full order to ensure items are populated with details (productName, etc.)
         // The report list might contain partial data or just item IDs
         try {
-             setLoading(true);
+             setLoading(!isLiveRefresh());
              const res = await getOrderById(order._id);
              if (res.success) {
                  fullOrder = res.data;
@@ -540,7 +543,7 @@ const AdminPOSReport = () => {
         if (!editingLedgerEntry) return;
 
         try {
-            setLoading(true);
+            setLoading(!isLiveRefresh());
             const response = await updateStockLedgerEntry(editingLedgerEntry._id, {
                 quantity: editingLedgerEntry.quantity,
                 type: editingLedgerEntry.type,

@@ -1,4 +1,5 @@
 import mongoose, { Document, Schema } from "mongoose";
+import { announceDataOn } from "../socket/dataBroadcast";
 
 export interface IAdminPurchaseEntry extends Document {
   admin: mongoose.Types.ObjectId;
@@ -43,6 +44,9 @@ const AdminPurchaseEntrySchema = new Schema<IAdminPurchaseEntry>(
 
 AdminPurchaseEntrySchema.index({ admin: 1, entryId: 1 }, { unique: true });
 AdminPurchaseEntrySchema.index({ admin: 1, type: 1, createdAt: -1 });
+
+// Changes here refresh the open apps live
+announceDataOn(AdminPurchaseEntrySchema, "ledger", { to: ["admin"] });
 
 const AdminPurchaseEntry = mongoose.model<IAdminPurchaseEntry>(
   "AdminPurchaseEntry",

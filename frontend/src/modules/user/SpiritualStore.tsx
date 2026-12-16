@@ -16,18 +16,21 @@ import { getProducts } from '../../services/api/customerProductService';
 import WishlistButton from '../../components/WishlistButton';
 import { calculateProductPrice } from '../../utils/priceUtils';
 import { useLocation } from '../../hooks/useLocation';
+import { useLiveTick, isLiveRefresh } from '../../utils/liveData';
 
 export default function SpiritualStore() {
   const navigate = useNavigate();
   const { location: deliveryLocation } = useLocation();
   const { cart, addToCart, updateQuantity } = useCart();
+  // Reload quietly when another app changes this data
+  const liveTick = useLiveTick(['products']);
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        setLoading(true);
+        setLoading(!isLiveRefresh());
         // Assuming 'spiritual' is the correct category ID in your database
         const response = await getProducts({ category: 'spiritual' });
         // Correctly casting or mapping the response data
@@ -40,7 +43,7 @@ export default function SpiritualStore() {
     };
 
     fetchProducts();
-  }, []);
+  }, [liveTick]);
 
   return (
     <div className="min-h-screen bg-[var(--brand-cream,#FDF9F2)] text-[var(--brand-ink,#1C2B20)]">

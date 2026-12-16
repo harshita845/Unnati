@@ -7,9 +7,12 @@ import {
 } from "../../../services/api/admin/adminOrderService";
 import { getDeliveryBoys, DeliveryBoy } from "../../../services/api/admin/adminDeliveryService";
 import { useToast } from "../../../context/ToastContext";
+import { useLiveReload, isLiveRefresh } from "../../../utils/liveData";
 
 export default function AdminReplaceRequests() {
   const { showToast } = useToast();
+  // Reload quietly when another app changes this data
+  useLiveReload(["returns"], () => fetchRequests());
   const [requests, setRequests] = useState<ReturnRequest[]>([]);
   const [deliveryBoys, setDeliveryBoys] = useState<DeliveryBoy[]>([]);
   const [loading, setLoading] = useState(true);
@@ -30,7 +33,7 @@ export default function AdminReplaceRequests() {
 
   const fetchRequests = async () => {
     try {
-      setLoading(true);
+      setLoading(!isLiveRefresh());
       const response = await getReturnRequests({ requestType: "Replacement", limit: 100 } as any);
       if (response.success) {
         setRequests(response.data);

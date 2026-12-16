@@ -6,6 +6,7 @@ import deliveryIcon from '@assets/deliveryboy/deliveryIcon.png';
 import GoogleMapsTracking from '../../../components/GoogleMapsTracking';
 import QRScannerModal from '../../../components/QRScannerModal';
 import { openBarcodeScanner } from '../../../utils/scannerPlatform';
+import { useLiveReload, isLiveRefresh } from '../../../utils/liveData';
 
 // Helper to get delivery icon URL (works in both dev and production)
 const getDeliveryIconUrl = () => {
@@ -117,6 +118,8 @@ interface StoreStop {
 export default function DeliveryOrderDetail() {
     const { id } = useParams();
     const navigate = useNavigate();
+    // Reload quietly when another app changes this data
+    useLiveReload(['orders'], () => fetchOrder(true));
     const [order, setOrder] = useState<any | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
@@ -145,7 +148,7 @@ export default function DeliveryOrderDetail() {
     const fetchOrder = async (silent = false) => {
         if (!id) return;
         try {
-            if (!silent) setLoading(true);
+            if (!silent) setLoading(!isLiveRefresh());
             const data = await getOrderDetails(id);
             setOrder(data);
             if (['Delivered', 'Cancelled', 'Returned', 'Rejected'].includes(data?.status)) {

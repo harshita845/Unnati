@@ -5,6 +5,7 @@ import autoTable from 'jspdf-autotable';
 import { getStockSummary, StockSummaryData } from "../../../services/api/admin/adminInventoryService";
 import { getCategories } from "../../../services/api/admin/adminProductService";
 import { toast } from "react-hot-toast";
+import { useLiveReload, isLiveRefresh } from "../../../utils/liveData";
 
 
 type DateFilterType = 'today' | 'tomorrow' | 'last7days' | 'last30days' | 'alltime' | 'custom';
@@ -13,6 +14,8 @@ const AdminStockSummary = () => {
   const [data, setData] = useState<StockSummaryData[]>([]);
   const [loading, setLoading] = useState(false);
   const [editMode, setEditMode] = useState(false);
+  // Reload quietly when another app changes this data, but never under someone's typing
+  useLiveReload(["products", "stock", "orders"], () => fetchData(), { minIntervalMs: 15000, paused: editMode });
   const [selectedRows, setSelectedRows] = useState<Set<string>>(new Set());
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
@@ -59,7 +62,7 @@ const AdminStockSummary = () => {
 
   const fetchData = async () => {
     try {
-      setLoading(true);
+      setLoading(!isLiveRefresh());
       const params: any = {
         page: pagination.page,
         limit: pagination.limit,

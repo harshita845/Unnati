@@ -11,9 +11,12 @@ import { themes } from '../../../utils/themes';
 import { ICON_LIBRARY, getIconByName, IconDef } from '../../../utils/iconLibrary';
 import { useToast } from '../../../context/ToastContext';
 import HeaderSubscriptionModal from '../components/HeaderSubscriptionModal';
+import { useLiveReload, isLiveRefresh } from '../../../utils/liveData';
 
 export default function AdminHeaderCategory() {
   const { showToast } = useToast();
+  // Reload quietly when another app changes this data
+  useLiveReload(['categories'], () => fetchCategories());
   const [headerCategories, setHeaderCategories] = useState<HeaderCategory[]>([]);
   // Header whose subscription rule is being edited (the rule covers all its categories and subcategories)
   const [subscriptionHeader, setSubscriptionHeader] = useState<HeaderCategory | null>(null);
@@ -60,7 +63,7 @@ export default function AdminHeaderCategory() {
 
   const fetchCategories = async () => {
     try {
-      setLoading(true);
+      setLoading(!isLiveRefresh());
       const data = await getHeaderCategoriesAdmin();
       const hasAll = data.some((cat: any) => cat.slug === 'all');
       let finalData = [...data];

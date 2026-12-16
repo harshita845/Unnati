@@ -1,5 +1,6 @@
 
 import mongoose, { Document, Schema } from 'mongoose';
+import { announceDataOn } from '../socket/dataBroadcast';
 
 export interface ICreditTransaction extends Document {
   customer: mongoose.Types.ObjectId;
@@ -52,6 +53,9 @@ const CreditTransactionSchema = new Schema<ICreditTransaction>(
     timestamps: true,
   }
 );
+
+// Changes here refresh the open apps live
+announceDataOn(CreditTransactionSchema, 'ledger', { to: ['admin', 'seller'] });
 
 const CreditTransaction = mongoose.models.CreditTransaction || mongoose.model<ICreditTransaction>('CreditTransaction', CreditTransactionSchema);
 

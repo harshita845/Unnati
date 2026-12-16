@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CustomerReturnRequest, getOrderReturnRequests } from "../../../services/api/customerOrderService";
+import { useLiveReload } from "../../../utils/liveData";
 import { uploadImage } from "../../../services/api/uploadService";
 
 /**
@@ -42,6 +43,8 @@ export function useOrderReturnRequests(orderId: string | undefined, enabled: boo
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [enabled, hasActive, load]);
+
+  useLiveReload(["returns"], () => enabled && load());
 
   /** Order items that already have an open (or finished) request can't be requested again */
   const blockedItemIds = useMemo(

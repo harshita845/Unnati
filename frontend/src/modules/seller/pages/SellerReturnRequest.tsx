@@ -1,8 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getReturnRequests, ReturnRequest, GetReturnRequestsParams } from '../../../services/api/returnService';
+import { useLiveTick, isLiveRefresh } from '../../../utils/liveData';
 
 export default function SellerReturnRequest() {
+    // Reload quietly when another app changes this data
+    const liveTick = useLiveTick(['returns']);
     const [returnRequests, setReturnRequests] = useState<ReturnRequest[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string>('');
@@ -18,7 +21,7 @@ export default function SellerReturnRequest() {
     // Fetch return requests from API
     useEffect(() => {
         const fetchReturnRequests = async () => {
-            setLoading(true);
+            setLoading(!isLiveRefresh());
             setError('');
             try {
                 const params: GetReturnRequestsParams = {
@@ -58,7 +61,7 @@ export default function SellerReturnRequest() {
         };
 
         fetchReturnRequests();
-    }, [fromDate, toDate, statusFilter, searchTerm, currentPage, rowsPerPage, sortColumn, sortDirection]);
+    }, [fromDate, toDate, statusFilter, searchTerm, currentPage, rowsPerPage, sortColumn, sortDirection, liveTick]);
 
     // Client-side pagination (can be moved to backend later)
     const totalPages = Math.ceil(returnRequests.length / rowsPerPage);

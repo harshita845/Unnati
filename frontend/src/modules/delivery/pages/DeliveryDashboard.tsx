@@ -6,10 +6,13 @@ import DashboardCard from '../components/DashboardCard';
 import DeliveryBottomNav from '../components/DeliveryBottomNav';
 import { getDashboardStats } from '../../../services/api/delivery/deliveryService';
 import { useDeliveryStatus } from '../context/DeliveryStatusContext';
+import { useLiveTick } from '../../../utils/liveData';
 
 export default function DeliveryDashboard() {
   const navigate = useNavigate();
   const { isOnline, sellersInRangeCount, locationError } = useDeliveryStatus();
+  // Reload quietly when another app changes this data
+  const liveTick = useLiveTick(['orders', 'returns', 'wallet', 'riders']);
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -27,7 +30,7 @@ export default function DeliveryDashboard() {
     };
 
     fetchStats();
-  }, []);
+  }, [liveTick]);
 
   // Icons for dashboard cards (Keep existing SVGs)
   const pendingOrderIcon = (

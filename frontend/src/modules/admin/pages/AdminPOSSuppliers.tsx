@@ -2,10 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getAllSuppliers, createSupplier, Supplier } from '../../../services/api/admin/supplierService';
 import { useToast } from '../../../context/ToastContext';
+import { useLiveReload, isLiveRefresh } from '../../../utils/liveData';
 
 const AdminPOSSuppliers = () => {
     const navigate = useNavigate();
     const { showToast } = useToast();
+    // Reload quietly when another app changes this data
+    useLiveReload(['ledger'], () => loadSuppliers());
     const [suppliers, setSuppliers] = useState<Supplier[]>([]);
     const [searchQuery, setSearchQuery] = useState('');
     const [showDueOnly, setShowDueOnly] = useState(false);
@@ -34,7 +37,7 @@ const AdminPOSSuppliers = () => {
     }, [searchQuery, showDueOnly, showAdvanceOnly]);
 
     const loadSuppliers = async () => {
-        setLoading(true);
+        setLoading(!isLiveRefresh());
         try {
             const res = await getAllSuppliers(searchQuery, showDueOnly, showAdvanceOnly);
             setSuppliers(res.data || []);

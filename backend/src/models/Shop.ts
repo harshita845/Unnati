@@ -1,4 +1,5 @@
 import mongoose, { Document, Schema } from 'mongoose';
+import { announceChangesOn } from '../socket/contentBroadcast';
 
 export interface IShop extends Document {
   name: string;
@@ -83,6 +84,9 @@ ShopSchema.pre('save', function (next) {
   }
   next();
 });
+
+// Changes here refresh the open apps live
+announceChangesOn(ShopSchema, 'home');
 
 const Shop = mongoose.model<IShop>('Shop', ShopSchema);
 

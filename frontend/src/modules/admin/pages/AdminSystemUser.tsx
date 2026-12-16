@@ -8,8 +8,11 @@ import {
   CreateSystemUserData,
   UpdateSystemUserData,
 } from '../../../services/api/admin/adminSystemUserService';
+import { useLiveReload, isLiveRefresh } from '../../../utils/liveData';
 
 export default function AdminSystemUser() {
+  // Reload quietly when another app changes this data
+  useLiveReload(['staff'], () => fetchSystemUsers());
   const [formData, setFormData] = useState({
     role: '' as '' | 'Admin' | 'Super Admin',
     firstName: '',
@@ -51,7 +54,7 @@ export default function AdminSystemUser() {
   }, [currentPage, entriesPerPage, searchTerm, sortColumn, sortDirection]);
 
   const fetchSystemUsers = async () => {
-    setLoading(true);
+    setLoading(!isLiveRefresh());
     setError('');
     try {
       const response = await getAllSystemUsers({
@@ -142,7 +145,7 @@ export default function AdminSystemUser() {
       return;
     }
 
-    setLoading(true);
+    setLoading(!isLiveRefresh());
     try {
       if (editingId !== null) {
         // Update existing user
@@ -213,7 +216,7 @@ export default function AdminSystemUser() {
       return;
     }
 
-    setLoading(true);
+    setLoading(!isLiveRefresh());
     setError('');
     setSuccessMessage('');
     try {

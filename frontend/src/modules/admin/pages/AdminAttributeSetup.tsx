@@ -7,8 +7,11 @@ import {
 } from "../../../services/api/admin/attributeService";
 import { useToast } from "../../../context/ToastContext";
 import { useConfirmation } from "../../../context/ConfirmationContext";
+import { useLiveReload, isLiveRefresh } from "../../../utils/liveData";
 
 const AdminAttributeSetup = () => {
+  // Reload quietly when another app changes this data
+  useLiveReload(["catalog"], () => fetchAttributes());
   const [attributes, setAttributes] = useState<any[]>([]);
   const [name, setName] = useState("");
   const [search, setSearch] = useState("");
@@ -41,7 +44,7 @@ const AdminAttributeSetup = () => {
         return;
     }
 
-    setLoading(true);
+    setLoading(!isLiveRefresh());
     try {
       // Currently only sending 'name' (EN) as per backend schema
       const payload = { name };

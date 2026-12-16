@@ -232,13 +232,22 @@ export const BrandingThemeProvider: React.FC<{
         transports: ["polling", "websocket"],
         reconnection: true,
         reconnectionDelay: 1500,
-        reconnectionAttempts: 20,
+        // Keep trying: giving up after 20 left the app deaf to every later change until a reload
+        reconnectionAttempts: Infinity,
+        reconnectionDelayMax: 10000,
         timeout: 10000,
         // No auth needed for theme events (broadcast to all)
       });
 
+      let wasConnected = false;
       socket.on("connect", () => {
         console.log("[BrandingTheme] Socket connected successfully");
+        // Back after a dropped connection: catch up on whatever changed meanwhile
+        if (wasConnected) {
+          refreshTheme();
+          notifyContentSync('all', false);
+        }
+        wasConnected = true;
       });
 
       socket.on("themeUpdated", (data: any) => {

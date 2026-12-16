@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import * as walletService from '../../../services/api/walletService';
 import ThemedDropdown from '../components/ThemedDropdown';
 import ThemedDatePicker from '../components/ThemedDatePicker';
+import { useLiveReload, isLiveRefresh } from '../../../utils/liveData';
 
 type TabType = 'transaction' | 'withdraw' | 'earning';
 
@@ -40,6 +41,8 @@ interface Earning {
 export default function SellerWallet() {
   const navigate = useNavigate();
 
+  // Reload quietly when another app changes this data
+  useLiveReload(['wallet', 'orders'], () => { void fetchStats(); void fetchData(); }, { minIntervalMs: 5000 });
   const [activeTab, setActiveTab] = useState<TabType>('transaction');
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
@@ -94,7 +97,7 @@ export default function SellerWallet() {
   };
 
   const fetchData = useCallback(async () => {
-    setLoading(true);
+    setLoading(!isLiveRefresh());
     setError(null);
     try {
       const params = {

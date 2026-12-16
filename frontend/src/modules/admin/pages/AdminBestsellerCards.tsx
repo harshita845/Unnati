@@ -8,11 +8,14 @@ import {
     type BestsellerCardFormData,
 } from "../../../services/api/admin/adminBestsellerCardService";
 import { getCategories, type Category } from "../../../services/api/categoryService";
+import { useLiveReload, isLiveRefresh } from "../../../utils/liveData";
 
 const MAX_ACTIVE_CARDS = 6;
 
 export default function AdminBestsellerCards() {
     // Form state
+    // Reload quietly when another app changes this data
+    useLiveReload(["home"], () => fetchCards());
     const [name, setName] = useState("");
     const [selectedCategory, setSelectedCategory] = useState<string>("");
     const [order, setOrder] = useState<number | undefined>(undefined);
@@ -41,7 +44,7 @@ export default function AdminBestsellerCards() {
 
     const fetchCards = async () => {
         try {
-            setLoadingCards(true);
+            setLoadingCards(!isLiveRefresh());
             const response = await getBestsellerCards();
             if (response.success && Array.isArray(response.data)) {
                 setCards(response.data);
@@ -110,7 +113,7 @@ export default function AdminBestsellerCards() {
         };
 
         try {
-            setLoading(true);
+            setLoading(!isLiveRefresh());
 
             if (editingId) {
                 const response = await updateBestsellerCard(editingId, formData);

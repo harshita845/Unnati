@@ -1,4 +1,5 @@
 import mongoose, { Document, Schema } from "mongoose";
+import { announceDataOn } from "../socket/dataBroadcast";
 
 export interface ISellerOwnedSubCategory extends Document {
   seller: mongoose.Types.ObjectId;
@@ -57,6 +58,9 @@ SellerOwnedSubCategorySchema.index(
   { seller: 1, parentId: 1, subcategoryName: 1 },
   { unique: true }
 );
+
+// Changes here refresh the open apps live
+announceDataOn(SellerOwnedSubCategorySchema, "catalog", { to: ["admin", "seller"] });
 
 const SellerOwnedSubCategory = mongoose.model<ISellerOwnedSubCategory>(
   "SellerOwnedSubCategory",

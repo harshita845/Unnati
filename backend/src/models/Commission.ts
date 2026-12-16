@@ -1,4 +1,5 @@
 import mongoose, { Document, Schema } from "mongoose";
+import { announceDataOn } from "../socket/dataBroadcast";
 
 export interface ICommission extends Document {
   order: mongoose.Types.ObjectId;
@@ -82,6 +83,9 @@ const CommissionSchema = new Schema<ICommission>(
 // Indexes
 CommissionSchema.index({ seller: 1, status: 1 });
 CommissionSchema.index({ order: 1 });
+
+// Changes here refresh the open apps live
+announceDataOn(CommissionSchema, "wallet", { to: ["admin", "seller"] });
 
 const Commission = mongoose.model<ICommission>("Commission", CommissionSchema);
 

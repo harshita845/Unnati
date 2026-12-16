@@ -11,6 +11,7 @@ import {
 } from '../../../services/api/seller/creditService';
 import { updateCustomer, deleteCustomer } from '../../../services/api/seller/sellerCustomerService';
 import { jsPDF } from "jspdf";
+import { useLiveReload, isLiveRefresh } from '../../../utils/liveData';
 
 // Extended type for UI
 interface CustomerData {
@@ -31,6 +32,8 @@ const SellerPOSCustomerDetail = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const { showToast } = useToast();
+    // Reload quietly when another app changes this data
+    useLiveReload(['ledger', 'orders'], () => loadCustomer());
     const [customerData, setCustomerData] = useState<CustomerData | null>(null);
     const [loading, setLoading] = useState(true);
     const [showPaymentModal, setShowPaymentModal] = useState(false);
@@ -61,7 +64,7 @@ const SellerPOSCustomerDetail = () => {
 
     const loadCustomer = async () => {
         if (!id) return;
-        setLoading(true);
+        setLoading(!isLiveRefresh());
         try {
             const response = await getCustomerHistory(id);
             const data = response.data; // { customer, transactions, orders }
@@ -213,7 +216,7 @@ const SellerPOSCustomerDetail = () => {
     };
 
     const handleVerifyPayment = async (orderId: string, paymentId: string, gateway: string, paidAmount: number) => {
-          setLoading(true);
+          setLoading(!isLiveRefresh());
           try {
              // For Cashfree, orderId is reference. For Razorpay, paymentId is reference.
              const response = await verifyCreditPayment({

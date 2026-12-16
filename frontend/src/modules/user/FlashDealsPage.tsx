@@ -6,6 +6,7 @@ import { bannerService } from "../../services/bannerService";
 import BannerSlider from "./components/banners/BannerSlider";
 import { useLocation } from "../../hooks/useLocation";
 import { mapApiProductForCustomerDisplay } from "../../utils/customerVariantUtils";
+import { useLiveTick, isLiveRefresh } from "../../utils/liveData";
 
 // Use the admin-managed Customer App Theme so the hero band reflects the brand
 // color, not the (per-tab) header-category palette.
@@ -13,6 +14,8 @@ const BRAND_GRADIENT = "var(--gradient-signature, linear-gradient(135deg, #FFB02
 
 export default function FlashDealsPage() {
   const navigate = useNavigate();
+  // Reload quietly when another app changes this data
+  const liveTick = useLiveTick(["deals", "products"]);
   const [products, setProducts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -20,7 +23,7 @@ export default function FlashDealsPage() {
 
   useEffect(() => {
     const fetchFlashDeals = async () => {
-      setLoading(true);
+      setLoading(!isLiveRefresh());
       setError(null);
       try {
         const configResponse = await bannerService.getDealsConfig();
@@ -84,7 +87,7 @@ export default function FlashDealsPage() {
     };
 
     fetchFlashDeals();
-  }, [location?.latitude, location?.longitude, location?.city]);
+  }, [location?.latitude, location?.longitude, location?.city, liveTick]);
 
   return (
     <div className="min-h-screen bg-[var(--brand-cream,#FDF9F2)] text-[var(--brand-ink,#1C2B20)] pb-20">

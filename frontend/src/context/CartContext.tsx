@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, ReactNode, useMemo, useEffect, useRef } from 'react';
 import { useAuth } from './AuthContext';
+import { useLiveReload } from '../utils/liveData';
 import { useLocation } from '../hooks/useLocation';
 import { Cart, CartItem } from '../types/cart';
 import { Product } from '../types/domain';
@@ -157,6 +158,30 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (seq === fetchSeqRef.current) setLoading(false);
     }
   };
+
+  // A price, stock or offer changed in the admin or a store: show it in an open cart too
+  const refreshCartQuietly = async () => {
+    if (isCustomerDisplayPath() || detectModuleFromPath() !== 'user') return;
+    void fetchFreeGiftRules();
+    const loc = locationRef.current;
+    if (!isAuthenticated || !locationKey || itemsRef.current.length === 0) return;
+    // The shopper is changing the cart right now; that reply brings the latest prices anyway
+    const busy = () =>
+      pendingOperationsRef.current.size > 0 ||
+      debounceTimeoutsRef.current.size > 0 ||
+      [...activeUpdatesCountRef.current.values()].some((n) => n > 0);
+    if (busy()) return;
+    const before = itemsRef.current;
+    const seq = fetchSeqRef.current;
+    try {
+      const res = await getCart({ latitude: loc!.latitude, longitude: loc!.longitude });
+      if (busy() || itemsRef.current !== before || seq !== fetchSeqRef.current) return;
+      if (res.success && res.data) setItems(mapApiItemsToState(res.data.items));
+    } catch {
+      // keep the cart as it is; the next change or page load tries again
+    }
+  };
+  useLiveReload(['products', 'deals', 'settings'], refreshCartQuietly, { minIntervalMs: 10000 });
 
   // Replay every guest item through the server-side addToCart endpoint, then
   // pull the merged cart back. Sequential POSTs avoid write contention on the

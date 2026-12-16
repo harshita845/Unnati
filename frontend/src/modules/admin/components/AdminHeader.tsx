@@ -20,6 +20,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { toast } from 'react-hot-toast';
 import { useAppContext } from '../../../context/AppContext';
 import AdminNotificationAlert, { AdminNotificationData as AlertNotificationData } from './AdminNotificationAlert';
+import { attachLiveData } from '../../../utils/liveData';
 
 const ADMIN_NAV_PAGES = [
   { title: "Orders (All Orders)", path: "/admin/orders", category: "Sales", icon: "📦" },
@@ -231,6 +232,7 @@ export default function AdminHeader({ onMenuClick, isSidebarOpen }: AdminHeaderP
     });
 
     socketRef.current = newSocket;
+    attachLiveData(newSocket);
 
     newSocket.on('connect', () => {
       console.log('✅ Admin connected to socket server');

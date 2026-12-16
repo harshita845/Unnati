@@ -21,6 +21,7 @@ import {
   type SalesAnalytics,
   type TodaySales,
 } from "../../../services/api/admin/adminDashboardService";
+import { useLiveTick, isLiveRefresh } from "../../../utils/liveData";
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
@@ -36,6 +37,8 @@ export default function AdminDashboard() {
     : "unnati-frontend-cyan.vercel.app";
 
   // State hooks - All placed at the very top
+  // Reload quietly when another app changes this data
+  const liveTick = useLiveTick(["orders", "returns", "sellers", "riders", "customers", "products"], { minIntervalMs: 15000 });
   const [storeLink, setStoreLink] = useState(defaultStoreLink);
   const [showShareModal, setShowShareModal] = useState(false);
   const [sharingText, setSharingText] = useState(getSharingText(defaultStoreLink));
@@ -63,7 +66,7 @@ export default function AdminDashboard() {
 
     const fetchDashboardData = async () => {
       try {
-        setLoading(true);
+        setLoading(!isLiveRefresh());
         setError(null);
 
         // Fetch all dashboard data in parallel
@@ -133,7 +136,7 @@ export default function AdminDashboard() {
     };
 
     fetchDashboardData();
-  }, [isAuthenticated, token]);
+  }, [isAuthenticated, token, liveTick]);
 
   // Icons for KPI cards
   const userIcon = (

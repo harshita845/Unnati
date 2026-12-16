@@ -142,10 +142,13 @@ import customerFreeGiftRoutes from "./customerFreeGiftRoutes";
 router.use("/customer/free-gift-rules", customerFreeGiftRoutes);
 
 // Public Config Route
+import { getPublicFAQs, getPublicPolicy } from "../modules/customer/controllers/appPagesController";
 import { getPublicConfig } from "../modules/customer/controllers/customerConfigController";
 import { getAvailableCities } from "../modules/customer/controllers/customerHomeController";
 router.get("/customer/config/public", getPublicConfig);
 router.get("/customer/config", getPublicConfig);
+router.get("/customer/faqs", getPublicFAQs);
+router.get("/customer/policy/:type", getPublicPolicy);
 router.get("/customer/cities", getAvailableCities);
 
 router.use("/customer", customerRoutes);

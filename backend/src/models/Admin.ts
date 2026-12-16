@@ -1,5 +1,6 @@
 import mongoose, { Document, Schema } from 'mongoose';
 import bcrypt from 'bcrypt';
+import { announceDataOn } from '../socket/dataBroadcast';
 
 export interface IAdmin extends Document {
   firstName: string;
@@ -99,6 +100,9 @@ AdminSchema.methods.comparePassword = async function (
 ): Promise<boolean> {
   return bcrypt.compare(candidatePassword, this.password);
 };
+
+// Changes here refresh the open apps live
+announceDataOn(AdminSchema, 'staff', { to: ['admin'] });
 
 const Admin = mongoose.model<IAdmin>('Admin', AdminSchema);
 

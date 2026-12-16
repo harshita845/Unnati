@@ -1,4 +1,5 @@
 import mongoose, { Document, Schema } from "mongoose";
+import { announceDataOn } from "../socket/dataBroadcast";
 
 export interface IPolicy extends Document {
     type: "customer" | "delivery";
@@ -44,6 +45,12 @@ const PolicySchema = new Schema<IPolicy>(
 // Ensure only one active policy per type if needed, but for now allow multiple and filter by active
 // Or maybe unique compound index if we want unique versions?
 // Leaving standard for now.
+
+// Changes here refresh the open apps live
+announceDataOn(PolicySchema, "pages", {
+    to: ["admin", "seller", "delivery"],
+    content: { types: ["settings"], fields: ["title", "content", "isActive"] },
+});
 
 const Policy = mongoose.model<IPolicy>("Policy", PolicySchema);
 

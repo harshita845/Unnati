@@ -1,4 +1,5 @@
 import mongoose, { Document, Schema } from "mongoose";
+import { announceChangesOn } from "../socket/contentBroadcast";
 
 export interface IReview extends Document {
   product: mongoose.Types.ObjectId;
@@ -87,6 +88,9 @@ const ReviewSchema = new Schema<IReview>(
 ReviewSchema.index({ product: 1, status: 1 });
 ReviewSchema.index({ customer: 1 });
 ReviewSchema.index({ order: 1 });
+
+// Changes here refresh the open apps live
+announceChangesOn(ReviewSchema, "products");
 
 const Review = mongoose.model<IReview>("Review", ReviewSchema);
 

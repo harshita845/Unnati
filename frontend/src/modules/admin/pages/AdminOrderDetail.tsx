@@ -2,10 +2,13 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { getOrderById, updateOrderStatus, updateOrderItems, Order, OrderItem as IOrderItem } from '../../../services/api/admin/adminOrderService';
 import { getProducts, Product } from '../../../services/api/admin/adminProductService';
+import { useLiveTick, isLiveRefresh } from '../../../utils/liveData';
 
 export default function AdminOrderDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  // Reload quietly when another app changes this data
+  const liveTick = useLiveTick(['orders']);
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>('');
@@ -22,7 +25,7 @@ export default function AdminOrderDetail() {
     const fetchOrderDetail = async () => {
       if (!id) return;
 
-      setLoading(true);
+      setLoading(!isLiveRefresh());
       setError('');
       try {
         const response = await getOrderById(id);
@@ -52,7 +55,7 @@ export default function AdminOrderDetail() {
     };
 
     fetchOrderDetail();
-  }, [id]);
+  }, [id, liveTick]);
 
   // Handle status update
   const handleStatusUpdate = async (newStatus: string) => {

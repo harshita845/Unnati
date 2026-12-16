@@ -9,6 +9,7 @@ import {
 import { getAllSellers } from "../../../services/api/sellerService";
 import { useAuth } from "../../../context/AuthContext";
 import toast from "react-hot-toast";
+import { useLiveReload, isLiveRefresh } from "../../../utils/liveData";
 
 type TabType = "transaction" | "withdraw" | "balance" | "earning";
 
@@ -21,6 +22,8 @@ interface AdminStats {
 
 export default function AdminWallet() {
   const { isAuthenticated, token } = useAuth();
+  // Reload quietly when another app changes this data
+  useLiveReload(["wallet", "orders"], () => { void fetchStats(); void fetchTabData(); }, { minIntervalMs: 5000 });
   const [activeTab, setActiveTab] = useState<TabType>("transaction");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
@@ -77,7 +80,7 @@ export default function AdminWallet() {
     if (!isAuthenticated || !token) return;
 
     try {
-      setLoading(true);
+      setLoading(!isLiveRefresh());
 
       const params = {
         page: currentPage,
