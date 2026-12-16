@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import axios from "axios";
+import { getRazorpayCredentials } from "./runtimeCredentials";
 
 const cashfreeBaseUrl = () =>
   process.env.CASHFREE_MODE === "production" ? "https://api.cashfree.com/pg" : "https://sandbox.cashfree.com/pg";
@@ -11,11 +12,10 @@ const cashfreeHeaders = () => ({
 });
 
 export const createRazorpayOrder = async (amount: number, receipt: string, orderId: string) => {
-  const keyId = (process.env.RAZORPAY_KEY_ID || "").trim();
-  const keySecret = (process.env.RAZORPAY_KEY_SECRET || "").trim();
+  const { keyId, keySecret } = getRazorpayCredentials();
 
   if (!keyId || !keySecret) {
-    throw new Error("Razorpay credentials are not configured in environment");
+    throw new Error("Razorpay credentials are not configured (Admin > Payment methods or server .env)");
   }
 
   const amt = Number(amount);
@@ -52,7 +52,10 @@ export const createRazorpayOrder = async (amount: number, receipt: string, order
 
 /** Which online gateways have credentials set up on this server (the checkout only offers these). */
 export const getAvailableGateways = () => ({
-  razorpay: !!(process.env.RAZORPAY_KEY_ID || "").trim() && !!(process.env.RAZORPAY_KEY_SECRET || "").trim(),
+  razorpay: (() => {
+    const { keyId, keySecret } = getRazorpayCredentials();
+    return !!keyId && !!keySecret;
+  })(),
   cashfree: !!(process.env.CASHFREE_APP_ID || "").trim() && !!(process.env.CASHFREE_SECRET_KEY || "").trim(),
 });
 
@@ -86,7 +89,7 @@ export const createCashfreeOrder = async (params: {
 
 /** Razorpay checkout signature: HMAC-SHA256(order_id|payment_id, key_secret). */
 export const isValidRazorpaySignature = (razorpayOrderId: string, paymentId: string, signature: string) => {
-  const secret = process.env.RAZORPAY_KEY_SECRET;
+  const secret = getRazorpayCredentials().keySecret;
   if (!secret || !razorpayOrderId || !paymentId || !signature) return false;
   const expected = crypto.createHmac("sha256", secret).update(`${razorpayOrderId}|${paymentId}`).digest("hex");
   const a = Buffer.from(expected);
@@ -104,3 +107,6 @@ export const getCashfreePaidReference = async (cfOrderId: string, expectedAmount
   if (Math.abs(Number(data.order_amount) - expectedAmount) > 0.01) return null;
   return String(data.cf_order_id || cfOrderId);
 };
+
+/** The public Razorpay key ID the checkout widget needs. */
+export const getRazorpayKeyId = () => getRazorpayCredentials().keyId;

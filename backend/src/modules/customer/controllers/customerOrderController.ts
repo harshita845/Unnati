@@ -21,6 +21,7 @@ import {
   getAvailableGateways,
   getCashfreePaidReference,
   isValidRazorpaySignature,
+  getRazorpayKeyId,
 } from "../../../services/paymentGatewayService";
 import { notifyOrderStatus, notifySellersNewOrder } from "../../../services/orderPushService";
 
@@ -385,7 +386,7 @@ export const initiateOnlineOrder = async (req: Request, res: Response) => {
                     orderId: order._id,
                     razorpayOrderId: razorpayOrder.id,
                     amount: order.total,
-                    key: process.env.RAZORPAY_KEY_ID,
+                    key: getRazorpayKeyId(),
                     customer: { name: customer.name, email: customer.email, contact: customer.phone }
                 }
             });
@@ -542,7 +543,7 @@ export const retryOrderPayment = async (req: Request, res: Response) => {
         const customer = await Customer.findById(userId).select('name email phone');
         const orderId = String(order._id);
 
-        const hasRazorpay = !!(process.env.RAZORPAY_KEY_ID || "").trim() && !!(process.env.RAZORPAY_KEY_SECRET || "").trim();
+        const hasRazorpay = getAvailableGateways().razorpay;
         const hasCashfree = !!process.env.CASHFREE_APP_ID && !!process.env.CASHFREE_SECRET_KEY;
 
         // Prefer Razorpay if configured; use Cashfree only if explicitly configured
@@ -560,7 +561,7 @@ export const retryOrderPayment = async (req: Request, res: Response) => {
                     orderId: order._id,
                     razorpayOrderId: razorpayOrder.id,
                     amount: orderAmount,
-                    key: (process.env.RAZORPAY_KEY_ID || '').trim(),
+                    key: getRazorpayKeyId(),
                     customer: {
                         name: customer?.name || order.customerName || "",
                         email: customer?.email || order.customerEmail || "",

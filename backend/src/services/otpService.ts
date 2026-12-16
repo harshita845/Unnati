@@ -1,14 +1,12 @@
 import axios from 'axios';
 import Otp from '../models/Otp';
+import { getSmsCredentials } from './runtimeCredentials';
 
-// SMS India HUB Configuration
-const SMS_INDIA_HUB_API_KEY = process.env.SMS_INDIA_HUB_API_KEY;
-const SMS_INDIA_HUB_SENDER_ID = process.env.SMS_INDIA_HUB_SENDER_ID;
-const SMS_INDIA_HUB_DLT_TEMPLATE_ID = process.env.SMS_INDIA_HUB_DLT_TEMPLATE_ID;
+// SMS India HUB Configuration (Admin > SMS Gateway, falling back to .env)
 const SMS_INDIA_HUB_API_URL = process.env.SMS_INDIA_HUB_API_URL || 'http://cloud.smsindiahub.in/vendorsms/pushsms.aspx';
 const API_TIMEOUT = 8000; // 8 seconds timeout (prevents long hanging on cloud servers)
 
-if (!SMS_INDIA_HUB_API_KEY || !SMS_INDIA_HUB_SENDER_ID) {
+if (!process.env.SMS_INDIA_HUB_API_KEY || !process.env.SMS_INDIA_HUB_SENDER_ID) {
   if (process.env.NODE_ENV === 'production' || process.env.USE_MOCK_OTP === 'false') {
     console.warn('SMS India HUB credentials are not fully set in environment variables');
   }
@@ -114,23 +112,24 @@ function handleSmsResponse(responseData: SmsIndiaHubResponse): void {
  * Send SMS via SMS India HUB API
  */
 async function sendSmsViaApi(mobile: string, message: string): Promise<void> {
-  if (!SMS_INDIA_HUB_API_KEY || !SMS_INDIA_HUB_SENDER_ID) {
-    throw new Error('SMS India HUB credentials are missing. Please check environment variables.');
+  const sms = getSmsCredentials();
+  if (!sms.apiKey || !sms.senderId) {
+    throw new Error('SMS India HUB credentials are missing. Set them in Admin > SMS Gateway or the server .env.');
   }
 
   const cleanMobile = normalizeMobileNumber(mobile);
 
   const params: Record<string, string> = {
-    APIKey: SMS_INDIA_HUB_API_KEY.trim(),
+    APIKey: sms.apiKey,
     msisdn: cleanMobile,
-    sid: SMS_INDIA_HUB_SENDER_ID.trim(),
+    sid: sms.senderId,
     msg: message,
     fl: '0',
     gwid: '2',
   };
 
-  if (SMS_INDIA_HUB_DLT_TEMPLATE_ID?.trim()) {
-    params.DLT_TE_ID = SMS_INDIA_HUB_DLT_TEMPLATE_ID.trim();
+  if (sms.dltTemplateId) {
+    params.DLT_TE_ID = sms.dltTemplateId;
   }
 
   const response = await axios.get<SmsIndiaHubResponse>(SMS_INDIA_HUB_API_URL, {
@@ -264,7 +263,8 @@ function getSpecialBypassOtp(mobile: string): string {
  * Check if mock mode should be used
  */
 function isMockMode(): boolean {
-  return process.env.USE_MOCK_OTP === 'true' || !SMS_INDIA_HUB_API_KEY || !SMS_INDIA_HUB_SENDER_ID;
+  const sms = getSmsCredentials();
+  return process.env.USE_MOCK_OTP === 'true' || !sms.apiKey || !sms.senderId;
 }
 
 function isDeveloperBypass(otp: string): boolean {

@@ -20,6 +20,8 @@ export interface SMSGatewaySettings {
   apiKey?: string;
   apiSecret?: string;
   senderId?: string;
+  username?: string;
+  dltTemplateId?: string;
   enabled: boolean;
 }
 

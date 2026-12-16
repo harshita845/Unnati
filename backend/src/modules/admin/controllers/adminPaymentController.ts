@@ -1,6 +1,47 @@
 import { Request, Response } from "express";
 import { asyncHandler } from "../../../utils/asyncHandler";
 import PaymentMethod from "../../../models/PaymentMethod";
+import {
+    getRazorpayCredentials,
+    isMasked,
+    maskSecret,
+    refreshRuntimeCredentials,
+    RAZORPAY_FILTER,
+} from "../../../services/runtimeCredentials";
+
+/** The two methods the admin page manages; created on first visit so they can be edited. */
+async function ensureDefaultPaymentMethods() {
+    if (!(await PaymentMethod.exists({ type: "COD" }))) {
+        await PaymentMethod.create({
+            name: "Cash On Delivery (COD)",
+            type: "COD",
+            description: "Pay when you receive your order",
+            isActive: true,
+            order: 0,
+        });
+    }
+    if (!(await PaymentMethod.exists(RAZORPAY_FILTER))) {
+        await PaymentMethod.create({
+            name: "Razorpay",
+            type: "Online",
+            provider: "razorpay",
+            description: "Pay securely with Razorpay",
+            isActive: true,
+            order: 1,
+        });
+    }
+}
+
+const isRazorpay = (pm: any) => /razorpay/i.test(`${pm?.provider || ""} ${pm?.name || ""}`);
+
+/** Keys as the admin sees them: Key ID in full, secret masked; falls back to what the server uses now. */
+function keysFor(pm: any) {
+    const live = isRazorpay(pm) ? getRazorpayCredentials() : { keyId: "", keySecret: "" };
+    return {
+        apiKey: pm.apiKey || live.keyId || "",
+        secretKey: maskSecret(pm.secretKey || live.keySecret),
+    };
+}
 
 /**
  * Get all payment methods
@@ -21,7 +62,8 @@ export const getPaymentMethods = asyncHandler(
             query.isActive = status === "Active";
         }
 
-        const paymentMethods = await PaymentMethod.find(query).sort({ order: 1 });
+        await ensureDefaultPaymentMethods();
+        const paymentMethods = await PaymentMethod.find(query).select("+apiKey +secretKey").sort({ order: 1 });
 
         // Transform to match frontend expectation
         const transformedMethods = paymentMethods.map((pm: any) => ({
@@ -34,6 +76,7 @@ export const getPaymentMethods = asyncHandler(
             // Since select: false, we won't see them. 
             // But we can check type.
             hasApiKeys: ["Online", "Card", "Net Banking", "UPI", "Wallet"].includes(pm.type),
+            ...(["Online", "Card", "Net Banking", "UPI", "Wallet"].includes(pm.type) ? keysFor(pm) : {}),
             provider: pm.provider,
             type: pm.type === "COD" ? "cod" : "gateway",
         }));
@@ -69,9 +112,8 @@ export const getPaymentMethodById = asyncHandler(
             name: paymentMethod.name,
             description: paymentMethod.description,
             status: paymentMethod.isActive ? "Active" : "InActive",
-            hasApiKeys: !!paymentMethod.apiKey,
-            apiKey: paymentMethod.apiKey,
-            secretKey: paymentMethod.secretKey,
+            hasApiKeys: paymentMethod.type !== "COD",
+            ...keysFor(paymentMethod),
             provider: paymentMethod.provider,
             type: paymentMethod.type === "COD" ? "cod" : "gateway",
         };
@@ -92,7 +134,7 @@ export const updatePaymentMethod = asyncHandler(
         const { id } = req.params;
         const { description, status, apiKey, secretKey, provider } = req.body;
 
-        const paymentMethod = await PaymentMethod.findById(id);
+        const paymentMethod = await PaymentMethod.findById(id).select("+apiKey +secretKey");
 
         if (!paymentMethod) {
             return res.status(404).json({
@@ -103,11 +145,18 @@ export const updatePaymentMethod = asyncHandler(
 
         if (description) paymentMethod.description = description;
         if (status) paymentMethod.isActive = status === "Active";
-        if (apiKey) paymentMethod.apiKey = apiKey;
-        if (secretKey) paymentMethod.secretKey = secretKey;
+        if (typeof apiKey === "string" && apiKey.trim() && !isMasked(apiKey)) paymentMethod.apiKey = apiKey.trim();
+        // The page shows the secret masked: sending that back unchanged keeps the stored secret
+        if (typeof secretKey === "string" && secretKey.trim() && !isMasked(secretKey)) {
+            paymentMethod.secretKey = secretKey.trim();
+        } else if (isMasked(secretKey) && !paymentMethod.secretKey && isRazorpay(paymentMethod)) {
+            // First save from the page: keep the key the server already uses
+            paymentMethod.secretKey = getRazorpayCredentials().keySecret || undefined;
+        }
         if (provider) paymentMethod.provider = provider;
 
         await paymentMethod.save();
+        await refreshRuntimeCredentials();
 
         return res.status(200).json({
             success: true,

@@ -132,6 +132,8 @@ export interface IAppSettings extends Document {
     apiKey?: string;
     apiSecret?: string;
     senderId?: string;
+    username?: string;
+    dltTemplateId?: string;
     enabled: boolean;
   };
 
@@ -470,6 +472,14 @@ const AppSettingsSchema = new Schema<IAppSettings>(
         trim: true,
       },
       senderId: {
+        type: String,
+        trim: true,
+      },
+      username: {
+        type: String,
+        trim: true,
+      },
+      dltTemplateId: {
         type: String,
         trim: true,
       },

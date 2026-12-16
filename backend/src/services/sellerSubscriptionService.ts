@@ -10,7 +10,7 @@ import SubscriptionPlan from "../models/SubscriptionPlan";
 import SellerSubscription, { ISellerSubscription } from "../models/SellerSubscription";
 import SubscriptionSettings, { ISubscriptionSettings } from "../models/SubscriptionSettings";
 import { ALL_SELLER_MODULE_KEYS, ESSENTIAL_SELLER_MODULE_KEYS } from "../constants/sellerModules";
-import { createRazorpayOrder, isValidRazorpaySignature } from "./paymentGatewayService";
+import { createRazorpayOrder, isValidRazorpaySignature, getRazorpayKeyId } from "./paymentGatewayService";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -1103,7 +1103,7 @@ export const startSellerPurchase = async (sellerId: unknown, planId: unknown, me
     const order = await createRazorpayOrder(doc.payment.totalAmount, `sub_${doc._id}`, String(doc._id));
     doc.payment.gatewayOrderId = order.id;
     await doc.save();
-    return { subscription: doc, razorpay: { key: process.env.RAZORPAY_KEY_ID, orderId: order.id, amount: doc.payment.totalAmount } };
+    return { subscription: doc, razorpay: { key: getRazorpayKeyId(), orderId: order.id, amount: doc.payment.totalAmount } };
   } catch (error: any) {
     await SellerSubscription.updateOne({ _id: doc._id }, { $set: { status: "Cancelled", cancelReason: "Payment gateway error", cancelledAt: new Date() } });
     console.error("Subscription payment start failed:", error?.response?.data || error?.message);

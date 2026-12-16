@@ -5,6 +5,7 @@ import dotenv from "dotenv";
 import dns from "dns";
 import mongoose from "mongoose";
 import connectDB from "./config/db";
+import { startRuntimeCredentialsRefresh } from "./services/runtimeCredentials";
 
 // Force IPv4 first for DNS resolution to avoid ENOTFOUND issues in Node.js 17+
 if (dns.setDefaultResultOrder) {
@@ -223,6 +224,9 @@ async function startServer() {
   await ensureDefaultAdmin();
   await seedHeaderCategories();
   await seedDefaultBanners();
+
+  // Admin-editable credentials (SMS Gateway, Payment methods); refreshed every minute
+  startRuntimeCredentialsRefresh();
 
   // Ensure default theme settings exist
   await ThemeSettings.getSettings();

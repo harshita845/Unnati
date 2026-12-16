@@ -1,4 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import {
+  getSMSGatewaySettings,
+  updateSMSGatewaySettings,
+} from '../../../services/api/admin/adminSettingsService';
 
 interface SmsGateway {
   id: string;
@@ -46,12 +50,61 @@ export default function AdminSmsGateway() {
     );
   };
 
-  const handleUpdate = (gatewayId: string) => {
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  // Load what OTPs are sent with right now (the API key comes back masked)
+  useEffect(() => {
+    getSMSGatewaySettings()
+      .then((res) => {
+        const d: any = res?.data;
+        if (!d) return;
+        setGateways((prev) =>
+          prev.map((g) =>
+            g.id === 'smsindiahub'
+              ? {
+                ...g,
+                fields: {
+                  username: d.username || '',
+                  apiKey: d.apiKey || '',
+                  senderId: d.senderId || '',
+                  dltTemplateId: d.dltTemplateId || '',
+                },
+                status: d.enabled ? 'Active' : 'InActive',
+              }
+              : g
+          )
+        );
+      })
+      .catch((err) => console.error('Could not load SMS gateway settings:', err))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const handleUpdate = async (gatewayId: string) => {
     const gateway = gateways.find((g) => g.id === gatewayId);
-    if (gateway) {
-      // Handle update logic here
-      console.log('Updating gateway:', gateway);
+    if (!gateway) return;
+    try {
+      setSaving(true);
+      const res: any = await updateSMSGatewaySettings({
+        smsGateway: {
+          provider: 'SMS India Hub',
+          username: gateway.fields.username,
+          apiKey: gateway.fields.apiKey,
+          senderId: gateway.fields.senderId,
+          dltTemplateId: gateway.fields.dltTemplateId,
+          enabled: gateway.status === 'Active',
+        },
+      } as any);
+      if (res?.success === false) throw new Error(res?.message);
+      if (res?.data?.apiKey) handleFieldChange(gatewayId, 'apiKey', res.data.apiKey);
       alert(`${gateway.name} configuration updated successfully!`);
+    } catch (err: any) {
+      alert(
+        'Failed to update SMS gateway: ' +
+        (err?.response?.data?.message || err?.message || 'Please try again.')
+      );
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -100,6 +153,9 @@ export default function AdminSmsGateway() {
               <div className="bg-[var(--primary-color)] px-4 sm:px-6 py-3">
                 <h2 className="text-white text-lg font-semibold">{gateway.name}</h2>
               </div>
+              {loading && (
+                <div className="px-4 sm:px-6 pt-4 text-sm text-neutral-500">Loading current settings…</div>
+              )}
 
               {/* Content */}
               <div className="p-4 sm:p-6 space-y-4">
@@ -132,13 +188,19 @@ export default function AdminSmsGateway() {
                   </select>
                 </div>
 
+                <p className="text-xs text-neutral-500">
+                  OTPs are sent with these details when Status is Active. When InActive, the server's
+                  own settings file is used. The API Key is shown masked; leave it as is to keep it.
+                </p>
+
                 {/* Update Button */}
                 <div className="pt-2">
                   <button
                     onClick={() => handleUpdate(gateway.id)}
-                    className="w-full bg-[var(--primary-color)] hover:bg-[var(--primary-dark)] text-white px-4 py-2.5 rounded font-medium transition-colors"
+                    disabled={saving || loading}
+                    className="w-full disabled:opacity-60 bg-[var(--primary-color)] hover:bg-[var(--primary-dark)] text-white px-4 py-2.5 rounded font-medium transition-colors"
                   >
-                    Update SMS Gateway
+                    {saving ? 'Saving…' : 'Update SMS Gateway'}
                   </button>
                 </div>
               </div>
