@@ -368,7 +368,8 @@ export default function SellerSignUp() {
                               className="h-4 w-4 text-[var(--primary-dark)] border-neutral-300 rounded focus:ring-[var(--primary-color)]"
                             />
                             <span>{cat.name}</span>
-                            {cat.subscriptionRequired && (
+                            {/* When every store needs a plan, a per-category tag only misleads */}
+                            {cat.subscriptionRequired && !planRequired && (
                               <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-medium whitespace-nowrap">
                                 Plan required
                               </span>
