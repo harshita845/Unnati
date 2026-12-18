@@ -44,9 +44,11 @@ function LazyProductGrid({
   const [visibleCount, setVisibleCount] = useState(() => Math.min(batchSize, displayProducts.length));
   const sentinelRef = useRef<HTMLDivElement | null>(null);
 
+  // Keep what is already showing and only clamp to the list size. Resetting to the first batch here
+  // fought the observer below (10 -> 20 -> 10 ...) and re-rendered the grid on every frame.
   useEffect(() => {
-    setVisibleCount(Math.min(batchSize, displayProducts.length));
-  }, [batchSize, displayProducts]);
+    setVisibleCount((current) => Math.min(Math.max(current, batchSize), displayProducts.length));
+  }, [batchSize, displayProducts.length]);
 
   useEffect(() => {
     const sentinel = sentinelRef.current;
