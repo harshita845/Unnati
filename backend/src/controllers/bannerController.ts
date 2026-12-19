@@ -230,8 +230,8 @@ export const updateFlashDeals = asyncHandler(async (req: Request, res: Response)
   if (!settings) {
       settings = await AppSettings.create({
           appName: "Unnati Stores",
-          contactEmail: "contact@Unnatistores.com",
-          contactPhone: "1234567890",
+          contactEmail: "allokfarms@gmail.com",
+          contactPhone: "7729822449",
       });
   }
 

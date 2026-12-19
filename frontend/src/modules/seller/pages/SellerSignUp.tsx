@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { register, sendOTP, verifyOTP } from '../../../services/api/auth/sellerAuthService';
 import OTPInput from '../../../components/OTPInput';
 import GoogleMapsAutocomplete from '../../../components/GoogleMapsAutocomplete';
@@ -670,7 +670,7 @@ export default function SellerSignUp() {
 
             {/* Footer Text */}
             <p className="mt-4 text-[9px] sm:text-[10px] text-neutral-500 text-center max-w-sm leading-tight">
-              By continuing, you agree to our Terms of Service and Privacy Policy
+              By continuing, you agree to our <Link to="/seller/terms" className="underline">Terms of Service</Link> and <Link to="/seller/privacy-policy" className="underline">Privacy Policy</Link>
             </p>
           </div>
         </div>

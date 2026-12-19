@@ -44,7 +44,8 @@ const Login = lazy(() => import("./modules/user/Login"));
 const SignUp = lazy(() => import("./modules/user/SignUp"));
 const AboutUs = lazy(() => import("./modules/user/AboutUs"));
 const FAQ = lazy(() => import("./modules/user/FAQ"));
-const AppPolicy = lazy(() => import("./modules/user/AppPolicy"));
+const LegalPage = lazy(() => import("./modules/legal/LegalPage"));
+const DeleteAccount = lazy(() => import("./modules/legal/DeleteAccount"));
 const Support = lazy(() => import("./modules/user/Support"));
 const Wishlist = lazy(() => import("./modules/user/Wishlist"));
 const Addresses = lazy(() => import("./modules/user/Addresses"));
@@ -340,6 +341,16 @@ function App() {
                       <Toaster />
                       <RouteLoaderTrigger />
                       <Routes>
+                  {/* Public legal pages (Play Store links): no login or location needed */}
+                  <Route path="/privacy-policy" element={<Suspense fallback={<IconLoader forceShow />}><LegalPage app="customer" kind="privacy" /></Suspense>} />
+                  <Route path="/terms" element={<Suspense fallback={<IconLoader forceShow />}><LegalPage app="customer" kind="terms" /></Suspense>} />
+                  <Route path="/seller/privacy-policy" element={<Suspense fallback={<IconLoader forceShow />}><LegalPage app="seller" kind="privacy" /></Suspense>} />
+                  <Route path="/seller/terms" element={<Suspense fallback={<IconLoader forceShow />}><LegalPage app="seller" kind="terms" /></Suspense>} />
+                  <Route path="/delivery/privacy-policy" element={<Suspense fallback={<IconLoader forceShow />}><LegalPage app="delivery" kind="privacy" /></Suspense>} />
+                  <Route path="/delivery/terms" element={<Suspense fallback={<IconLoader forceShow />}><LegalPage app="delivery" kind="terms" /></Suspense>} />
+                  <Route path="/delete-account" element={<Suspense fallback={<IconLoader forceShow />}><DeleteAccount /></Suspense>} />
+                  <Route path="/policy" element={<Navigate to="/terms" replace />} />
+
                   {/* Public Routes */}
                   <Route
                     path="/login"
@@ -698,7 +709,6 @@ function App() {
                             <Route path="/account" element={<Account />} />
                             <Route path="/about-us" element={<AboutUs />} />
                             <Route path="/faq" element={<FAQ />} />
-                            <Route path="/policy" element={<AppPolicy />} />
                             <Route path="/support" element={<Support />} />
                             <Route path="/help" element={<Support />} />
                             <Route path="/wishlist" element={<Wishlist />} />

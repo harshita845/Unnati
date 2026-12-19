@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   register,
   sendOTP,
@@ -698,7 +698,7 @@ export default function DeliverySignUp() {
 
             {/* Footer Text */}
             <p className="mt-4 text-[10px] text-neutral-400 text-center max-w-sm leading-relaxed">
-              By continuing, you agree to Unnati Stores's Terms of Service and Privacy Policy
+              By continuing, you agree to Unnati Stores's <Link to="/delivery/terms" className="underline">Terms of Service</Link> and <Link to="/delivery/privacy-policy" className="underline">Privacy Policy</Link>
             </p>
           </div>
         </div>

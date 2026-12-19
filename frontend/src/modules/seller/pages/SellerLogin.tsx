@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { sendOTP, verifyOTP } from '../../../services/api/auth/sellerAuthService';
 import OTPInput from '../../../components/OTPInput';
 import { useAuth } from '../../../context/AuthContext';
@@ -8,6 +8,9 @@ import { useAppContext } from '../../../context/AppContext';
 
 export default function SellerLogin() {
   const navigate = useNavigate();
+  // Sent here from the account deletion page: go back to its form after signing in
+  const from = (useLocation().state as any)?.from;
+  const returnTo = typeof from === 'string' && from.startsWith('/seller/') ? from : '/seller';
   const { login } = useAuth();
   const { config } = useAppContext();
   const [mobileNumber, setMobileNumber] = useState('');
@@ -67,7 +70,7 @@ export default function SellerLogin() {
         void requestNotificationPermission('seller', response.data.token).catch(() => {});
 
         // Navigate to seller dashboard only on success
-        navigate('/seller', { replace: true });
+        navigate(returnTo, { replace: true });
       } else {
         // If response is not successful, show error and stay on page
         setError(response.message || 'Login failed. Please try again.');
@@ -252,7 +255,7 @@ export default function SellerLogin() {
 
             {/* Footer Text */}
             <p className="mt-4 text-[9px] sm:text-[10px] text-neutral-500 text-center max-w-sm leading-tight">
-              By continuing, you agree to our Terms of Service and Privacy Policy
+              By continuing, you agree to our <Link to="/seller/terms" className="underline">Terms of Service</Link> and <Link to="/seller/privacy-policy" className="underline">Privacy Policy</Link>
             </p>
           </div>
         </div>

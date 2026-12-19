@@ -1008,7 +1008,7 @@ export default function OrderDetail() {
   };
 
   const handleCallStore = () => {
-    const storeNumber = order?.items?.[0]?.seller?.phone || order?.seller?.phone || "1234567890";
+    const storeNumber = order?.items?.[0]?.seller?.phone || order?.seller?.phone || config?.contactPhone || "7729822449";
     window.location.href = `tel:${storeNumber}`;
   };
 

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, User, Phone, Mail, Calendar, Check, AlertCircle, Loader2 } from 'lucide-react';
 import { shake, tapSoft, staggerContainer, staggerItem } from '../../lib/motion';
@@ -459,8 +459,8 @@ export default function SignUp() {
             {/* Privacy & Terms Text */}
             <p className="text-[10px] text-neutral-400 text-center max-w-xs leading-tight px-2 pt-3">
               By signing up, you agree to Unnati's{' '}
-              <span className="text-[var(--brand-ink-muted,#5B6B60)] font-medium">Terms of Service</span> and{' '}
-              <span className="text-[var(--brand-ink-muted,#5B6B60)] font-medium">Privacy Policy</span>.
+              <Link to="/terms" className="text-[var(--brand-ink-muted,#5B6B60)] font-medium underline">Terms of Service</Link> and{' '}
+              <Link to="/privacy-policy" className="text-[var(--brand-ink-muted,#5B6B60)] font-medium underline">Privacy Policy</Link>.
             </p>
           </motion.div>
         </div>

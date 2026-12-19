@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { sendOTP, verifyOTP } from '../../../services/api/auth/deliveryAuthService';
 import OTPInput from '../../../components/OTPInput';
 import { useAuth } from '../../../context/AuthContext';
@@ -8,6 +8,9 @@ import { useAppContext } from '../../../context/AppContext';
 
 export default function DeliveryLogin() {
   const navigate = useNavigate();
+  // Sent here from the account deletion page: go back to its form after signing in
+  const from = (useLocation().state as any)?.from;
+  const returnTo = typeof from === 'string' && from.startsWith('/delivery/') ? from : '/delivery';
   const { login } = useAuth();
   const { config } = useAppContext();
   const [mobileNumber, setMobileNumber] = useState('');
@@ -67,7 +70,7 @@ export default function DeliveryLogin() {
         // Set up push in the background: getting the Firebase token can take seconds, so don't hold up the login.
         void requestNotificationPermission('delivery', response.data.token).catch(() => {});
 
-        navigate('/delivery');
+        navigate(returnTo);
       }
     } catch (err: any) {
       // Also handle 401 Unauthorized for verify step
@@ -227,7 +230,7 @@ export default function DeliveryLogin() {
 
             {/* Footer Text */}
             <p className="mt-4 text-[9px] sm:text-[10px] text-neutral-500 text-center max-w-sm leading-tight">
-              By continuing, you agree to our Terms of Service and Privacy Policy
+              By continuing, you agree to our <Link to="/delivery/terms" className="underline">Terms of Service</Link> and <Link to="/delivery/privacy-policy" className="underline">Privacy Policy</Link>
             </p>
           </div>
         </div>

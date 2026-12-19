@@ -32,8 +32,8 @@ export const getAppSettings = asyncHandler(
     if (!settings) {
       settings = await AppSettings.create({
         appName: "Unnati Stores",
-        contactEmail: "contact@Unnati Stores.com",
-        contactPhone: "1234567890",
+        contactEmail: "allokfarms@gmail.com",
+        contactPhone: "7729822449",
       });
       // Convert to plain object if created newly (create doesn't support lean directly)
       settings = (settings as any).toObject ? (settings as any).toObject() : settings;
@@ -187,8 +187,8 @@ export const updateSMSGatewaySettings = asyncHandler(
     if (!settings) {
       settings = new AppSettings({
         appName: "Unnati Stores",
-        contactEmail: "contact@unnatistores.com",
-        contactPhone: "1234567890",
+        contactEmail: "allokfarms@gmail.com",
+        contactPhone: "7729822449",
       });
     }
 
@@ -247,8 +247,8 @@ export const updateAdminBillSettings = asyncHandler(
     if (!settings) {
       settings = await AppSettings.create({
         appName: "Unnati",
-        contactEmail: "admin@ecommerce.com",
-        contactPhone: "1234567890",
+        contactEmail: "allokfarms@gmail.com",
+        contactPhone: "7729822449",
         billSettings,
         updatedBy: req.user?.userId as any,
       });

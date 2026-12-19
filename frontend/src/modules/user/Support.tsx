@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import SupportCenter from "../../components/support/SupportCenter";
 
@@ -6,6 +6,7 @@ import SupportCenter from "../../components/support/SupportCenter";
 export default function Support() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { pathname, search } = useLocation();
 
   return (
     <div className="min-h-screen bg-[var(--brand-cream,#FDF9F2)] text-[var(--brand-ink,#1C2B20)] pb-24 md:pb-8">
@@ -23,7 +24,7 @@ export default function Support() {
         ) : (
           <div className="rounded-2xl border border-[var(--brand-border,#E9E2D3)] bg-white p-6 text-center shadow-[0_4px_16px_rgba(35,107,52,0.06)]">
             <p className="text-sm text-[var(--brand-ink-muted,#5B6B60)]">Please log in to raise a support ticket.</p>
-            <Link to="/login" className="mt-3 inline-block rounded-xl bg-[var(--brand-green,#236B34)] hover:bg-[var(--brand-green-dark,#1B5128)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors">
+            <Link to="/login" state={{ from: pathname + search }} className="mt-3 inline-block rounded-xl bg-[var(--brand-green,#236B34)] hover:bg-[var(--brand-green-dark,#1B5128)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors">
               Log in
             </Link>
             <p className="mt-4 text-xs text-[var(--brand-ink-muted,#5B6B60)]">

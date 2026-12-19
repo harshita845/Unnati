@@ -3,10 +3,9 @@ import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import DeliveryHeader from '../components/DeliveryHeader';
 import DeliveryBottomNav from '../components/DeliveryBottomNav';
-import { useAppPolicy } from '../../../services/api/appPagesService';
 import { updateSettings, getDeliveryProfile } from '../../../services/api/delivery/deliveryService';
 
-type ActiveModal = 'language' | 'privacy' | 'terms' | null;
+type ActiveModal = 'language' | null;
 
 interface LanguageOption {
   code: string;
@@ -22,8 +21,6 @@ const AVAILABLE_LANGUAGES: LanguageOption[] = [
 
 export default function DeliverySettings() {
   const navigate = useNavigate();
-  // The policy saved in the admin replaces the built-in terms
-  const { policy: savedPolicy } = useAppPolicy('delivery');
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [locationEnabled, setLocationEnabled] = useState(true);
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -176,7 +173,7 @@ export default function DeliverySettings() {
             {/* Privacy Policy */}
             <button
               type="button"
-              onClick={() => setActiveModal('privacy')}
+              onClick={() => navigate('/delivery/privacy-policy')}
               className="w-full p-4 flex items-center justify-between hover:bg-neutral-50 transition-colors cursor-pointer text-left active:bg-neutral-100"
             >
               <div className="flex-1">
@@ -198,12 +195,34 @@ export default function DeliverySettings() {
             {/* Terms & Conditions */}
             <button
               type="button"
-              onClick={() => setActiveModal('terms')}
+              onClick={() => navigate('/delivery/terms')}
               className="w-full p-4 flex items-center justify-between hover:bg-neutral-50 transition-colors cursor-pointer text-left active:bg-neutral-100"
             >
               <div className="flex-1">
                 <p className="text-neutral-900 text-sm font-semibold">Terms & Conditions</p>
                 <p className="text-neutral-500 text-xs mt-0.5">Partner guidelines, orders & payouts</p>
+              </div>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path
+                  d="M9 18L15 12L9 6"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="text-neutral-400"
+                />
+              </svg>
+            </button>
+
+            {/* Delete account */}
+            <button
+              type="button"
+              onClick={() => navigate('/delete-account?app=delivery')}
+              className="w-full p-4 flex items-center justify-between hover:bg-neutral-50 transition-colors cursor-pointer text-left active:bg-neutral-100"
+            >
+              <div className="flex-1">
+                <p className="text-neutral-900 text-sm font-semibold">Delete Account</p>
+                <p className="text-neutral-500 text-xs mt-0.5">Ask us to delete your account and data</p>
               </div>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path
@@ -241,8 +260,6 @@ export default function DeliverySettings() {
               <div className="px-5 py-4 border-b border-neutral-100 flex items-center justify-between bg-neutral-50/50">
                 <h3 className="text-neutral-900 font-bold text-base">
                   {activeModal === 'language' && 'Select App Language'}
-                  {activeModal === 'privacy' && 'Delivery Partner Privacy Policy'}
-                  {activeModal === 'terms' && 'Delivery Partner Terms & Conditions'}
                 </h3>
                 <button
                   type="button"
@@ -288,71 +305,6 @@ export default function DeliverySettings() {
                     })}
                   </div>
                 )}
-
-                {activeModal === 'privacy' && (
-                  <div className="space-y-3 leading-relaxed text-xs sm:text-sm">
-                    <div className="bg-emerald-50 border border-emerald-200/80 rounded-xl p-3 text-emerald-900 text-xs">
-                      <strong>Your Privacy Matters:</strong> We only collect data essential for order routing, payments, and safety.
-                    </div>
-
-                    <h4 className="font-bold text-neutral-900 text-sm mt-3">1. Live GPS Location Tracking</h4>
-                    <p className="text-neutral-600">
-                      While you are marked Online and handling active deliveries, your device GPS coordinates are used exclusively to calculate distance, estimate delivery time, and guide turn-by-turn routing between stores and customer delivery locations. Live tracking stops automatically when orders are delivered.
-                    </p>
-
-                    <h4 className="font-bold text-neutral-900 text-sm mt-3">2. Partner Verification & Information</h4>
-                    <p className="text-neutral-600">
-                      We store your registration details (Name, Mobile Number, Driver License, and Vehicle info) securely for identity verification, regulatory compliance, and weekly payout disbursements.
-                    </p>
-
-                    <h4 className="font-bold text-neutral-900 text-sm mt-3">3. Customer Information Protection</h4>
-                    <p className="text-neutral-600">
-                      Customer delivery address and contact information provided during active orders must only be used for fulfilling the delivery. Retaining, copying, or using customer personal details outside the delivery scope is strictly prohibited.
-                    </p>
-
-                    <h4 className="font-bold text-neutral-900 text-sm mt-3">4. Security & Data Protection</h4>
-                    <p className="text-neutral-600">
-                      All communication between your device and our servers is encrypted using industry-standard TLS. We never sell your personal or financial data to third-party advertisers.
-                    </p>
-                  </div>
-                )}
-
-                {activeModal === 'terms' && savedPolicy && (
-                  <div className="whitespace-pre-wrap break-words leading-relaxed text-xs sm:text-sm">{savedPolicy.content}</div>
-                )}
-
-                {activeModal === 'terms' && !savedPolicy && (
-                  <div className="space-y-3 leading-relaxed text-xs sm:text-sm">
-                    <div className="bg-amber-50 border border-amber-200/80 rounded-xl p-3 text-amber-900 text-xs">
-                      <strong>Delivery Partner Agreement:</strong> By accepting assignments on Unnati, you agree to these operational guidelines.
-                    </div>
-
-                    <h4 className="font-bold text-neutral-900 text-sm mt-3">1. Order Fulfillment & Pickup Protocol</h4>
-                    <p className="text-neutral-600">
-                      Always verify the store's pickup code when collecting packages from partner stores. Ensure packages are intact, sealed, and handled with care during transit.
-                    </p>
-
-                    <h4 className="font-bold text-neutral-900 text-sm mt-3">2. Customer Delivery OTP Verification</h4>
-                    <p className="text-neutral-600">
-                      Orders must be completed by requesting and entering the customer's 4-digit Delivery OTP. Handing over packages without OTP verification or self-generating codes is a violation of policy.
-                    </p>
-
-                    <h4 className="font-bold text-neutral-900 text-sm mt-3">3. Cash on Delivery (COD) Collection</h4>
-                    <p className="text-neutral-600">
-                      For COD orders, collect the exact invoice amount indicated in the app before handing over goods. All collected cash must be deposited promptly according to settlement schedules.
-                    </p>
-
-                    <h4 className="font-bold text-neutral-900 text-sm mt-3">4. Vehicle, Equipment & Road Safety</h4>
-                    <p className="text-neutral-600">
-                      Delivery partners must wear a helmet, obey traffic laws, maintain an active driver's license and vehicle insurance, and prioritize road safety over speed at all times.
-                    </p>
-
-                    <h4 className="font-bold text-neutral-900 text-sm mt-3">5. Payouts & Performance</h4>
-                    <p className="text-neutral-600">
-                      Delivery earnings, bonuses, and incentives are calculated transparently and disbursed to your linked bank account or wallet. High order completion rates and positive customer ratings ensure consistent order priority.
-                    </p>
-                  </div>
-                )}
               </div>
 
               {/* Modal Footer */}
@@ -362,7 +314,7 @@ export default function DeliverySettings() {
                   onClick={() => setActiveModal(null)}
                   className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-bold transition-all cursor-pointer shadow-xs active:scale-95"
                 >
-                  {activeModal === 'language' ? 'Done' : 'Got it'}
+                  Done
                 </button>
               </div>
             </motion.div>

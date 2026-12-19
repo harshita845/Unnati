@@ -845,8 +845,8 @@ AppSettingsSchema.statics.getSettings = async function () {
   if (!settings) {
     settings = await this.create({
       appName: "Unnati Stores",
-      contactEmail: "contact@Unnatistores.com",
-      contactPhone: "1234567890",
+      contactEmail: "allokfarms@gmail.com",
+      contactPhone: "7729822449",
     });
   }
 
