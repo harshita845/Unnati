@@ -18,6 +18,11 @@ export const getRoles = asyncHandler(async (req: Request, res: Response) => {
 
     const query: any = {};
 
+    // A store sees the admin's roles and the ones it added itself
+    if (req.user?.userType === "Seller") {
+        query.$or = [{ "sellers.0": { $exists: false } }, { sellers: req.user.userId }];
+    }
+
     // Search filter
     if (search) {
         query.name = { $regex: escapeRegex(search), $options: "i" };
@@ -88,8 +93,22 @@ export const createRole = asyncHandler(async (req: Request, res: Response) => {
         });
     }
 
+    const sellerId = req.user?.userType === "Seller" ? req.user.userId : undefined;
+
     // Check if role already exists
     const existingRole = await Role.findOne({ name });
+
+    // Role names are shared: a name another store already added is simply made available to this store too
+    if (sellerId && existingRole?.sellers.length && !existingRole.sellers.some((id) => String(id) === sellerId)) {
+        existingRole.sellers.push(sellerId as any);
+        await existingRole.save();
+        return res.status(201).json({
+            success: true,
+            message: "Role created successfully",
+            data: existingRole,
+        });
+    }
+
     if (existingRole) {
         return res.status(400).json({
             success: false,
@@ -99,8 +118,10 @@ export const createRole = asyncHandler(async (req: Request, res: Response) => {
 
     const role = await Role.create({
         name,
-        permissions: permissions || [],
-        description,
+        // A store only adds the name; what each of its staff may open is set on the staff member
+        permissions: sellerId ? [] : permissions || [],
+        description: sellerId ? undefined : description,
+        sellers: sellerId ? [sellerId] : [],
         type: "Custom", // Only custom roles can be created via API
     });
 

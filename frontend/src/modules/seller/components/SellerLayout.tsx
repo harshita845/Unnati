@@ -1,5 +1,5 @@
 import { ReactNode, useState, useCallback, useEffect } from 'react';
-import { useLocation, Link } from 'react-router-dom';
+import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { ShieldAlert, ArrowLeft, LayoutDashboard, Package, ShoppingBag, Receipt, Menu } from 'lucide-react';
 import SellerHeader from './SellerHeader';
 import SubscriptionBanner from './SubscriptionBanner';
@@ -10,6 +10,7 @@ import SellerNotificationAlert from './SellerNotificationAlert';
 import SellerReturnRequestAlert, { ReturnRequestAlertData } from './SellerReturnRequestAlert';
 import { markNewOrderPopupSeen, useSellerNewOrderPolling } from '../hooks/useSellerNewOrderPolling';
 import { useToast } from '../../../context/ToastContext';
+import { useAuth } from '../../../context/AuthContext';
 import { markReturnRequestAlertSeen, MissedReturnRequest, useSellerReturnRequestPolling } from '../hooks/useSellerReturnRequestPolling';
 import { announceReturnRequestsChanged } from '../../../utils/requestEvents';
 import { broadcastSellerOrderUpdate } from '../hooks/useSellerOrderUpdates';
@@ -44,6 +45,8 @@ export default function SellerLayout({ children }: SellerLayoutProps) {
   }, []);
   const pendingRequests = usePendingRequestCounts()['/seller/requests'] || 0;
   const [, setStaffSyncTick] = useState(0);
+  const { logout } = useAuth();
+  const navigate = useNavigate();
   const [accessibilityTick, setAccessibilityTick] = useState(0);
 
   useEffect(() => {
@@ -132,7 +135,14 @@ export default function SellerLayout({ children }: SellerLayoutProps) {
         const matched = mapped.find(
           (member) => member.id === activeSession.id || member.phone === activeSession.phone
         );
-        if (!matched) return;
+        if (!matched) {
+          // Removed from Manage Staff: sign this browser out completely, so it doesn't fall back to the owner's login
+          if (isMounted) {
+            logout();
+            navigate('/seller/staff-login', { replace: true });
+          }
+          return;
+        }
 
         setStaffSession('seller', matched);
         if (isMounted) {

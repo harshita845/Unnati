@@ -149,7 +149,7 @@ const TERMS: Record<LegalApp, LegalSection[]> = {
     { heading: 'Cancellations, returns and refunds', text: 'You can cancel or return an order when the app shows that option for it. Approved refunds for online payments go back to the original payment method or your Unnati wallet. If you receive a damaged or wrong item, contact support as soon as possible.' },
   ],
   seller: [
-    { heading: 'Your account', text: 'Give correct business, tax and bank details and keep them up to date. We may check them before approving your store. You are responsible for what your staff do with their logins.' },
+    { heading: 'Your account', text: 'Give correct business, tax and bank details and keep them up to date. We may check them before approving your store. You are responsible for everything done with your login.' },
     { heading: 'Products', text: 'List only genuine products that you are allowed to sell. Keep prices, stock, photos and descriptions correct. You are responsible for product quality, licences, taxes and invoices.' },
     { heading: 'Orders', text: 'Accept and pack orders on time, and handle cancellations, returns and replacements fairly.' },
     { heading: 'Subscription plans', text: 'Some features and product categories need a paid plan. The price, duration and what is included are shown before you pay. If a plan ends, the features and products that depend on it may stop showing until you renew.' },

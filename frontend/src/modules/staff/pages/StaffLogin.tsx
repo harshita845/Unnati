@@ -8,7 +8,7 @@ import { getStaff as apiGetStaff } from "../../../services/api/admin/adminStaffS
 
 export default function StaffLogin() {
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login, logout } = useAuth();
   const { config } = useAppContext();
   const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
@@ -27,6 +27,8 @@ export default function StaffLogin() {
 
     setLoading(true);
     setError("");
+    // The store's own login is put back only to look up the staff: undone if the number is not staff
+    let restoredLogin = false;
     try {
       const moduleToken = getModuleAuthToken(moduleType);
       const moduleUser = getModuleUserData(moduleType);
@@ -37,6 +39,7 @@ export default function StaffLogin() {
         if (backupToken && backupUserRaw) {
           try {
             login(backupToken, JSON.parse(backupUserRaw));
+            restoredLogin = true;
           } catch {
             setError(`Please login once using ${moduleType} account, then try staff login.`);
             return;
@@ -69,6 +72,7 @@ export default function StaffLogin() {
 
       const matchedStaff = staffList.find((staff) => staff.phone === phone);
       if (!matchedStaff) {
+        if (restoredLogin) logout();
         setError("No staff found with this phone number.");
         return;
       }

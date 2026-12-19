@@ -89,9 +89,10 @@ export default function SellerLogin() {
     navigate('/admin/login');
   };
 
-  const handleStaffLogin = () => {
-    navigate('/seller/staff-login');
-  };
+  // Staff is switched off in the seller app for now
+  // const handleStaffLogin = () => {
+    // navigate('/seller/staff-login');
+  // };
 
   return (
     <div className="login-page-wrapper customer-auth-wrapper">
@@ -232,12 +233,14 @@ export default function SellerLogin() {
                 </div>
               )}
 
+              {/* Staff is switched off in the seller app for now
               <button
                 onClick={handleStaffLogin}
                 className="w-full py-2 rounded-lg font-semibold text-xs bg-white border border-[var(--primary-color)]/40 text-[var(--primary-color)] hover:bg-[var(--primary-color)]/5 transition-colors"
               >
                 Staff Login
               </button>
+              */}
 
               {/* Sign Up Link */}
               <div className="text-center pt-2 mt-4 border-t border-neutral-200">

@@ -110,6 +110,9 @@ router.get("/staff", requireUserType("Admin", "Seller"), staffController.getStaf
 router.post("/staff", requireUserType("Admin", "Seller"), staffController.createStaff);
 router.put("/staff/:id", requireUserType("Admin", "Seller"), staffController.updateStaff);
 router.delete("/staff/:id", requireUserType("Admin", "Seller"), staffController.deleteStaff);
+// Manage Staff lists roles and adds new ones in both panels; changing or deleting a role stays admin-only (below)
+router.get("/roles", requireUserType("Admin", "Seller"), roleController.getRoles);
+router.post("/roles", requireUserType("Admin", "Seller"), roleController.createRole);
 
 // ==================== Order Specific Routes (must precede /orders/:id) ====================
 router.get("/orders/pos-report", requireUserType("Admin", "Seller"), orderController.getPOSOrders);
@@ -435,9 +438,7 @@ router.delete("/faqs/:id", faqController.deleteFAQ);
 router.put("/faqs/order", faqController.updateFAQOrder);
 
 // ==================== Role Routes ====================
-router.get("/roles", roleController.getRoles);
 router.get("/roles/:id", roleController.getRoleById);
-router.post("/roles", roleController.createRole);
 router.put("/roles/:id", roleController.updateRole);
 router.delete("/roles/:id", roleController.deleteRole);
 

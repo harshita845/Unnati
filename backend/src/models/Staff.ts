@@ -10,6 +10,8 @@ export interface IStaff extends Document {
   commission: number;
   permissions: string[];
   module: StaffModule;
+  /** Store that added this staff member (empty for admin staff) */
+  seller?: mongoose.Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -49,6 +51,10 @@ const StaffSchema = new Schema<IStaff>(
       enum: ["admin", "seller"],
       required: true,
       default: "admin",
+    },
+    seller: {
+      type: Schema.Types.ObjectId,
+      ref: "Seller",
     },
   },
   {

@@ -60,7 +60,8 @@ const AdminManageStaff: React.FC = () => {
       try {
         const [staffResponse, rolesResponse] = await Promise.all([
           apiGetStaff(),
-          apiGetRoles({ page: 1, limit: 100, sortBy: 'createdAt', sortOrder: 'asc' }),
+          // The staff list must still show when only the roles fail to load
+          apiGetRoles({ page: 1, limit: 100, sortBy: 'createdAt', sortOrder: 'asc' }).catch(() => null),
         ]);
 
         if (staffResponse.success && Array.isArray(staffResponse.data)) {
@@ -79,7 +80,7 @@ const AdminManageStaff: React.FC = () => {
           );
         }
 
-        if (rolesResponse.success && Array.isArray(rolesResponse.data)) {
+        if (rolesResponse?.success && Array.isArray(rolesResponse.data)) {
           const apiRoleNames = rolesResponse.data
             .map((r: any) => (r.name || '').toString().toUpperCase().replace(/\s+/g, ''))
             .filter((name: string) => !!name);

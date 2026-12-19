@@ -441,11 +441,13 @@ function App() {
                   />
                   <Route
                     path="/seller/staff-login"
-                    element={
-                      <Suspense fallback={<IconLoader forceShow />}>
-                        <StaffLogin />
-                      </Suspense>
-                    }
+                    // Staff is switched off in the seller app for now: old links open the seller login
+                    // element={
+                    //   <Suspense fallback={<IconLoader forceShow />}>
+                    //     <StaffLogin />
+                    //   </Suspense>
+                    // }
+                    element={<Navigate to="/seller/login" replace />}
                   />
 
                   {/* Delivery App Routes */}
@@ -499,8 +501,12 @@ function App() {
                               <Route path="orders/:id" element={<SellerOrderDetail />} />
                               <Route path="return-requests" element={<SellerReturnRequests />} />
                               <Route path="replace-requests" element={<SellerReplaceRequests />} />
+                              {/* Staff is switched off in the seller app for now: old links open the dashboard
                               <Route path="manage-staff" element={<AdminManageStaff />} />
                               <Route path="staff-bill-report" element={<StaffBillReport />} />
+                              */}
+                              <Route path="manage-staff" element={<Navigate to="/seller" replace />} />
+                              <Route path="staff-bill-report" element={<Navigate to="/seller" replace />} />
                               <Route path="category" element={<SellerCategory />} />
                               <Route path="subcategory" element={<SellerSubCategory />} />
                               <Route path="product/add" element={<SellerAddProduct />} />

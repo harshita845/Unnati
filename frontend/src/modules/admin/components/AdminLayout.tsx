@@ -1,4 +1,6 @@
 import { useEffect, useState, ReactNode } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../../context/AuthContext';
 import AdminSidebar from './AdminSidebar';
 import AdminHeader from './AdminHeader';
 import { getStaffSession, normalizeStaffMember, setStaffSession, setStoredStaffList } from '../../../utils/staffSession';
@@ -12,6 +14,8 @@ interface AdminLayoutProps {
 export default function AdminLayout({ children }: AdminLayoutProps) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true); // Default to open on desktop
   const [, setStaffSyncTick] = useState(0);
+  const { logout } = useAuth();
+  const navigate = useNavigate();
 
   const toggleSidebar = () => {
     setIsSidebarOpen(!isSidebarOpen);
@@ -46,7 +50,14 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         const matched = mapped.find(
           (member) => member.id === activeSession.id || member.phone === activeSession.phone
         );
-        if (!matched) return;
+        if (!matched) {
+          // Removed from Manage Staff: sign this browser out completely, so it doesn't fall back to the owner's login
+          if (isMounted) {
+            logout();
+            navigate('/admin/staff-login', { replace: true });
+          }
+          return;
+        }
 
         setStaffSession('admin', matched);
         if (isMounted) {

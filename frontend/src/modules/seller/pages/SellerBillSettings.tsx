@@ -632,8 +632,7 @@ const SellerBillSettings = () => {
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-gray-700">Show Seller Name on bill</p>
                   <p className="mt-0.5 text-[11px] text-neutral-500">
-                    Prints who made the bill: the logged-in staff member, or 
-                    <b>{currentBillerName("seller") || "the logged-in user"}</b> when no staff is logged in.
+                    Prints who made the bill: <b>{currentBillerName("seller") || "the logged-in user"}</b>.
                   </p>
                 </div>
                 <button

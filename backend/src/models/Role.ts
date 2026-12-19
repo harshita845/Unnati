@@ -1,4 +1,4 @@
-import { Schema, model, Document } from "mongoose";
+import { Schema, model, Document, Types } from "mongoose";
 import { announceDataOn } from "../socket/dataBroadcast";
 
 export interface IRole extends Document {
@@ -6,6 +6,8 @@ export interface IRole extends Document {
     type: "System" | "Custom";
     permissions: string[];
     description?: string;
+    /** Stores that added this role. Empty = made by the admin, so every store can use it */
+    sellers: Types.ObjectId[];
     createdAt: Date;
     updatedAt: Date;
 }
@@ -31,6 +33,7 @@ const roleSchema = new Schema<IRole>(
             type: String,
             trim: true,
         },
+        sellers: [{ type: Schema.Types.ObjectId, ref: "Seller" }],
     },
     {
         timestamps: true,

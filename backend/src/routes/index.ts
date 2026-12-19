@@ -174,6 +174,7 @@ router.use("/products", requireSellerModule({ modules: ["product"], readModules:
 router.use("/categories", requireSellerModule({ modules: ["category", "subcategory"], openReads: true }));
 router.use("/seller/taxes", requireSellerModule({ modules: ["product"], openReads: true }));
 router.use("/admin/staff", requireSellerModule({ modules: ["manage-staff"], readModules: ["staff-bill-report", "pos"] }));
+router.use("/admin/roles", requireSellerModule({ modules: ["manage-staff"] }));
 
 // Seller dashboard routes
 router.use("/seller/dashboard", dashboardRoutes);

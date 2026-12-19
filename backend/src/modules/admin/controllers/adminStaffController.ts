@@ -4,8 +4,8 @@ import Staff from "../../../models/Staff";
 
 const getModuleScopeQuery = (req: Request) => {
   if (req.user?.userType === "Seller") {
-    // Seller module can use both seller-created and admin-created staff phones for login.
-    return { module: { $in: ["seller", "admin"] as const } };
+    // A store can use its own staff and admin-created staff phones for login, never another store's staff.
+    return { $or: [{ module: "seller" as const, seller: req.user.userId }, { module: "admin" as const }] };
   }
   return { module: "admin" as const };
 };
@@ -62,6 +62,7 @@ export const createStaff = asyncHandler(async (req: Request, res: Response) => {
     commission: commission ?? 0,
     permissions: Array.isArray(permissions) && permissions.length > 0 ? permissions : undefined,
     module,
+    seller: module === "seller" ? req.user?.userId : undefined,
   });
 
   return res.status(201).json({
